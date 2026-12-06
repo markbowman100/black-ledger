@@ -1,0 +1,42 @@
+# Black Ledger architecture map
+
+One `index.html`: CSS, DOM, and one inline `<script>` (~1,450 very long lines, ~180 functions). No build step, no dependencies.
+
+## State
+- `S`: the saved game (localStorage key `black-ledger-save-v1`; hall of fame `black-ledger-hall`). `save()`, `loadSave()`, `newGame()`.
+- `F`: current flight (null when docked). Built in `startFlight(from,to,o)`. `F.p` player body, `F.ships`, `F.bul`, `F.mis`,
+  `F.pods`, `F.parts`, `F.pending` (timed callbacks `{t,fn}`), `F.station`, `F.ab` (ability timers), `F.ff` (false flag).
+- UI view state lives in `let` globals: `tab`, `barView`, `hqView`, `dipSel`, `shipView`, `yardCat`, `navSel`, `cvX/cvY/cvT`.
+- **These `let`s are block-scoped, not on `window`.** Tests reach them through the `window.__ev` hook (`scripts/mktest.py`).
+
+## Data tables (top of script)
+`FACTIONS` (9; `lawful` flag, illegal goods), `SYS`/`SYSM` (30 systems; `f` owner, `strict`), `GOODS`/`G` (12), `ECON`,
+`SHIPS` (24; `arch`, `line`, `size`, `hull`, `sh`, optional `res`), `UPG` (29 modules; `cat`, `where`), `SPEC` (class bonuses),
+`ARCH`, `NPC` (18 enemy/traffic types), `DT` (damage types kin/eng/exp/emp), `SKILLS` (trade, smug, pilot, gun), `ROLES`,
+`CHARS` (leaders/liaisons), `CTYPE` (conflict types), `ALLIES`, `BLOC`/`FLIPS` (Great War), `LEG` (legacies), `INTK`/`CJK` (espionage).
+
+## Systems → key functions
+- Economy: `priceAt`, `passDays`, events (`newEvent`, `evText`), conflicts (`startConflict`, `zoneOf`, `warE`, `warK`, `conflictMult`).
+- Customs: `inspectChance`, `detectChance`, `strictOf`, `customs`, `caught`, `confiscate`.
+- Reputation and relations: `addRep`, `standing`, `relOf`/`addRel`/`baseRel`/`relDrift`, `allies`, `dockBlock`.
+- Progression: `addXP`, `skillXP` (practice, `sneed`), training XP, `MAXLV` 12, roles, enlistment (`enlist`, `resign`, `rankPerks`).
+- Missions: `genM`, `genContracts`, `genFreelance`, `contractText`, sticky missions and bosses (`spawnStrike`), bounties.
+- Diplomacy: `odds`, `dipOptions`, `dipDo`, `inflDo`, trust (`trustF`), gifts (`giftVal`), views `pDip`, `pRel`, `pHQ`.
+- Espionage: `spyOdds`, `spyDo`, `pCovert`, hooks `spyOnDock`, `spyOnLaunch`, `spyDay`, false flag `ffAggro`/`ffKill`.
+- Great War and endgame: `gwOn`, `gwDay`, `addWar`, `addFront`, `applyOwners` (`S.own` captures), `offerLegacy`, `epilogue`.
+- Flight: `update(dt)`, `draw()`, `spawnShip`, `hostilize`, `aggro`, `crime`, `kill`, `dmgShip`, `applyDmg`, `hurtPlayer`,
+  `fire`, `fireMissiles`, `fireEMP`, `broadside`, `useAb` (afterburner, nanobots, shield regenerator), `tryJump`, `tryDock`.
+- Stations: `initStation`, `updStation`, `stationShot` (warning ladder), `dmgStation`, `destroyStation`, `captorOf`, `STT`, `STSC`.
+- UI: `render()` (docked screen), tab renderers `pMarket pShips pYard pNav pBar pHQ pLog pCap`, `modal(title,html,acts)`
+  (pauses flight), `toast`, `note`, `hud`.
+
+## Conventions and pitfalls
+- **Clicks:** `data-a="action:arg1:arg2"` is split on `:` into at most 3 parts and calls `ACT[action](arg1,arg2)`.
+  An argument that contains `:` must encode it as `~` and the handler converts it back.
+- No `alert`/`confirm` (sandboxed artifact); use `modal`. No service workers, no network.
+- Don't name locals after helpers (`fc`, `fs`, `pct`, `cr`...). Shadowing broke things before.
+- Never add a second definition of an existing function name. A stray empty `render(){}` once broke the whole UI.
+- Hidden/unknown factions display as "Unknown faction" via `fs()`. Call `learn(f)` when the player meets one.
+- Long-running randomness: `R()` is the game RNG; `pick`, `rint`, `clamp` helpers exist.
+- Size equals hit radius in combat. Bigger ships are easier to hit, which is balanced with hull, shields and `res`.
+- Station hull damage persists in `S.stHP`; wrecks in `S.razed`; Great War captures in `S.own`.
