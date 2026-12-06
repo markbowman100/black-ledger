@@ -8,6 +8,10 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - Balance pass: re-measure trade income across a campaign now that the trade bonus tapers to 4% (DEF-1 fix).
 
 ## Ideas
+- Visual pass B (flight): glow, parallax stars and faction nebula, filled ship silhouettes, smaller station with lights,
+  backed HUD readouts, readable phone toasts, hit flashes. Measure phone frame rate before and after.
+- Visual pass C (art and motion): station silhouette per economy, icons for goods and factions, credit tick-up,
+  dialog and tab transitions (off under reduced motion), cleaner title emblem.
 - Save versioning and migrations (DEF-6) before larger features change the save format.
 - Decide the open questions in REQUIREMENTS.md §17 (Syndicate standing from fence sales, saving mid-flight,
   standing thresholds, how arbitrage should be prevented).
@@ -17,6 +21,10 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
   convictions survive a reload; finale failure costs −10 and keeps your step; reloading keeps today's mission boards; dead code removed.
 - 2026-12-06 · Manual arrival (TRV-4a): jumps drop you into the destination's space 170 km out; fly in and dock yourself;
   customs on docking; refused berths announced on arrival; station marker and distance on the HUD.
+- 2026-12-06 · Visual system pass (UX-8): lit panels instead of outlined boxes; orange kept for main actions and alerts,
+  cyan for tabs and focus; segmented sub-tabs; market rows with grouped Buy 1·5·Max / Sell 1·All controls and a
+  Contraband divider; status bar with fuel/hull/cargo gauges that collapses to one line on phones; 2×2 title cards;
+  title text now says customs inspect you when you dock.
 
 ## Published
 - (nothing yet)

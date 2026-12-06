@@ -64,8 +64,11 @@ cheat sheet, and the top 5 of the hall of legends. Starting a new career over an
 **SCR-2** Docked screen: sticky HUD strip, station banner (procedural art seeded by system id), tabs, panel.
 **SCR-3** Docked tabs, in order: Market · Ships · Shipyard · Launch · Cantina · Factions · Missions · Captain.
 Tab labels carry counts and alerts (e.g. `Cantina (3)`, `Missions (2) !`, `Captain •` when training XP is unspent).
-**SCR-4** HUD shows credits, day, fuel, hull bar (red below 35%), cargo used/capacity and ship name, plus, when relevant:
-urgent mission countdowns, total bounty on the player, commission, Great War balance, level, role, unspent training XP.
+**SCR-4** HUD shows credits, then gauges for fuel, hull (percent) and cargo, then, when relevant, urgent mission countdowns and
+the total bounty on the player, then day, ship name, commission, Great War balance, level, role and unspent training XP.
+Gauges turn amber then red as fuel or hull runs low (fuel under 50%/25%, hull under 70%/35%); cargo turns amber when full.
+On screens 600 px wide or less only the first group (credits, gauges, alerts) shows; a ▾ button reveals the rest for the
+session (not saved).
 **SCR-5** The last 6 notes (event log lines) show at the top of the panel; switching tabs clears them.
 **SCR-6** Flight screen: full-screen canvas with an in-canvas HUD (shield/hull bars, credits/cargo, ability states,
 jump-drive bar, radar, toasts). Flight pauses for any modal, the cargo panel (I) and the navigation panel (N).
@@ -133,7 +136,8 @@ rank-2 Shadow Broker, ×1.15 for Syndicate members.
 Buying and selling back at the same port must always lose money, for every good, port, skill level and perk combination.
 
 **ECO-3** Goods banned at a port cannot be bought there; they can be sold to the station fence at the banned-price premium.
-**ECO-4** Market buttons: Buy 1, +5, Max (limited by credits and free space), Sell 1, Sell All. Cargo under contract
+**ECO-4** Market buttons, in two grouped controls per good: Buy 1 · 5 · Max (limited by credits and free space) and
+Sell 1 · All. Contraband rows sit under a "Contraband" divider with a magenta edge. Cargo under contract
 (`S.reserved`) cannot be sold or dumped.
 **ECO-5** Hold tracks average paid per good (`S.cost`) and shows it; profit on sale (sale − avg cost) feeds captain XP
 (profit/25), Trading practice (profit/40) and the career trade-profit stat.
@@ -376,6 +380,11 @@ transient flight feedback.
 **UX-5** Touch targets ≥ 40 px (44 px for primary), visible focus rings, `aria-pressed` on toggle chips, dialog roles on modals.
 **UX-6** Unknown information stays unknown (WLD-2); the UI never leaks hidden factions or systems.
 **UX-7** Faction colour is used consistently for that faction's name, map ring, ships and tags.
+**UX-8** Visual system: orange (`--acc`) marks the main action on a screen and alerts only; instrument cyan (`--ui`) marks
+interface chrome: the selected tab, selected sub-view, focus rings, notes and panel frames. Panels are lit surfaces
+(`--surf` gradient, faint `--edge` hairline, `--lift` shadow) rather than outlined boxes. Sub-views within a tab are a
+segmented control (`[role=tablist]` or `.chips`), not orange buttons. Labels over values are small uppercase with
+letter-spacing; numbers use Chakra Petch. Disabled buttons are transparent with dim text, never a faded fill.
 
 ---
 
