@@ -130,7 +130,7 @@ kbd{font:600 13px 'Chakra Petch';border:1px solid var(--line);border-bottom-widt
    <div class="card"><h3>Leave a legacy</h3><p class="mut">Found a dynasty, become a faction’s champion or its new ruler, pull off the Last Run, or decide the Great War. Or just retire rich. Every career ends with an epilogue.</p></div>
    <div class="card"><h3>Fight</h3><p class="mut">Jumps take time to charge. Corsairs, patrols and bounty hunters will find you. Rob freighters, sell guns to pirates, collect bounties. Standing with each faction opens and closes doors.</p></div>
   </div>
-  <p class="mut">Flight controls: <kbd>W</kbd>/<kbd>↑</kbd> thrust · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> turn · <kbd>S</kbd>/<kbd>↓</kbd> brake · <kbd>Space</kbd> fire · <kbd>H</kbd> demand cargo · <kbd>J</kbd> jump when charged. On touch screens, buttons appear.</p>
+  <p class="mut">Flight controls: <kbd>W</kbd>/<kbd>↑</kbd> thrust · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> turn · <kbd>S</kbd>/<kbd>↓</kbd> brake · <kbd>Space</kbd> fire · <kbd>H</kbd> demand cargo · <kbd>J</kbd> jump when charged · <kbd>L</kbd> dock near a station. On touch screens, buttons appear.</p>
  </div>
 </div>
 
@@ -740,16 +740,23 @@ function dock(){
 }
 function snapIntel(){S.intel[S.loc]={day:S.day,p:Object.fromEntries(GOODS.map(g=>[g.id,priceAt(S.loc,g.id)]))}}
 function smuggled(n,inspected){S.stats.smuggled+=n;addXP(n*3+(inspected?n*4:0));skillXP('smug',n*6+(inspected?n*8:0));note(inspected?`Customs scanned your ship and missed ${n} unit${n>1?'s':''} of contraband. Nerves of steel.`:`No inspection. ${n} unit${n>1?'s':''} of contraband slipped in unnoticed.`)}
+/* Jumping drops you into the destination's local space, out from the station. You fly in and dock yourself (L);
+   customs happen when you dock. A refused berth is announced on arrival so you can go elsewhere. */
 function arrive(){$('#cargo').hidden=true;
- const from=F.from,to=F.to,days=F.days;
- for(const c of S.contracts)if(c.type==='escort'&&c.active){c.active=0;if(c.dest===to&&F.ships.some(x=>x.escortC===c.id))c.done=1;else c.failed=1}
- F=null;$('#flight').style.display='none';
+ const from=F.from,to=F.to,days=F.days,ff=F.ff,ffOut=F.ffOut;let conv=0;
+ for(const c of S.contracts)if(c.type==='escort'&&c.active){c.active=0;if(c.dest===to&&F.ships.some(x=>x.escortC===c.id&&!x.dead)){c.done=1;conv=1}else c.failed=1}
+ F=null;
  S.prev=from;S.loc=to;S.stats.trips++;passDays(days);
  if(isR('merchant',2)){const inc=days*2*(250+80*S.skills.trade);S.credits+=inc;note(`Your trade haulers earned ${cr(inc)} while you travelled.`)}
+ startFlight(to,null,{arrive:from});if(ff){F.ff=ff;F.ffOut=ffOut}
  const s=SYSM[to],f=s.f,blk=dockBlock(to);
- if(blk){$('#dock').style.display='none';const hostile=S.rep[f]<=-50;
-  modal('Docking refused',`<p>${esc(s.name)} traffic control turns you away. ${esc(blk)}${hostile?' Security cutters are launching.':''}</p><p class="mut">You need to break away. Your drive will run on reserve fuel if needed.</p>`,[{label:'Break away',cls:'pri',fn:()=>startFlight(to,nearestSafe(to,from),{escape:hostile?f:null,forced:1})}]);return}
- customs(s,dock)}
+ toast(`Arrived in ${s.name} space after ${days} day${days>1?'s':''} in transit.${blk?'':' Fly to the station and dock (L).'}`);
+ if(conv)toast('The convoy freighter peels off toward the station. Escort complete: collect your pay when you dock.');
+ if(!blk)return;
+ const hostile=S.rep[f]<=-50;if(hostile&&WARSHIP[f]){const n=2+(s.strict>.6?1:0);for(let i=0;i<n;i++){const x=spawnShip(WARSHIP[f],f,R()*6.3,650+R()*200);x.name=`${fs(f)} security`;hostilize(x)}}
+ const canGo=vis().some(x=>x.id!==to&&!dockBlock(x.id)&&fuelCost(dist(to,x.id))<=S.fuel),alt=canGo?null:nearestSafe(to,from);
+ modal('Docking refused',`<p>${esc(s.name)} traffic control: ${esc(blk)}${hostile?' Security ships are launching to intercept you.':''}</p><p class="mut">${canGo?`Plot a course to another port and jump out.${F.station?' Fly too close to the station and it will open fire.':''}`:`You don’t have the fuel to reach a port that will take you. Your drive can run on reserve fuel as far as ${esc(SYSM[alt].name)}.`}</p>`,
+  [canGo?{label:'Plot a course',cls:'pri',fn:()=>openPlot()}:{label:`Set course for ${SYSM[alt].name} on reserve fuel`,cls:'pri',fn:()=>plotCourse(alt,1)},{label:'Stay in local space'}])}
 function nearestSafe(from,prefer){const ok=x=>x!==from&&!dockBlock(x);
  if(prefer&&ok(prefer))return prefer;const c=vis().filter(x=>ok(x.id)).sort((a,b)=>dist(from,a.id)-dist(from,b.id))[0];if(c)return c.id;
  /* Every port has shut you out: the least hostile one grants a one-time emergency berth so you aren't stranded. */
@@ -826,7 +833,7 @@ function pNav(fl){const st=stats();
  const unk=Object.keys(FACTIONS).filter(k=>!known(k)).length;
  const legend=`<div class="row small" style="padding:10px 12px;justify-content:space-between"><span class="row">${Object.entries(FACTIONS).filter(([k])=>known(k)).map(([k,v])=>`<span class="row" style="gap:5px"><i style="width:10px;height:10px;border-radius:50%;border:3px solid ${v.col};display:inline-block"></i>${v.short}</span>`).join('')}${unk?`<span class="row" style="gap:5px"><i style="width:10px;height:10px;border-radius:50%;border:3px solid #6d7f85;display:inline-block"></i>Unknown (${unk} faction${unk>1?'s':''} not yet met)</span>`:''}<span class="row" style="gap:5px"><i style="width:9px;height:9px;background:var(--warn);transform:rotate(45deg);display:inline-block"></i>Mission</span>${(S.conflicts||[]).length?'<span class="row" style="gap:5px"><i style="width:12px;height:12px;border-radius:50%;border:2px dashed #ff4f6d;display:inline-block"></i>Front line</span><span class="row" style="gap:5px"><i style="width:12px;height:12px;border-radius:50%;border:2px dotted #f2c14e;display:inline-block"></i>Near the front</span>':''}</span><button class="sm" data-a="zoom">${mapZoom?'Fit map':'Zoom in'}</button></div>`;
  let det;
- if(!sel)det=fl?`<div class="card"><h3>${F.to?'Course locked':'Plot a course'}</h3><p class="mut">${F.to?`Heading for <b>${SYSM[F.to].name}</b>; the jump drive is ${F.charge>=1?'ready':'charging'}. To change course, dock at the station first (the fuel is refunded).`:`Tap a system on the map to see the route. Fuel ${S.fuel}. Setting a course spends the fuel and starts the jump drive.`}</p></div>`:`<div class="card"><h3>Pick a destination</h3><p><button class="pri" data-a="undock">Undock into local space</button></p><p class="small mut">No destination needed: fly around the station looking for trouble or salvage. Plot a course in flight with N, or dock again with L.</p><p class="mut">Tap a system on the map. Lines show where your fuel (${S.fuel}) can reach. Each jump takes days, and everything on the route is a chance for trouble.</p>${S.fuel<st.fuelMax?`<p>Refuel in the Shipyard tab before you go.</p>`:''}${minFuel()>S.fuel?`<p class="bad">You can’t reach any system with your fuel.</p><button data-a="beg">Beg the dockmaster for fuel</button>${S.credits<200&&!used()?' <button class="danger" data-a="giveup">Give up</button>':''}`:''}</div>`;
+ if(!sel)det=fl?`<div class="card"><h3>${F.to?'Course locked':'Plot a course'}</h3><p class="mut">${F.to?`Heading for <b>${SYSM[F.to].name}</b>; the jump drive is ${F.charge>=1?'ready':'charging'}. To change course, dock at the station first (the fuel is refunded).`:`Tap a system on the map to see the route. Fuel ${S.fuel}. Setting a course spends the fuel and starts the jump drive.`}</p></div>`:`<div class="card"><h3>Pick a destination</h3><p><button class="pri" data-a="undock">Undock into local space</button></p><p class="small mut">No destination needed: fly around the station looking for trouble or salvage. Plot a course in flight with N, or dock again with L.</p><p class="mut">Tap a system on the map. Lines show where your fuel (${S.fuel}) can reach. Each jump takes days, and everything on the route is a chance for trouble. You come out of the jump in the destination’s local space and fly in to dock; customs inspect you as you dock.</p>${S.fuel<st.fuelMax?`<p>Refuel in the Shipyard tab before you go.</p>`:''}${minFuel()>S.fuel?`<p class="bad">You can’t reach any system with your fuel.</p><button data-a="beg">Beg the dockmaster for fuel</button>${S.credits<200&&!used()?' <button class="danger" data-a="giveup">Give up</button>':''}`:''}</div>`;
  else{const d=dist(S.loc,sel.id),fc=fuelCost(d),days=travelDays(d),dg=routeDanger(S.loc,sel.id),FA=FACTIONS[sel.f],kn=known(sel.f),il=illegalUnits(sel.f),insp=inspectChance(sel.id),det_=detectChance(il.n),hostile=dockBlock(sel.id);
   const live=(isR('merchant')||memOf('orr'))&&S.intel[sel.id],intel=live?{day:S.day,p:Object.fromEntries(GOODS.map(g=>[g.id,priceAt(sel.id,g.id)]))}:S.intel[sel.id];let trades='';
   const esc_=S.contracts.filter(c=>c.type==='escort'&&c.from===S.loc&&c.dest!==sel.id);
@@ -1245,12 +1252,12 @@ addEventListener('resize',()=>{if(S&&$('#dock').style.display!=='none')drawBanne
 /* ---------- FLIGHT ---------- */
 const K={};const cv=$('#cv'),cx=cv.getContext('2d');
 function startFlight(from,to,o){const d=to?dist(from,to):0,fc=to?fuelCost(d):0;if(o.escape||o.forced)S.fuel=Math.max(0,S.fuel-fc);
- F={from,to,ab:{burnT:0,burnCD:0,nano:0,shr:0,nanoT:0,shrT:0,calm:0},days:to?travelDays(d):0,t:0,encT:14+R()*14,station:o.escape?null:{x:0,y:-420,sid:from},ships:[],bul:[],parts:[],pods:[],toasts:[],charge:0,paused:false,dead:false,deadT:0,pending:[],
+ F={from,to,ab:{burnT:0,burnCD:0,nano:0,shr:0,nanoT:0,shrT:0,calm:0},days:to?travelDays(d):0,t:0,encT:o.arrive?20+R()*15:14+R()*14,station:o.escape?null:{x:0,y:o.arrive?-1700:-420,sid:from},ships:[],bul:[],parts:[],pods:[],toasts:[],charge:0,paused:false,dead:false,deadT:0,pending:[],
   p:{x:0,y:0,vx:0,vy:0,a:-Math.PI/2,cool:0,shT:9,thr:false,en:1},drones:Array.from({length:stats().drones},(_,i,)=>({x:0,y:0,a:0,t:i*2.1,cool:1})),mis:[],tc:[],mcool:0,stars:Array.from({length:240},()=>({x:R()*2000,y:R()*2000,z:.15+R()*.85})),
   sched:(o.escape||!to)?[]:courseSched(from,to),escape:o.escape};
  initStation();spyOnLaunch();$('#dock').style.display='none';$('#hud').style.display='none';$('#flight').style.display='block';$('#cargo').hidden=true;$('#tboost').style.display=has('boost')?'':'none';$('#tnano').style.display=has('nano')?'':'none';$('#tshr').style.display=has('shregen')?'':'none';
  $('#tbrd').style.display=has('broadside')?'':'none';$('#tmsl').style.display=stats().launchers?'':'none';$('#temp').style.display=stats().empD?'':'none';$('#tcall').style.display=isR('admiral',2)?'':'none';
- toast(to?`Departed ${SYSM[from].name} for ${SYSM[to].name}. Jump drive charging.`:`Undocked into ${SYSM[from].name} space. Fly where you like: N plots a course, L docks again near the station.`);
+ if(!o.arrive)toast(to?`Departed ${SYSM[from].name} for ${SYSM[to].name}. Jump drive charging.`:`Undocked into ${SYSM[from].name} space. Fly where you like: N plots a course, L docks again near the station.`);
  if(mem()&&(mrank()>=3||S.member.f==='iron')){const mf=S.member.f;if(mrank()>=3)spawnAlly(WARSHIP[mf],mf,`${fs(mf)} wingman`);if(mf==='iron')spawnAlly('merc','iron','Compact mercenary')}
  if(isR('admiral'))for(let i=0;i<rank();i++)spawnAlly('wing','concord',`Wingman ${i+1}`);
  if(S.role==='pirate'&&rank()){const n=(isR('pirate',2)?1:0)+(R()<.35+.03*S.skills.gun?1:0);for(let i=0;i<n;i++)spawnAlly('raider','red','Corsair escort')}
@@ -1300,7 +1307,7 @@ function courseSched(from,to){return[{at:.05},...(R()<.5+routeDanger(from,to)*.3
 function openPlot(){if(!F||F.dead||F.escape||(F.paused&&$('#cargo').hidden))return;F.paused=true;for(const k in K)K[k]=false;drawPlot();$('#cargo').hidden=false}
 function drawPlot(){$('#cargo').innerHTML=`<div class="panel wide" role="dialog" aria-label="Plot a course"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Navigation</h2><button data-a="cargoClose">Back to the helm · N</button></div>${pNav(true)}</div>`;
  const mw=document.querySelector('#cargo .map .mw');if(mw&&mw.scrollWidth>mw.clientWidth+4){const h=SYSM[navSel&&navSel!==F.from?navSel:F.from];mw.scrollLeft=h.x/1440*mw.scrollWidth-mw.clientWidth/2;mw.scrollTop=h.y/920*mw.scrollHeight-mw.clientHeight/2}}
-function plotCourse(id){if(!F||F.to)return;const fc=fuelCost(dist(F.from,id));if(fc>S.fuel||dockBlock(id))return;S.fuel-=fc;F.to=id;F.days=travelDays(dist(F.from,id));F.charge=0;F.sched=courseSched(F.from,id);F.paid=fc;navSel=id;contractFlight(F.from,id);closeCargo();toast(`Course set for ${SYSM[id].name}. Jump drive charging.`)}
+function plotCourse(id,forced){if(!F||F.to)return;const fc=fuelCost(dist(F.from,id));if(!forced&&(fc>S.fuel||dockBlock(id)))return;const paid=Math.min(fc,S.fuel);S.fuel-=paid;F.to=id;F.days=travelDays(dist(F.from,id));F.charge=0;F.sched=courseSched(F.from,id);F.paid=paid;navSel=id;contractFlight(F.from,id);closeCargo();toast(`Course set for ${SYSM[id].name}. Jump drive charging.`)}
 /* ---------- Attackable stations ----------
    Huge shields, armour and hull; 12 weapon mounts (6 flak, 4 lances, 2 missile batteries). Built to beat six capital ships at once.
    Accidental fire is absorbed: a first hit draws a warning, continued fire a final warning, and only then does the station open fire.
@@ -1576,11 +1583,14 @@ function draw(){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight
   if(st.hostile){const y=small?186:128;c.font='700 13px "Chakra Petch",sans-serif';c.fillStyle='#ff4f6d';c.fillText('STATION',16,y+9);bar(80,y,small?90:150,5,st.sh/st.ms,'#6fc3ff');bar(80,y+7,small?90:150,5,st.hull/st.mh,'#ff4f6d')}
   if(t){c.textAlign='center';c.font='700 18px "Chakra Petch",sans-serif';c.fillStyle=col;if(Math.floor(performance.now()/400)%2||st.hostile)c.fillText(t,W/2,H*.24);c.textAlign='left'}}}
  const cw=Math.min(320,W-(small?150:420)),cxx=small?16:(W-cw)/2,cy=small?78:14;
- if(!F.to){c.fillStyle='#93a9ad';c.font='600 13px Barlow,sans-serif';c.fillText(`${SYSM[F.from].name} space · no course set · fuel ${S.fuel}`,cxx,cy+10);c.font='700 14px "Chakra Petch",sans-serif';c.fillStyle='#ece6d8';const nearSt=F.station&&Math.hypot(p.x-F.station.x,p.y-F.station.y)<620;c.fillText(matchMedia('(pointer:coarse)').matches?(nearSt?'Tap DOCK to dock · NAV to plot a course':'Tap NAV to plot a course'):(nearSt?'L to dock · N to plot a course':'N to plot a course · L near the station to dock'),cxx,cy+32)}else{
+ if(!F.to){c.fillStyle='#93a9ad';c.font='600 13px Barlow,sans-serif';c.fillText(`${SYSM[F.from].name} space${F.station&&F.station.init&&!F.station.dead?` · station ${Math.round(Math.hypot(p.x-F.station.x,p.y-F.station.y)/10)} km`:''} · no course set · fuel ${S.fuel}`,cxx,cy+10);c.font='700 14px "Chakra Petch",sans-serif';c.fillStyle='#ece6d8';const nearSt=F.station&&Math.hypot(p.x-F.station.x,p.y-F.station.y)<620;c.fillText(matchMedia('(pointer:coarse)').matches?(nearSt?'Tap DOCK to dock · NAV to plot a course':'Tap NAV to plot a course'):(nearSt?'L to dock · N to plot a course':'N to plot a course · L near the station to dock'),cxx,cy+32)}else{
  c.fillStyle='#93a9ad';c.font='600 13px Barlow,sans-serif';c.fillText(`${SYSM[F.from].name} → ${SYSM[F.to].name}`,cxx,cy+(small?10:10));
  bar(cxx,cy+18,cw,10,F.charge,F.charge>=1?'#ff7a3d':F.lock?'#ff4f6d':'#f2c14e');
  c.font='700 14px "Chakra Petch",sans-serif';c.fillStyle=F.charge>=1?'#ff7a3d':F.lock?'#ff4f6d':'#ece6d8';
  c.fillText(F.charge>=1?(matchMedia('(pointer:coarse)').matches?'DRIVE READY · tap JUMP':'DRIVE READY · press J'):F.lock?`MASS-LOCKED by hostiles · ${pct(F.charge)}`:`Jump drive charging · ${pct(F.charge)}`,cxx,cy+46);}
+ {const st=F.station;if(st&&st.init&&!st.dead){const dx=st.x-p.x,dy=st.y-p.y;if(Math.abs(dx)>W/2+260||Math.abs(dy)>H/2+140){const a=Math.atan2(dy,dx),m=34,k=Math.min((W/2-m)/Math.max(1e-6,Math.abs(Math.cos(a))),(Math.sin(a)<0?H/2-(small?165:74):H/2-(matchMedia('(pointer:coarse)').matches?175:70))/Math.max(1e-6,Math.abs(Math.sin(a)))),ex=W/2+Math.cos(a)*k,ey=H/2+Math.sin(a)*k,col=st.hostile?'#ff4f6d':'#ece6d8';
+  c.save();c.translate(ex,ey);c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(12,0);c.lineTo(-7,8);c.lineTo(-7,-8);c.closePath();c.fill();c.restore();
+  c.font='600 13px Barlow,sans-serif';c.fillStyle=col;c.textAlign=ex>W*.7?'right':ex<W*.3?'left':'center';c.fillText(`Station ${Math.round(Math.hypot(dx,dy)/10)} km`,ex-Math.cos(a)*22,ey-Math.sin(a)*22+(Math.sin(a)<-.5?18:-8));c.textAlign='left'}}}
  const rr=small?46:64,rx=W-rr-14,ry=rr+14;c.fillStyle='rgba(15,31,37,.8)';c.beginPath();c.arc(rx,ry,rr,0,7);c.fill();c.strokeStyle='#24414a';c.lineWidth=1;c.stroke();
  const sc=rr/1400;for(const s of F.ships){let dx=(s.x-p.x)*sc,dy=(s.y-p.y)*sc;const m=Math.hypot(dx,dy);if(m>rr-4){dx*=(rr-4)/m;dy*=(rr-4)/m}c.fillStyle=s.hostile?'#ff4f6d':s.ally?'#6fc3ff':FCOL[s.f];c.fillRect(rx+dx-2.5,ry+dy-2.5,5,5)}
  if(F.station){let dx=(F.station.x-p.x)*sc,dy=(F.station.y-p.y)*sc;const m=Math.hypot(dx,dy);if(m>rr-5){dx*=(rr-5)/m;dy*=(rr-5)/m}c.strokeStyle='#ece6d8';c.lineWidth=1.5;c.strokeRect(rx+dx-4,ry+dy-4,8,8)}
