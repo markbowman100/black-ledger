@@ -35,4 +35,7 @@ Put test copies, snippets and screenshots in the session scratchpad, not in the 
   side effects (balance, saves, player-facing text) when reporting back.
 - "Let's do X" means build, test and report. "What do you think / how would X work" means propose and wait.
 - **Ask before publishing** to the artifact, every time. When reporting finished work, say whether it is published.
+- GitHub: `origin` is https://github.com/markbowman100/black-ledger (private; history begins with two early uploads of
+  an older build). Commit locally freely, but **push only when the owner asks**. Never force-push or rewrite pushed history.
+  The token lives in Windows Credential Manager; never ask for it in chat or write it to a file.
 - When work finishes, move it in `BACKLOG.md` to "Done, not yet published", and to "Published" after a publish.
