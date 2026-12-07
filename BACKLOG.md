@@ -10,8 +10,7 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 ## Ideas
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 - Save versioning and migrations (DEF-6) before larger features change the save format.
-- Decide the open questions in REQUIREMENTS.md §17 (Syndicate standing from fence sales, saving mid-flight,
-  standing thresholds, how arbitrage should be prevented).
+- Decide the remaining open question in REQUIREMENTS.md §17: where the "Wanted" label should start.
 
 ## Done, not yet published
 - 2026-12-06 · Bug fixes DEF-1 to DEF-5: no same-port arbitrage (tapered trade bonus, fence bonuses only where banned);
@@ -34,6 +33,10 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
   "missile inbound" warning; two new Defence modules: Flare launcher (X / FLR, decoys missiles, 2–4 salvos per fight;
   Syndicate, Corsair, Ashfall, Free Worlds and Compact yards) and Point-defence laser (automatic, zaps missiles near you;
   Concord, Helix, Orrery and Compact yards). Smugglers get the class bonus on flares, capital ships on point defence.
+- 2026-12-06 · Mid-flight saves: the game now saves on undocking, plotting a course, arriving in a system, customs
+  finding contraband, running from customs, and every few calm seconds in flight. Continue resumes in space.
+- 2026-12-06 · Fence standing: selling contraband still earns Syndicate (or Corsair) standing, now with a dock note
+  saying why, and once per good per port per day so splitting a sale into small lots earns nothing extra.
 - 2026-12-06 · Trade balance pass (measurement only, no game change): results in REQUIREMENTS.md §16; trader campaign
   bot added to the skill as `scripts/trader_bot.js`.
 

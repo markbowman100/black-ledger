@@ -45,8 +45,14 @@ thruster-orange accent (`--acc #ff7a3d`), faction colours layered on top. Fonts:
   - `black-ledger-save-v1`: the whole game state `S` as JSON, with `S.v === 1`.
   - `black-ledger-hall`: the top 8 finished careers.
   Storage errors must be swallowed silently (private mode, quota).
-**TEC-5** Saving happens when docking (`dock()`) and after each story scene resolves. Flight state `F` is never saved;
-closing the tab mid-flight resumes at the last dock.
+**TEC-5** Saving happens when docking (`dock()`), after each story scene resolves, and in flight: on undocking, on
+plotting a course, on arriving in a new system, when port customs find contraband, on running from customs, and every 4 s
+of flight with no attacking hostiles. `S.fly` records how to rebuild the flight (`local`, `arrive`, `caught`, `escape`,
+plus any paid course and transponder spoof); Continue calls `resumeFlight()` when it is set, and docking clears it.
+Positions, NPC ships, fights and uncollected loot are not saved: a resumed flight starts calm near the station (or with
+customs security still chasing, for `escape`), and the paid course is restored without charging fuel again. A
+customs inspection that found contraband resumes at the same "Contraband found" choice, so closing the tab can't reroll
+it. Saves without `S.fly` load docked as before.
 **TEC-6** Old saves must keep loading. New state fields are initialised lazily (`S.x = S.x || {}`) or in the
 `ACT.cont` migration block. A save is never assumed to have a field newer than `v:1`'s original shape.
 **TEC-7** All script lives in one block scope `{ … }`; nothing is exported to `window` (tests use the `__ev` hook from `mktest.py`).
@@ -142,7 +148,9 @@ Sell 1 · All. Contraband rows sit under a "Contraband" divider with a magenta e
 (`S.reserved`) cannot be sold or dumped.
 **ECO-5** Hold tracks average paid per good (`S.cost`) and shows it; profit on sale (sale − avg cost) feeds captain XP
 (profit/25), Trading practice (profit/40) and the career trade-profit stat.
-**ECO-6** Selling contraband gives +1 Syndicate standing (Corsair if sold at a Corsair port); selling arms at a Corsair port +2 Corsairs.
+**ECO-6** Selling contraband gives +1 Syndicate standing (Corsair if sold at a Corsair port); selling arms at a Corsair
+port +2 Corsairs. Intended: the Syndicate runs the fences and takes a cut. The gain is once per good per port per day,
+however the sale is split, and a dock note tells the player (`fenceRep()`).
 **ECO-7** Events (`S.events`, max 5, ~22% chance of a new one each day, 5–11 days long): crackdown (lawful only, +0.25 strictness),
 shortage (×1.6), glut (×0.6), pirate surge (+0.3 route danger). They are listed under Cantina › News.
 **ECO-8** Trade intel: visiting a port records its prices (`snapIntel`). The Launch tab shows the 4 best margins from here to the
@@ -460,10 +468,17 @@ little (+6% profit) and added variance. Trading levels above 7 add only 0.3% to 
 
 ## 17. Open questions (intent unclear from the code)
 
-1. Should selling contraband at a lawful port's fence raise Syndicate standing (ECO-6)? It reads like "the cartel takes a cut", but nothing tells the player.
-2. Is mid-flight progress loss on tab close (TEC-5) intended, or should flight start/arrival also save?
-3. Should standing labels be unified? Faction standing uses Wanted at −20 and Hostile at −50, but bounty hunters key off −40 and patrol arrest off −40.
-4. Should arbitrage be prevented structurally (e.g. sell factor always below buy factor at one port) or only made unprofitable by price pressure?
+1. **Standing thresholds don't match their labels.** At −20 a faction shows you as "Wanted" but nothing happens; at −40
+   (unlabelled) bounty hunters appear and patrols try to arrest you; "Hostile" starts at −50. Faction-to-faction relations
+   use a third set ("Hostile" below −60). Suggested: move the "Wanted" label to −40 so it appears when the consequences
+   start (text-only change, no balance effect).
+
+Decided:
+- Contraband sales raising Syndicate standing is intended (owner, 2026-12-06). Now explained to the player and limited to
+  once per good per port per day (ECO-6).
+- The game should save mid-flight (owner, 2026-12-06). See TEC-5.
+- Same-port arbitrage is prevented structurally: with the trade bonus capped at 4% (DEF-1 fix), the best sell price is
+  99% of value and the best buy price 101%, so buying and selling at one port always loses at least 2%.
 
 ## 18. How to use this file
 

@@ -678,6 +678,17 @@ function newGame(){
  note('You own a battered Mule, ₵3,000 and a clean record. New Ithaca’s farms sell food cheap; mining worlds like Dustfall pay well for it. Gutter Moon sells anything to anyone.');
  tab='market';$('#title').style.display='none';dock();
 }
+/* Mid-flight saves (TEC-5). S.fly records how to rebuild the flight: k = local (undocked), arrive (just jumped in),
+   caught (customs found contraband), escape (running from customs); plus any paid course (to, paid) and transponder
+   spoof (ff, ffOut). Fights, positions and loot still on the ground are not saved: a resumed flight starts calm. */
+function flySave(){if(!S.fly||!F||F.dead)return;if(F.ff){S.fly.ff=F.ff;S.fly.ffOut=F.ffOut}save()}
+function resumeFlight(){const y=S.fly;if(!y||!SYSM[y.sid]){delete S.fly;dock();return}
+ if(y.k==='caught'){portCaught(SYSM[y.sid],dock);return}
+ if(y.k==='escape'){startFlight(y.sid,y.to,{escape:y.f,resume:1})}
+ else if(y.k==='arrive')arriveSpace(y.sid,y.from,y.days,0,y.ff,y.ffOut);
+ else{startFlight(y.sid,null,{});if(y.ff){F.ff=y.ff;F.ffOut=y.ffOut}}
+ if(y.k!=='escape'&&y.to&&!F.to){F.to=y.to;F.days=travelDays(dist(F.from,y.to));F.charge=0;F.sched=courseSched(F.from,y.to);F.paid=y.paid||0;navSel=y.to;contractFlight(F.from,y.to)}
+ toast(`Game resumed in ${SYSM[y.sid].name} space.${F.to?` Course set for ${SYSM[F.to].name}.`:''}`)}
 function save(){try{localStorage.setItem(SAVEKEY,JSON.stringify(S))}catch(e){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVEKEY));return s&&s.v===1?s:null}catch(e){return null}}
 function wipe(){try{localStorage.removeItem(SAVEKEY)}catch(e){}}
@@ -775,8 +786,13 @@ function dock(){
  S.fboard=S.fboard||{};if(!S.fboard[S.loc]||S.fboard[S.loc].day!==S.day)S.fboard[S.loc]={day:S.day,list:genFreelance(S.loc)};
  snapIntel();
  $('#dock').style.display='block';$('#hud').style.display='flex';
- dockEvents();drawBanner();render();save();window.scrollTo(0,0);setTimeout(runScene,150);
+ delete S.fly;dockEvents();drawBanner();render();save();window.scrollTo(0,0);setTimeout(runScene,150);
 }
+/* Contraband sales earn standing with the cartel that runs the fences: once per good per port per day,
+   so splitting a sale into small lots earns nothing extra. */
+function fenceRep(sid,g){const vk=sid+'|'+S.day,v=S.fenceV=S.fenceV||{};if(v[g]===vk)return;
+ const red=SYSM[sid].f==='red',gain=(G[g].c?1:0)+(g==='arms'&&red?2:0);if(!gain)return;v[g]=vk;const rf=red?'red':'vey';addRep(rf,gain);
+ note(red?`The Corsair dock bosses approve of your ${G[g].name} deal: +${gain} Corsair standing.`:`The Vey Syndicate runs the fences and takes its cut of your ${G[g].name} sale: +1 Syndicate standing.`)}
 function snapIntel(){S.intel[S.loc]={day:S.day,p:Object.fromEntries(GOODS.map(g=>[g.id,priceAt(S.loc,g.id)]))}}
 function smuggled(n,inspected){S.stats.smuggled+=n;addXP(n*3+(inspected?n*4:0));skillXP('smug',n*6+(inspected?n*8:0));note(inspected?`Customs scanned your ship and missed ${n} unit${n>1?'s':''} of contraband. Nerves of steel.`:`No inspection. ${n} unit${n>1?'s':''} of contraband slipped in unnoticed.`)}
 /* Jumping drops you into the destination's local space, out from the station. You fly in and dock yourself (L);
@@ -787,7 +803,8 @@ function arrive(){$('#cargo').hidden=true;
  F=null;
  S.prev=from;S.loc=to;S.stats.trips++;passDays(days);
  if(isR('merchant',2)){const inc=days*2*(250+80*S.skills.trade);S.credits+=inc;note(`Your trade haulers earned ${cr(inc)} while you travelled.`)}
- startFlight(to,null,{arrive:from});if(ff){F.ff=ff;F.ffOut=ffOut}
+ S.fly={k:'arrive',sid:to,from,days,ff,ffOut};save();arriveSpace(to,from,days,conv,ff,ffOut)}
+function arriveSpace(to,from,days,conv,ff,ffOut){startFlight(to,null,{arrive:from});if(ff){F.ff=ff;F.ffOut=ffOut}
  const s=SYSM[to],f=s.f,blk=dockBlock(to);F.arrFx={t:0,days,blk:!!blk};
  toast(`Arrived in ${s.name} space after ${days} day${days>1?'s':''} in transit.${blk?'':' Fly to the station and dock (L).'}`);
  if(conv)toast('The convoy freighter peels off toward the station. Escort complete: collect your pay when you dock.');
@@ -805,8 +822,9 @@ function customs(s,done){const f=s.f,FA=FACTIONS[f],il=illegalUnits(f);
  if(R()>=inspectChance(s.id)){if(il.n)smuggled(il.n,false);else note(`${FA.short} customs waved you through without an inspection.`);done();return}
  if(!il.n){note(`${FA.short} customs inspected your hold. Clean manifest.`);addRep(f,1);done();return}
  if(R()>=detectChance(il.n)){smuggled(il.n,true);done();return}
- $('#dock').style.display='none';
- caught({f,strict:strictOf(s.id),il,where:'port',who:`${FA.short} customs at ${s.name}`,onResolve:done,onRun:()=>startFlight(s.id,nearestSafe(s.id,S.prev),{escape:f})})}
+ portCaught(s,done)}
+function portCaught(s,done){const f=s.f,il=illegalUnits(f);S.fly={k:'caught',sid:s.id};save();$('#dock').style.display='none';
+ caught({f,strict:strictOf(s.id),il,where:'port',who:`${FACTIONS[f].short} customs at ${s.name}`,onResolve:done,onRun:()=>{const to=nearestSafe(s.id,S.prev);startFlight(s.id,to,{escape:f});S.fly={k:'escape',sid:s.id,f,to};flySave()}})}
 function confiscate(goods){for(const g of goods){
   S.contracts=S.contracts.filter(c=>{if(c.type==='deliver'&&c.good===g){addRep(c.giver,-6);S.reserved[g]=Math.max(0,(S.reserved[g]||0)-c.qty);note(`Contract failed: the ${G[g].name} you were carrying for ${fs(c.giver)} was seized.`);onFail(c);return false}return true});
   removeCargo(g,S.cargo[g]||0)}}
@@ -1220,8 +1238,7 @@ const ACT={
   while(n-->0&&free_()>0){const p=buyP(sid,g);if(S.credits<p)break;S.credits-=p;spent+=p;b++;S.pr[sid][g]=(S.pr[sid][g]||0)+1;addCargo(g,1,p)}render()},
  sell:(g,q)=>{const sid=S.loc;let n=q==='all'?sellable(g):Math.min(+q,sellable(g)),prof=0,got=0;const c=S.cost[g]||0;
   while(n-->0){const p=sellP(sid,g);S.credits+=p;got+=p;prof+=p-c;removeCargo(g,1);S.pr[sid][g]=(S.pr[sid][g]||0)-1}
-  if(gwOn()&&['arms','meds','food','stims'].includes(g)){const b=blocOf(SYSM[sid].f);if(b)addWar(b,.15*Math.max(1,got/Math.max(1,priceAt(sid,g))))}if(prof>0){addXP(prof/25);skillXP('trade',prof/40);S.stats.profit+=prof}if(G[g].c)addRep(SYSM[sid].f==='vey'?'vey':SYSM[sid].f==='red'?'red':'vey',1);
-  if(g==='arms'&&SYSM[sid].f==='red')addRep('red',2);render()},
+  if(gwOn()&&['arms','meds','food','stims'].includes(g)){const b=blocOf(SYSM[sid].f);if(b)addWar(b,.15*Math.max(1,got/Math.max(1,priceAt(sid,g))))}if(prof>0){addXP(prof/25);skillXP('trade',prof/40);S.stats.profit+=prof}if(got>0)fenceRep(sid,g);render()},
  sel:id=>{navSel=id;if(F&&!$('#cargo').hidden)drawPlot();else render()},
  zoom:()=>{mapZoom=!mapZoom;if(F&&!$('#cargo').hidden)drawPlot();else render()},
  launch:id=>{const fc=fuelCost(dist(S.loc,id));if(fc>S.fuel||dockBlock(id))return;S.fuel-=fc;snapIntel();S.notes=[];S.manifestUsed=0;const from=S.loc;startFlight(from,id,{});contractFlight(from,id)},
@@ -1257,7 +1274,7 @@ const ACT={
    ${indie?'<p class="small">Freelance work involves no faction, so walking away costs no standing. Any supplied cargo stays in your hold.':`<p class="small">Abandoning costs the same standing as failing (−${pen}).`}${!indie&&held?(atGiver?' You’re at one of their ports, so you can hand their cargo back and halve that.':` You’re carrying ${held} × ${G[c.good].name} of theirs. Return it at a ${fs(c.giver)} port to halve the penalty, or keep it for 6 more standing.`):''}</p>
    ${c.sticky?`<p class="small bad"><b>Urgent mission:</b> abandoning counts as failing. You will also face ${conseqText(c)}.</p>`:''}${c.fin?'<p class="small mut">This is a finale mission. You can ask for new orders afterwards.</p>':''}${t>=3||c.sticky?`<p class="small mut">Expect a word with ${FA?CHARS[c.giver][(t>=4||c.sticky)?'leader':'liaison'].name:'them'} about it.</p>`:''}`,acts)},
  sview:v=>{shipView=v;render()},cmp:k=>compareShips(k),
- undock:()=>{S.notes=[];S.manifestUsed=0;snapIntel();startFlight(S.loc,null,{})},plot:id=>plotCourse(id),plotbtn:()=>openPlot(),dockbtn:()=>tryDock(),
+ undock:()=>{S.notes=[];S.manifestUsed=0;snapIntel();startFlight(S.loc,null,{});S.fly={k:'local',sid:S.loc};flySave()},plot:id=>plotCourse(id),plotbtn:()=>openPlot(),dockbtn:()=>tryDock(),
  ycat:c=>{yardCat=c;render()},bview:v=>{barView=v;render()},dsel:k=>{dipSel=k;render()},csel:(slot,f)=>{if(slot==='x')cvX=f;if(slot==='y')cvY=f;if(slot==='t')cvT=f;render()},spy:(k,a)=>spyDo(k,a),dip:(f,k)=>dipDo(f,k.replace('~',':')),hview:v=>{hqView=v;render()},yspec:()=>{yardSpec=!yardSpec;render()},
  svcall:()=>{ACT.refuel();ACT.repair();if(stats().ammoMax)ACT.ammo();render()},
  fixer:k=>{const p=fixerP(k);if(S.credits<p)return;S.credits-=p;S.rep[k]=-10;addRep('vey',3);note(`Done. As far as the ${fs(k)} database knows, you’re a minor nuisance.`);render()},
@@ -1271,7 +1288,7 @@ const ACT={
  lastrun:()=>{if(free_()<30||S.contracts.some(c=>c.lastRun))return;addCargo('cores',30);S.reserved.cores=(S.reserved.cores||0)+30;S.contracts.push({id:uid(),giver:'vey',tier:5,kind:'hot',adv:1,type:'deliver',lastRun:1,good:'cores',qty:30,dest:'ves',reward:0,rep:10,deadline:S.day+18});note('The Last Run: 30 rogue AI cores are in your hold. Get them past the Pale Choir at Vesper Cloister.');render()},
  giveup:()=>modal('Sell the ship for scrap?','<p>No fuel, no cargo, no credit. This ends your career.</p>',[{label:'Give up',cls:'danger',fn:()=>epilogue('bankrupt')},{label:'Keep trying'}]),
  newgame:()=>{const s=loadSave();if(s)modal('Start a new career?','<p>This replaces your saved game.</p>',[{label:'New career',cls:'pri',fn:()=>{wipe();newGame()}},{label:'Cancel'}]);else newGame()},
- cont:()=>{const s=loadSave();if(!s)return;S=s;if(S.txp===undefined){S.txp=(S.pts||0)*150;delete S.pts}S.own=S.own||{};S.legacies=S.legacies||[];if(!S.gw)S.gw={state:'pending',start:S.day+rint(40,80),W:0,contrib:{co:0,up:0}};applyOwners();if(!S.known)S.known=['concord','helix','free','vey','red'];for(const k of Object.keys(FACTIONS))if(S.rep[k]===undefined)S.rep[k]=k==='ash'?-10:0;if(!S.seenTier){S.seenTier={};for(const k of Object.keys(FACTIONS))S.seenTier[k]=tierOf(k)}S.scenes=S.scenes||[];S.conflicts=S.conflicts||[];S.dipCD=S.dipCD||{};S.gifts=S.gifts||{};S.lobby=S.lobby||{};initRel();if(S.gw&&!S.gw.join)S.gw.join={};if(S.ship.ammo===undefined)S.ship.ammo=stats().ammoMax;S.board=Object.fromEntries(Object.entries(S.board||{}).filter(([,b])=>b&&b.list&&b.list.every(c=>c.tier&&c.type!=='ace'&&c.type!=='heist')));S.contracts=S.contracts.map(c=>c.type==='ace'?{...c,type:'strike',kind:'ace',boss:c.aceName,need:1,have:0,tier:4}:c.type==='heist'?{...c,type:'strike',kind:'heist',tier:4}:{...c,tier:c.tier||(c.adv?3:1)});S.role=S.role||null;for(const x of SYS)if(!S.fl[x.id]){S.fl[x.id]={};S.pr[x.id]={};for(const g of GOODS)S.fl[x.id][g.id]=.88+R()*.24}if(S.level>MAXLV)S.level=MAXLV;S.sxp=S.sxp||{trade:0,smug:0,pilot:0,gun:0};S.unlocked=S.unlocked||Object.keys(SHIPS).filter(k=>!shipLock(k).length);S.notes=[`Welcome back, captain. Day ${S.day}.`];$('#title').style.display='none';dock()},
+ cont:()=>{const s=loadSave();if(!s)return;S=s;if(S.txp===undefined){S.txp=(S.pts||0)*150;delete S.pts}S.own=S.own||{};S.legacies=S.legacies||[];if(!S.gw)S.gw={state:'pending',start:S.day+rint(40,80),W:0,contrib:{co:0,up:0}};applyOwners();if(!S.known)S.known=['concord','helix','free','vey','red'];for(const k of Object.keys(FACTIONS))if(S.rep[k]===undefined)S.rep[k]=k==='ash'?-10:0;if(!S.seenTier){S.seenTier={};for(const k of Object.keys(FACTIONS))S.seenTier[k]=tierOf(k)}S.scenes=S.scenes||[];S.conflicts=S.conflicts||[];S.dipCD=S.dipCD||{};S.gifts=S.gifts||{};S.lobby=S.lobby||{};initRel();if(S.gw&&!S.gw.join)S.gw.join={};if(S.ship.ammo===undefined)S.ship.ammo=stats().ammoMax;S.board=Object.fromEntries(Object.entries(S.board||{}).filter(([,b])=>b&&b.list&&b.list.every(c=>c.tier&&c.type!=='ace'&&c.type!=='heist')));S.contracts=S.contracts.map(c=>c.type==='ace'?{...c,type:'strike',kind:'ace',boss:c.aceName,need:1,have:0,tier:4}:c.type==='heist'?{...c,type:'strike',kind:'heist',tier:4}:{...c,tier:c.tier||(c.adv?3:1)});S.role=S.role||null;for(const x of SYS)if(!S.fl[x.id]){S.fl[x.id]={};S.pr[x.id]={};for(const g of GOODS)S.fl[x.id][g.id]=.88+R()*.24}if(S.level>MAXLV)S.level=MAXLV;S.sxp=S.sxp||{trade:0,smug:0,pilot:0,gun:0};S.unlocked=S.unlocked||Object.keys(SHIPS).filter(k=>!shipLock(k).length);S.notes=[`Welcome back, captain. Day ${S.day}.`];$('#title').style.display='none';S.fly?resumeFlight():dock()},
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[a,x,y]=b.dataset.a.split(':');ACT[a]&&ACT[a](x,y)});
 
@@ -1394,7 +1411,7 @@ addEventListener('resize',()=>{if(S&&$('#dock').style.display!=='none')drawBanne
 
 /* ---------- FLIGHT ---------- */
 const K={};const cv=$('#cv'),cx=cv.getContext('2d');
-function startFlight(from,to,o){const d=to?dist(from,to):0,fc=to?fuelCost(d):0;if(o.escape||o.forced)S.fuel=Math.max(0,S.fuel-fc);
+function startFlight(from,to,o){const d=to?dist(from,to):0,fc=to?fuelCost(d):0;if((o.escape||o.forced)&&!o.resume)S.fuel=Math.max(0,S.fuel-fc);
  F={from,to,ab:{burnT:0,burnCD:0,nano:0,shr:0,nanoT:0,shrT:0,flr:0,flrCD:0,calm:0},flares:[],pdC:0,days:to?travelDays(d):0,t:0,encT:o.arrive?20+R()*15:14+R()*14,station:o.escape?null:{x:0,y:o.arrive?-1700:-420,sid:from},ships:[],bul:[],parts:[],pods:[],toasts:[],charge:0,paused:false,dead:false,deadT:0,pending:[],
   p:{x:0,y:0,vx:0,vy:0,a:-Math.PI/2,cool:0,shT:9,thr:false,en:1},drones:Array.from({length:stats().drones},(_,i,)=>({x:0,y:0,a:0,t:i*2.1,cool:1})),mis:[],tc:[],mcool:0,stars:Array.from({length:240},()=>({x:R()*2000,y:R()*2000,z:.15+R()*.85})),
   sched:(o.escape||!to)?[]:courseSched(from,to),escape:o.escape};
@@ -1450,7 +1467,7 @@ function courseSched(from,to){return[{at:.05},...(R()<.5+routeDanger(from,to)*.3
 function openPlot(){if(!F||F.dead||F.escape||F.warp||(F.paused&&$('#cargo').hidden))return;F.paused=true;for(const k in K)K[k]=false;drawPlot();$('#cargo').hidden=false}
 function drawPlot(){$('#cargo').innerHTML=`<div class="panel wide" role="dialog" aria-label="Plot a course"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Navigation</h2><button data-a="cargoClose">Back to the helm · N</button></div>${pNav(true)}</div>`;
  const mw=document.querySelector('#cargo .map .mw');if(mw&&mw.scrollWidth>mw.clientWidth+4){const h=SYSM[navSel&&navSel!==F.from?navSel:F.from];mw.scrollLeft=h.x/1440*mw.scrollWidth-mw.clientWidth/2;mw.scrollTop=h.y/920*mw.scrollHeight-mw.clientHeight/2}}
-function plotCourse(id,forced){if(!F||F.to)return;const fc=fuelCost(dist(F.from,id));if(!forced&&(fc>S.fuel||dockBlock(id)))return;const paid=Math.min(fc,S.fuel);S.fuel-=paid;F.to=id;F.days=travelDays(dist(F.from,id));F.charge=0;F.sched=courseSched(F.from,id);F.paid=paid;navSel=id;contractFlight(F.from,id);closeCargo();toast(`Course set for ${SYSM[id].name}. Jump drive charging.`)}
+function plotCourse(id,forced){if(!F||F.to)return;const fc=fuelCost(dist(F.from,id));if(!forced&&(fc>S.fuel||dockBlock(id)))return;const paid=Math.min(fc,S.fuel);S.fuel-=paid;F.to=id;F.days=travelDays(dist(F.from,id));F.charge=0;F.sched=courseSched(F.from,id);F.paid=paid;navSel=id;contractFlight(F.from,id);closeCargo();if(S.fly){S.fly.to=id;S.fly.paid=paid;flySave()}toast(`Course set for ${SYSM[id].name}. Jump drive charging.`)}
 /* ---------- Attackable stations ----------
    Huge shields, armour and hull; 12 weapon mounts (6 flak, 4 lances, 2 missile batteries). Built to beat six capital ships at once.
    Accidental fire is absorbed: a first hit draws a warning, continued fire a final warning, and only then does the station open fire.
@@ -1643,6 +1660,7 @@ function hurtAlly(a,dm,t){a.shT=0;applyDmg(a,dm,t,a.T.res);a.hit=.12;
  if(a.hull<=0&&!a.dead){a.dead=1;boom(a.x,a.y,50,'#6fc3ff');toast(`${a.name} destroyed!`);if(a.escortC){const c=S.contracts.find(x=>x.id===a.escortC);if(c)c.failed=1;toast('The convoy is lost. Contract failed.')}}}
 const angD=(a,b)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
 function update(dt){const p=F.p,st=stats(),pl=S.skills.pilot;
+ F.svT=(F.svT||0)+dt;if(F.svT>4){F.svT=0;if(S.fly&&!F.ships.some(x=>x.hostile&&!x.dead&&x.mode==='attack'))flySave()}
  let turn=3.3*st.turn*(1+.04*pl),acc=250*st.spd*(1+.03*pl),vmax=310*st.spd*(1+.03*pl);
  turn*=st.turnM;acc*=st.spdM;vmax*=st.spdM;if(isR('commander',2)&&(st.arch==='capital'||st.size>=24)){turn*=1.35;acc*=1.3}
  const ab=F.ab;p.boosting=false;ab.burnCD=Math.max(0,ab.burnCD-dt);if(ab.burnT>0){ab.burnT-=dt;p.boosting=true;acc*=2.5;vmax*=1.7}
