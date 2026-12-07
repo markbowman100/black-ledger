@@ -193,7 +193,7 @@ Choir ports), restock missiles (₵80 each), and "Service everything".
 
 ## 7. Customs, patrols and the law
 
-**LAW-1 Inspection chance** at a lawful port = strictness × (1 − standing/250) + 0.2 if Wanted, then ×0.5 for each of:
+**LAW-1 Inspection chance** at a lawful port = strictness × (1 − standing/250) + 0.2 if Suspect or worse (≤ −20), then ×0.5 for each of:
 ghost field, lobbied "ease customs", stolen patrol codes; ×(1 − 0.02 × Smuggling) for a Shadow Broker; clamped 3%–98%.
 Concord and Choir members are never inspected at their own ports. Strictness gains +0.25 under a crackdown event,
 +0.25 under a lobbied crackdown, and +0.15 at lawful ports in a non-feud conflict (cap 0.97).
@@ -213,7 +213,8 @@ Seizure also fails any delivery contract carrying that good.
 **LAW-7** Patrols in flight (`patrolHail`): officer-rank members and Fleet Admirals (unless Wanted) are waved through.
 Wanted (≤ −40) players are ordered to surrender (pay 40% of credits and lose contraband) or fight. Otherwise the player can
 comply with a scan (detection odds shown), "expedite" with a bribe, or run (−6, attack).
-**LAW-8** Standing labels: Hostile ≤ −50 (docking refused, patrols attack), Wanted ≤ −20 (more scans, hunters), Neutral,
+**LAW-8** Standing labels: Hostile ≤ −50 (docking refused, patrols attack), Wanted ≤ −40 (patrols demand surrender,
+bounty hunters), Suspect ≤ −20 (more customs scans, no contracts, outlaw dock fees), Neutral,
 Friendly ≥ 20, Allied ≥ 50. Standing is clamped to −100…100.
 **LAW-9** Bounties on the player (`S.bounties`) come from failed urgent missions, desertion and treason. They lapse on a set day,
 spawn faction hunters on routes, and can be settled at that faction's ports, via a Syndicate fixer (+25%), bought off through
@@ -462,18 +463,16 @@ knowledge, no contracts, combat or contraband, buying hauler ships and cargo pod
 Findings: the first month is about 20% slower; late income is 40% (no role) to 63% (Merchant) lower, removing the old
 Merchant runaway (its bonus reached 21%, past the 10% spread). The Merchant role still roughly doubles a trader's result.
 The main pacing drag is the Mule plateau: Trading reaches 5–8 by day 40 but the 20-unit hold caps income at about ₵450/day
-until the ₵48,000 Bulkhead Hauler. Simulated options: Bulkhead at ₵36,000 leaves the Mule ~20 days sooner and lifts day-150
+until the ₵48,000 Bulkhead Hauler. Simulated options: Bulkhead at ₵36,000 (adopted 2026-12-06) leaves the Mule ~20 days sooner and lifts day-150
 results +12% profit / +35% median net worth (no role), +9% profit / +22% net worth (Merchant). Raising the bonus ceiling to 4.5% changed
 little (+6% profit) and added variance. Trading levels above 7 add only 0.3% to the bonus.
 
 ## 17. Open questions (intent unclear from the code)
 
-1. **Standing thresholds don't match their labels.** At −20 a faction shows you as "Wanted" but nothing happens; at −40
-   (unlabelled) bounty hunters appear and patrols try to arrest you; "Hostile" starts at −50. Faction-to-faction relations
-   use a third set ("Hostile" below −60). Suggested: move the "Wanted" label to −40 so it appears when the consequences
-   start (text-only change, no balance effect).
+None open.
 
 Decided:
+- Standing labels match their consequences (owner, 2026-12-06): Suspect from −20, Wanted from −40, Hostile from −50 (LAW-8).
 - Contraband sales raising Syndicate standing is intended (owner, 2026-12-06). Now explained to the player and limited to
   once per good per port per day (ECO-6).
 - The game should save mid-flight (owner, 2026-12-06). See TEC-5.

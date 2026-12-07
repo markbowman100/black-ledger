@@ -5,12 +5,10 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Next up
 - Publish the unpublished changes below.
-- Decide trade pacing (see the balance pass in REQUIREMENTS.md §16): proposed Bulkhead Hauler ₵48,000 → ₵36,000 to shorten the Mule plateau.
 
 ## Ideas
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 - Save versioning and migrations (DEF-6) before larger features change the save format.
-- Decide the remaining open question in REQUIREMENTS.md §17: where the "Wanted" label should start.
 
 ## Done, not yet published
 - 2026-12-06 · Bug fixes DEF-1 to DEF-5: no same-port arbitrage (tapered trade bonus, fence bonuses only where banned);
@@ -33,6 +31,9 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
   "missile inbound" warning; two new Defence modules: Flare launcher (X / FLR, decoys missiles, 2–4 salvos per fight;
   Syndicate, Corsair, Ashfall, Free Worlds and Compact yards) and Point-defence laser (automatic, zaps missiles near you;
   Concord, Helix, Orrery and Compact yards). Smugglers get the class bonus on flares, capital ships on point defence.
+- 2026-12-06 · Bulkhead Hauler ₵48,000 → ₵36,000, so traders leave the Mule about 20 days sooner (balance pass).
+- 2026-12-06 · Standing labels: new "Suspect" at −20 (more customs scans, no contracts, outlaw dock fees); "Wanted" now
+  starts at −40, where patrols demand surrender and bounty hunters appear. Captain screen legend rewritten.
 - 2026-12-06 · Mid-flight saves: the game now saves on undocking, plotting a course, arriving in a system, customs
   finding contraband, running from customs, and every few calm seconds in flight. Continue resumes in space.
 - 2026-12-06 · Fence standing: selling contraband still earns Syndicate (or Corsair) standing, now with a dock note
