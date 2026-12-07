@@ -216,7 +216,7 @@ price for a rank-2 Shadow Broker.
 ## 8. Flight and combat
 
 **FLT-1** Controls: W/↑ thrust, A/D/←/→ turn, S/↓ brake, Space fire, F missiles, E EMP, Shift afterburner, R nanobots,
-Q shield regenerator, B broadside, C call patrol, H hail/demand cargo, J jump, N navigation, I cargo, L dock, Esc closes cargo.
+Q shield regenerator, X flares, B broadside, C call patrol, H hail/demand cargo, J jump, N navigation, I cargo, L dock, Esc closes cargo.
 Touch: an on-screen button set, showing only the buttons for abilities the ship has.
 **FLT-2** Jump drive charges at (1 + 0.06 × Piloting)/22 per second × 2 with a fast drive × jump capacitor bonus;
 ×0.25 when mass-locked (hostile attacker within 450 units, unless afterburning), ×2.5 when no hostiles are attacking.
@@ -233,10 +233,11 @@ fight, sell them your arms at 1.5× base, dump half your cargo, or pay 20% of cr
 explosive (missiles, broadsides; 0.6× / 1.5×), EMP (3× shield, no hull damage). Shields absorb first.
 Resistances per type cap at 60%; reactive plating reduces all damage to a floor of 55%.
 **FLT-7 Player weapons:** forward guns (9 dmg base, +25%/overcharge level, +5%/Gunnery), auto-turrets (7 dmg energy, 540 range,
-also shoot down incoming missiles at 75%), homing missiles (60 dmg, ammo-limited, salvo = launchers), EMP cannon (80 dmg, 3 s
+also shoot down incoming missiles at 75% per turret cycle), homing missiles (60 dmg, ammo-limited, salvo = launchers), EMP cannon (80 dmg, 3 s
 cooldown), escort drones, broadside ring (rank-2 Capital Commander, 8 s cooldown).
 **FLT-8 Actives:** afterburner (burst, ignores mass-lock, 30 s cooldown), nanobots (30–70% hull over 4 s, once per fight),
-shield regenerator (50–100% shield over 1.5 s, once per fight). "Once per fight" re-arms after 12 s without attackers.
+shield regenerator (50–100% shield over 1.5 s, once per fight), flares (see FLT-17). "Once per fight" (and flare salvos)
+re-arm after 12 s without attackers.
 **FLT-9** Shields regenerate 8%/s of max after 2.5 s without damage (×regen module). Ship size equals hit radius, so big hulls
 are easier to hit; this is balanced by their hull, shields and resistances.
 **FLT-10** NPC stats scale +4.5% per captain level above 1. 18 NPC types (`NPC`), from Corsair raiders to Concord dreadnoughts
@@ -254,6 +255,18 @@ Gunnery, Corsair standing and the Pirate Lord role. Success drops half the loot 
 the player is told to dump cargo (I). Looting a war wreck while its side's ships are within 720 units risks being seen
 (standing loss and attacks).
 **FLT-15** Player death: explosion, then after 1.8 s the "lost with all hands" epilogue, or "hunted down" if a faction hunter was present.
+**FLT-17 Missile defence:** enemy missiles (ships and stations) carry armour of 30 + 15% of warhead damage, capped at 50
+(about 34 for ship missiles, 42 for station missiles): 4 hits from base guns, 3 with upgraded guns. Player guns, turret fire,
+drones and point defence damage them (hit radius 6); EMP destroys one outright. A kill gives 4 Gunnery practice. Damaged
+missiles flash and show a health bar. While missiles home on the player within 700 units, a blinking "MISSILE INBOUND ×N"
+warning names the counter (flares or "shoot it down"). Countermeasure modules:
+- **Flare launcher** (`flare`, active, X / FLR): drops 3 flares behind the ship; each incoming missile within 600 units is
+  decoyed with chance 58% + 12% × level (×class bonus, max 95%) and bursts harmlessly on its flare. Salvos per fight =
+  round(1 + level) (2/3/4); 1.2 s between salvos; re-armed with the once-per-fight systems.
+- **Point-defence laser** (`pdl`, passive): every 0.2 s zaps an incoming missile within 320 units for 12 × level damage,
+  staying on the same missile until it dies or leaves range. Never fires at ships or decoyed missiles.
+Measured (4-missile salvo from all sides, no shooting): 90 damage unprotected, 53 with point defence 1, 15 with point
+defence 3, 20 with flares 1, 8 with both at level 1. Guns alone stop a missile lined up head-on; 15° off the nose they miss.
 **FLT-16 Allies in flight:** faction wingman (Commander rank), Compact mercenary (Compact members), Fleet Admiral wingmen
 (1, or 2 at rank 2), Corsair escorts (Pirate Lord), convoy freighters (escort missions). Allies are tougher with Piloting.
 
@@ -298,7 +311,7 @@ EMP cannon, broadside).
 must fit the current cargo. Discounts from scenes (15%) or officer rank (10%) apply. Blacklisted yards refuse sales.
 **SHP-4** Ships tab: "Sold here" (sorted unlocked-first) and "All ships" (every line, with requirements and where sold), plus a
 side-by-side Compare modal.
-**SHP-5 Upgrades:** 29 modules in 7 categories, each up to level 3; every level uses one slot (4–12 slots per hull).
+**SHP-5 Upgrades:** 31 modules in 7 categories, each up to level 3; every level uses one slot (4–12 slots per hull).
 Price = base × (level + 1)^1.6, rounded to ₵100. Removing refunds 40% of the last level. Modules are sold only at listed
 factions' ports. Class bonus: ×1.5 effect for the archetype's specialities, ×1.15 for everything on a balanced hull.
 **SHP-6** Shipyard tab order: Services, Your ship (stats, resists, slots, fitted modules), Outfitting (category chips,

@@ -30,6 +30,10 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - 2026-12-06 · Jump sequence (TRV-4b): a rift opens ahead and the ship dives in, stars streak, a hyperspace tunnel,
   you exit through a rift at the destination, and a title card announces the system and the station's distance.
   A refused berth is announced after the title instead of over the tunnel.
+- 2026-12-06 · Missile defence (FLT-17): enemy missiles can be shot down (4 basic gun hits, EMP one-shots them) with a
+  "missile inbound" warning; two new Defence modules: Flare launcher (X / FLR, decoys missiles, 2–4 salvos per fight;
+  Syndicate, Corsair, Ashfall, Free Worlds and Compact yards) and Point-defence laser (automatic, zaps missiles near you;
+  Concord, Helix, Orrery and Compact yards). Smugglers get the class bonus on flares, capital ships on point defence.
 
 ## Published
 - (nothing yet)

@@ -167,7 +167,7 @@ kbd{font:600 13px 'Chakra Petch';border:1px solid #ffffff1c;border-bottom-width:
    <div class="card"><h3>Leave a legacy</h3><p class="mut">Found a dynasty, become a faction’s champion or its new ruler, pull off the Last Run, or decide the Great War. Or just retire rich. Every career ends with an epilogue.</p></div>
    <div class="card"><h3>Fight</h3><p class="mut">Jumps take time to charge. Corsairs, patrols and bounty hunters will find you. Rob freighters, sell guns to pirates, collect bounties. Standing with each faction opens and closes doors.</p></div>
   </div>
-  <p class="mut">Flight controls: <kbd>W</kbd>/<kbd>↑</kbd> thrust · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> turn · <kbd>S</kbd>/<kbd>↓</kbd> brake · <kbd>Space</kbd> fire · <kbd>H</kbd> demand cargo · <kbd>J</kbd> jump when charged · <kbd>L</kbd> dock near a station. On touch screens, buttons appear.</p>
+  <p class="mut">Flight controls: <kbd>W</kbd>/<kbd>↑</kbd> thrust · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> turn · <kbd>S</kbd>/<kbd>↓</kbd> brake · <kbd>Space</kbd> fire · <kbd>H</kbd> demand cargo · <kbd>J</kbd> jump when charged · <kbd>L</kbd> dock near a station. Enemy missiles can be shot down (they take a few hits); flares (<kbd>X</kbd>) decoy them. On touch screens, buttons appear.</p>
  </div>
 </div>
 
@@ -183,7 +183,7 @@ kbd{font:600 13px 'Chakra Petch';border:1px solid #ffffff1c;border-bottom-width:
 <button id="cargoBtn" data-a="cargo" aria-label="Cargo hold (I)">Cargo · I</button>
 <div id="touch">
   <div class="g"><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="down">BRK</button></div>
-  <div class="g"><button data-k="emp" id="temp">EMP</button><button data-k="msl" id="tmsl">MSL</button><button data-k="call" id="tcall">CALL</button><button data-k="broad" id="tbrd">BRD</button><button data-k="boost" id="tboost">BST</button><button data-k="nano" id="tnano">NANO</button><button data-k="shr" id="tshr">SHLD</button><button data-a="plotbtn" id="tnav">NAV</button><button data-a="dockbtn" id="tdock">DOCK</button><button data-k="hail">HAIL</button><button data-k="jump">JUMP</button><button data-k="up">THR</button><button class="big" data-k="fire">FIRE</button></div>
+  <div class="g"><button data-k="emp" id="temp">EMP</button><button data-k="msl" id="tmsl">MSL</button><button data-k="call" id="tcall">CALL</button><button data-k="broad" id="tbrd">BRD</button><button data-k="boost" id="tboost">BST</button><button data-k="nano" id="tnano">NANO</button><button data-k="shr" id="tshr">SHLD</button><button data-k="flr" id="tflr">FLR</button><button data-a="plotbtn" id="tnav">NAV</button><button data-a="dockbtn" id="tdock">DOCK</button><button data-k="hail">HAIL</button><button data-k="jump">JUMP</button><button data-k="up">THR</button><button class="big" data-k="fire">FIRE</button></div>
  </div>
 </div>
 
@@ -315,7 +315,7 @@ const LINES=[['hauler','Hauler line','trade'],['runner','Runner line','smug'],['
 const ABIL={broker:['Broker office','A big boost to your trade bonus (better buy and sell prices)'],bait:['Fat target','Corsairs find you far more often'],ghost:['Ghost field','Halves port inspection odds; patrols and hunters often miss you'],drone:['Escort drone','A drone orbits you and fires at hostiles'],fastdrive:['Fast drive','Jump drive charges twice as fast'],boost:['Afterburner','Shift (BST): a burst of huge speed that ignores mass-lock; 30s cooldown'],tractor:['Tractor beam','Pulls cargo pods in from a distance'],flag:['Red Sun flag','Corsairs never raid you'],emp:['EMP cannon','Press E (EMP): strips shields, cannot hurt hulls'],broadside:['Broadside','Press B (BRD): a ring of fire every 8 seconds']};
 function shipLock(k){const v=SHIPS[k],out=[];if(S.level<capOf(v))out.push(`Captain level ${capOf(v)}`);if(v.role&&S.role!==v.role)out.push(`Role: ${ROLES[v.role].name}`);for(const[s,l]of Object.entries(v.req||{}))if(S.skills[s]<l)out.push(`${SKILLS[s].name} ${l}`);for(const[f,r]of Object.entries(v.rep||{}))if(S.rep[f]<r)out.push(`${fs(f)} ${r>=50?'Allied':'Friendly'} (+${r})`);return out}
 const reqText=v=>[...(capOf(v)?[`Captain ${capOf(v)}`]:[]),...(v.role?[ROLES[v.role].name]:[]),...Object.entries(v.req||{}).map(([s,l])=>`${SKILLS[s].name} ${l}`),...Object.entries(v.rep||{}).map(([f,r])=>`${fs(f)} ${r>=50?'Allied':'Friendly'}`)].join(' + ')||'None';
-const has=a=>{const u=S.ship.up;return(SHIPS[S.ship.type].abil||[]).includes(a)||(a==='tractor'&&(u.tractor>0||memOf('ash')))||(a==='boost'&&u.burner>0)||(a==='nano'&&u.nano>0)||(a==='shregen'&&u.shregen>0)||(a==='broadside'&&isR('commander',2))};
+const has=a=>{const u=S.ship.up;return(SHIPS[S.ship.type].abil||[]).includes(a)||(a==='tractor'&&(u.tractor>0||memOf('ash')))||(a==='boost'&&u.burner>0)||(a==='nano'&&u.nano>0)||(a==='shregen'&&u.shregen>0)||(a==='flare'&&u.flare>0)||(a==='broadside'&&isR('commander',2))};
 const UPG=[
  {id:'shield',cat:'Defence',name:'Shield capacitor',desc:'+30 shield strength',base:2500,where:['concord','helix','free','vey','red','orr','choir','iron']},
  {id:'armor',cat:'Defence',name:'Ablative armour',desc:'+40 hull',base:2200,where:['concord','helix','free','red','choir','ash','iron']},
@@ -326,6 +326,8 @@ const UPG=[
  {id:'regen',cat:'Defence',name:'Shield recharger',desc:'+35% passive shield recharge speed',base:3000,where:['concord','helix','free','vey','orr','choir']},
  {id:'nano',cat:'Defence',name:'Repair nanobots',desc:'Active (R / NANO): repairs 30% of hull over 4 seconds, once per fight. More levels: bigger repairs',base:6000,where:['helix','choir','free','iron','concord']},
  {id:'shregen',cat:'Defence',name:'Shield regenerator',desc:'Active (Q / SHLD): restores 50% of shields in 1.5 seconds, once per fight. More levels: more shield',base:5500,where:['concord','helix','orr','choir','vey']},
+ {id:'flare',cat:'Defence',name:'Flare launcher',desc:'Active (X / FLR): decoy flares pull each incoming missile within 600 units off you (70% chance each). 2 salvos per fight. More levels: more salvos and better odds',base:4500,where:['vey','red','ash','free','iron']},
+ {id:'pdl',cat:'Defence',name:'Point-defence laser',desc:'Automatic: zaps the nearest incoming missile within 320 units five times a second (12 damage; a missile takes about 35–50). Never fires at ships. More levels: more damage',base:7000,where:['concord','helix','orr','iron']},
  {id:'gun',cat:'Guns & EMP',name:'Weapon overcharge',desc:'+25% forward gun damage',base:3500,where:['concord','helix','red','ash','iron']},
  {id:'cycler',cat:'Guns & EMP',name:'Rapid cycler',desc:'+15% forward gun fire rate',base:4000,where:['helix','red','free','ash','iron']},
  {id:'emp',cat:'Guns & EMP',name:'EMP projector',desc:'Adds an EMP cannon (E): heavy shield damage, no hull damage. More levels: bigger blasts',base:6500,where:['helix','vey','concord','orr']},
@@ -348,7 +350,7 @@ const UPG=[
  {id:'broker',cat:'Utility',name:'Broker uplink',desc:'Raises your trade bonus (better buy and sell prices)',base:4000,where:['helix','free','vey','orr']},
 ];
 const ARCH={capital:['Capital ship','Big and slow. Most firepower comes from automated turrets.'],missile:['Missile boat','Fights with homing missile salvos (F / MSL). Restock at any shipyard.'],gunship:['Gunship','Fast, with forward guns. Point and shoot.'],balanced:['Multirole','A bit of everything. Every upgrade +15%.'],smuggler:['Smuggler','Stealth first: stash, concealment, ECM. Light weapons.'],hauler:['Hauler','Cargo first. Light weapons.']};
-const SPEC={capital:['turret','tgt','shield','armor','plate','regen','blast','harm','nano','shregen'],missile:['rack','warhead','mag','gyro','blast','shregen'],gunship:['gun','cycler','thrust','gyro','burner','kinarm'],smuggler:['jam','stash','ecm','burner','jumpcap','emp'],hauler:['pod','tank','broker','turret','kinarm','nano']};
+const SPEC={capital:['turret','tgt','shield','armor','plate','regen','blast','harm','nano','shregen','pdl'],missile:['rack','warhead','mag','gyro','blast','shregen'],gunship:['gun','cycler','thrust','gyro','burner','kinarm'],smuggler:['jam','stash','ecm','burner','jumpcap','emp','flare'],hauler:['pod','tank','broker','turret','kinarm','nano']};
 const specOf=(id,a)=>a==='balanced'?1.15:(SPEC[a]||[]).includes(id)?1.5:1;
 const slotsUsed=()=>Object.values(S.ship.up).reduce((a,b)=>a+(b||0),0);
 const NPC={
@@ -629,7 +631,7 @@ const stats0=()=>{const T=SHIPS[S.ship.type],u=S.ship.up,a=T.arch,U=id=>(u[id]||
   launchers:(T.launchers||0)+Math.floor(U('rack')),ammoMax:(T.ammo||0)+Math.round(4*U('rack')+6*U('mag')),mdmg:60*(1+.25*U('warhead'))*(1+.04*g),
   spdM:1+.08*U('thrust'),turnM:1+.12*U('gyro'),burn:4*(1+.3*Math.max(0,U('burner')-1)),charge:1+.15*U('jumpcap'),
   conceal:Math.min(.9,T.conceal+.1*U('jam')),stash:T.stash+Math.round(5*U('stash')),hold:T.hold+Math.round(8*U('pod')),fuelMax:16+Math.round(6*U('tank')),
-  regen:1+.35*U('regen'),nanoP:U('nano')?Math.min(.7,.3+.1*(U('nano')-1)):0,shrP:U('shregen')?Math.min(1,.5+.15*(U('shregen')-1)):0,burnCD:30,taken:Math.max(.55,1-.08*U('plate')),ecm:.12*U('ecm'),drones:((T.abil||[]).includes('drone')?1:0)+Math.floor(U('drones')),
+  regen:1+.35*U('regen'),nanoP:U('nano')?Math.min(.7,.3+.1*(U('nano')-1)):0,shrP:U('shregen')?Math.min(1,.5+.15*(U('shregen')-1)):0,flareN:U('flare')?Math.round(1+U('flare')):0,flareP:U('flare')?Math.min(.95,.58+.12*U('flare')):0,pdD:12*U('pdl'),burnCD:30,taken:Math.max(.55,1-.08*U('plate')),ecm:.12*U('ecm'),drones:((T.abil||[]).includes('drone')?1:0)+Math.floor(U('drones')),
   tractor:300+100*Math.max(0,U('tractor')-1),empLv:U('emp')+((T.abil||[]).includes('emp')?1:0),res:{kin:Math.min(.6,.12*U('kinarm')+((T.res||{}).kin||0)),exp:Math.min(.6,.12*U('blast')+((T.res||{}).exp||0)),eng:Math.min(.6,.12*U('harm')+((T.res||{}).eng||0)),emp:Math.min(.6,.12*U('harm'))},brokerB:.02*U('broker'),empD:0,size:T.size||15,abil:T.abil||[],slots:T.slots||5}};
 const cap=()=>{const t=stats();return t.hold+t.stash};
 const used=()=>Object.values(S.cargo).reduce((a,b)=>a+b,0);
@@ -1393,10 +1395,10 @@ addEventListener('resize',()=>{if(S&&$('#dock').style.display!=='none')drawBanne
 /* ---------- FLIGHT ---------- */
 const K={};const cv=$('#cv'),cx=cv.getContext('2d');
 function startFlight(from,to,o){const d=to?dist(from,to):0,fc=to?fuelCost(d):0;if(o.escape||o.forced)S.fuel=Math.max(0,S.fuel-fc);
- F={from,to,ab:{burnT:0,burnCD:0,nano:0,shr:0,nanoT:0,shrT:0,calm:0},days:to?travelDays(d):0,t:0,encT:o.arrive?20+R()*15:14+R()*14,station:o.escape?null:{x:0,y:o.arrive?-1700:-420,sid:from},ships:[],bul:[],parts:[],pods:[],toasts:[],charge:0,paused:false,dead:false,deadT:0,pending:[],
+ F={from,to,ab:{burnT:0,burnCD:0,nano:0,shr:0,nanoT:0,shrT:0,flr:0,flrCD:0,calm:0},flares:[],pdC:0,days:to?travelDays(d):0,t:0,encT:o.arrive?20+R()*15:14+R()*14,station:o.escape?null:{x:0,y:o.arrive?-1700:-420,sid:from},ships:[],bul:[],parts:[],pods:[],toasts:[],charge:0,paused:false,dead:false,deadT:0,pending:[],
   p:{x:0,y:0,vx:0,vy:0,a:-Math.PI/2,cool:0,shT:9,thr:false,en:1},drones:Array.from({length:stats().drones},(_,i,)=>({x:0,y:0,a:0,t:i*2.1,cool:1})),mis:[],tc:[],mcool:0,stars:Array.from({length:240},()=>({x:R()*2000,y:R()*2000,z:.15+R()*.85})),
   sched:(o.escape||!to)?[]:courseSched(from,to),escape:o.escape};
- initStation();spyOnLaunch();$('#dock').style.display='none';$('#hud').style.display='none';$('#flight').style.display='block';$('#cargo').hidden=true;$('#tboost').style.display=has('boost')?'':'none';$('#tnano').style.display=has('nano')?'':'none';$('#tshr').style.display=has('shregen')?'':'none';
+ initStation();spyOnLaunch();$('#dock').style.display='none';$('#hud').style.display='none';$('#flight').style.display='block';$('#cargo').hidden=true;$('#tboost').style.display=has('boost')?'':'none';$('#tnano').style.display=has('nano')?'':'none';$('#tshr').style.display=has('shregen')?'':'none';$('#tflr').style.display=has('flare')?'':'none';
  $('#tbrd').style.display=has('broadside')?'':'none';$('#tmsl').style.display=stats().launchers?'':'none';$('#temp').style.display=stats().empD?'':'none';$('#tcall').style.display=isR('admiral',2)?'':'none';
  if(!o.arrive)toast(to?`Departed ${SYSM[from].name} for ${SYSM[to].name}. Jump drive charging.`:`Undocked into ${SYSM[from].name} space. Fly where you like: N plots a course, L docks again near the station.`);
  if(mem()&&(mrank()>=3||S.member.f==='iron')){const mf=S.member.f;if(mrank()>=3)spawnAlly(WARSHIP[mf],mf,`${fs(mf)} wingman`);if(mf==='iron')spawnAlly('merc','iron','Compact mercenary')}
@@ -1589,10 +1591,18 @@ function kill(s){s.dead=1;boom(s.x,s.y,60,FCOL[s.f]);S.stats.kills++;const ffk=f
  if(s.f==='red'&&s.T.bounty&&S.rep.concord>-20){S.credits+=s.T.bounty;toast(`${s.name} destroyed. Concord bounty: ${cr(s.T.bounty)}.`)}else toast(`${s.name} destroyed.`);
  for(const c of S.contracts)if(c.type==='hunt'&&c.target===s.f&&c.have<c.need){c.have++;toast(`Contract progress: ${c.have}/${c.need}.`)}
  if(s.strike&&s.target)strikeHit(s)}
-/* Active abilities: afterburner on a 30s cooldown; nanobots and shield regenerator once per fight (re-armed when a new fight starts after 12s of calm). */
+/* Active abilities: afterburner on a 30s cooldown; nanobots and shield regenerator once per fight, flares a few salvos per
+   fight (all re-armed when a new fight starts after 12s of calm). */
+function missileDmg(m,d,t){if(m.hit)return;m.hp-=t==='emp'?999:d;m.hf=.12;F.parts.push({x:m.x,y:m.y,vx:0,vy:0,l:.15,t:0,c:'#fff',z:3});
+ if(m.hp<=0){m.hit=1;boom(m.x,m.y,14,'#ffd27a');skillXP('gun',4)}}
 function useAb(k){if(!F||F.dead||F.paused)return;const ab=F.ab,st=stats();
  if(k==='boost'){if(!has('boost'))return;if(ab.burnT>0)return;if(ab.burnCD>0)return toast(`Afterburner cooling: ${Math.ceil(ab.burnCD)}s`);ab.burnT=st.burn;ab.burnCD=st.burnCD;return}
  if(k==='nano'){if(!has('nano'))return;if(ab.nano)return toast('Nanobots spent for this fight');if(S.ship.hull>=st.maxHull)return toast('Hull is already intact');ab.nano=1;ab.nanoT=4;toast(`Repair nanobots deployed: +${Math.round(st.nanoP*100)}% hull`);return}
+ if(k==='flr'){if(!has('flare'))return;if(ab.flr>=st.flareN)return toast('Flares spent for this fight');if(ab.flrCD>0)return;ab.flr++;ab.flrCD=1.2;const p=F.p;
+  const fl=[];for(let i=0;i<3;i++){const a=p.a+Math.PI+(i-1)*.7;fl.push({x:p.x,y:p.y,vx:Math.cos(a)*220+p.vx*.5,vy:Math.sin(a)*220+p.vy*.5,t:0})}F.flares.push(...fl);
+  let n=0;for(const m of F.mis){if(m.own!=='n'||m.hit||m.decoy||(m.x-p.x)**2+(m.y-p.y)**2>600*600)continue;if(R()<st.flareP){m.decoy=1;m.tg=fl[n%3];n++}}
+  const inc=F.mis.filter(m=>m.own==='n'&&!m.hit&&!m.decoy&&(m.x-p.x)**2+(m.y-p.y)**2<=600*600).length;
+  toast(n?`Flares away: ${n} missile${n>1?'s':''} decoyed${inc?`, ${inc} still locked on`:''}.`:inc?`Flares away, but ${inc} missile${inc>1?'s':''} ignored them.`:`Flares away (${st.flareN-ab.flr} salvo${st.flareN-ab.flr===1?'':'s'} left).`);return}
  if(k==='shr'){if(!has('shregen'))return;if(ab.shr)return toast('Shield regenerator spent for this fight');if(S.ship.sh>=st.maxSh)return toast('Shields are already full');ab.shr=1;ab.shrT=1.5;F.p.shT=9;toast(`Shield regenerator: +${Math.round(st.shrP*100)}% shields`);return}}
 function hurtPlayer(d,t){const st=stats();d*=st.taken;F.p.shT=0;const o={sh:S.ship.sh,hull:S.ship.hull},r=applyDmg(o,d,t,st.res);S.ship.sh=o.sh;S.ship.hull=o.hull;if(r.sh>0)F.p.hitS=.15;if(r.hu>0){F.p.hitH=.2;F.shake=Math.max(F.shake||0,Math.min(8,2+r.hu*.35))}if(t==='emp')F.p.hitS=.4;
  if(S.ship.hull<=0&&!F.dead){F.dead=true;boom(F.p.x,F.p.y,120,'#ff7a3d')}}
@@ -1636,7 +1646,7 @@ function update(dt){const p=F.p,st=stats(),pl=S.skills.pilot;
  let turn=3.3*st.turn*(1+.04*pl),acc=250*st.spd*(1+.03*pl),vmax=310*st.spd*(1+.03*pl);
  turn*=st.turnM;acc*=st.spdM;vmax*=st.spdM;if(isR('commander',2)&&(st.arch==='capital'||st.size>=24)){turn*=1.35;acc*=1.3}
  const ab=F.ab;p.boosting=false;ab.burnCD=Math.max(0,ab.burnCD-dt);if(ab.burnT>0){ab.burnT-=dt;p.boosting=true;acc*=2.5;vmax*=1.7}
- {const fighting=F.ships.some(s=>s.hostile&&s.mode==='attack'&&!s.dead);if(fighting){if(ab.calm>=12&&(ab.nano||ab.shr)){ab.nano=0;ab.shr=0;if(has('nano')||has('shregen'))toast('New fight: repair systems re-armed')}ab.calm=0}else ab.calm+=dt}
+ {const fighting=F.ships.some(s=>s.hostile&&s.mode==='attack'&&!s.dead);if(fighting){if(ab.calm>=12&&(ab.nano||ab.shr||ab.flr)){ab.nano=0;ab.shr=0;ab.flr=0;if(has('nano')||has('shregen')||has('flare'))toast(has('flare')?'New fight: repair systems and flares re-armed':'New fight: repair systems re-armed')}ab.calm=0}else ab.calm+=dt}
  if(ab.nanoT>0){ab.nanoT-=dt;S.ship.hull=Math.min(st.maxHull,S.ship.hull+st.maxHull*st.nanoP/4*dt)}
  if(ab.shrT>0){ab.shrT-=dt;S.ship.sh=Math.min(st.maxSh,S.ship.sh+st.maxSh*st.shrP/1.5*dt)}
  if(K.left)p.a-=turn*dt;if(K.right)p.a+=turn*dt;p.thr=!!K.up||p.boosting;
@@ -1663,9 +1673,17 @@ function update(dt){const p=F.p,st=stats(),pl=S.skills.pilot;
   for(let i=0;i<st.turrets;i++){F.tc[i]=(F.tc[i]||0)-dt;if(F.tc[i]>0||!byD.length)continue;const o=byD[i%byD.length],tg=o.x,ta=p.a+i/st.turrets*Math.PI*2,tx=p.x+Math.cos(ta)*st.size*.55,ty=p.y+Math.sin(ta)*st.size*.55,tt=o.d/650,a=Math.atan2(tg.y+tg.vy*tt-ty,tg.x+tg.vx*tt-tx)+(R()-.5)*.06;
    F.bul.push({x:tx,y:ty,vx:Math.cos(a)*650,vy:Math.sin(a)*650,l:.95,d:st.tdmg,o:'d',t:'eng',tur:1});F.tc[i]=.6*(.85+R()*.3)}}
  F.mcool=Math.max(0,F.mcool-dt);F.ecool=Math.max(0,(F.ecool||0)-dt);
- for(const m of F.mis){m.t+=dt;if(m.own==='n'){if(!m.tg||m.tg.dead)m.tg=p;}else if(!m.tg||m.tg.dead||m.tg.gone||!m.tg.hostile){let bd=1e9;m.tg=null;for(const x of hostiles){const d=Math.hypot(x.x-m.x,x.y-m.y);if(d<bd){bd=d;m.tg=x}}}
-  if(m.tg){m.a+=clamp(angD(m.a,Math.atan2(m.tg.y-m.y,m.tg.x-m.x)),-3.4*dt,3.4*dt)}const sp=Math.min(600,260+m.t*600);m.x+=Math.cos(m.a)*sp*dt;m.y+=Math.sin(m.a)*sp*dt;
+ /* Enemy missiles carry armour (about 33–50 by warhead) so guns, turret fire, drones and point defence can shoot them down; EMP fries one outright. */
+ for(const m of F.mis)if(m.own==='n'&&m.hp==null)m.hp=m.mh=Math.min(50,Math.round(30+m.d*.15));
+ F.ab.flrCD=Math.max(0,(F.ab.flrCD||0)-dt);
+ for(const f of F.flares){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=1-1.4*dt;f.vy*=1-1.4*dt;if(f.t>2.2)f.dead=1}F.flares=F.flares.filter(f=>!f.dead||F.mis.some(m=>m.tg===f));
+ if(st.pdD>0){F.pdC=(F.pdC||0)-dt;if(F.pdC<=0){let best=null,bd=320*320;const cur=F.pdT;if(cur&&!cur.hit&&!cur.decoy&&F.mis.includes(cur)&&(cur.x-p.x)**2+(cur.y-p.y)**2<bd)best=cur;else for(const m of F.mis){if(m.own!=='n'||m.hit||m.decoy)continue;const d=(m.x-p.x)**2+(m.y-p.y)**2;if(d<bd){bd=d;best=m}}F.pdT=best;
+  if(best){F.pdC=.2;F.pdBeam={x:best.x,y:best.y,t:.09};missileDmg(best,st.pdD,'eng')}}}
+ if(F.pdBeam){F.pdBeam.t-=dt;if(F.pdBeam.t<=0)F.pdBeam=null}
+ for(const m of F.mis){m.t+=dt;if(m.own==='n'){if(!m.decoy&&(!m.tg||m.tg.dead))m.tg=p;}else if(!m.tg||m.tg.dead||m.tg.gone||!m.tg.hostile){let bd=1e9;m.tg=null;for(const x of hostiles){const d=Math.hypot(x.x-m.x,x.y-m.y);if(d<bd){bd=d;m.tg=x}}}
+  if(m.hf>0)m.hf-=dt;if(m.tg){m.a+=clamp(angD(m.a,Math.atan2(m.tg.y-m.y,m.tg.x-m.x)),-3.4*dt,3.4*dt)}const sp=Math.min(600,260+m.t*600);m.x+=Math.cos(m.a)*sp*dt;m.y+=Math.sin(m.a)*sp*dt;
   if(R()<.7)F.parts.push({x:m.x,y:m.y,vx:0,vy:0,l:.35,t:0,c:'#ffb27a',z:2});
+  if(m.decoy){if(!m.tg||m.tg.dead||(m.tg.x-m.x)**2+(m.tg.y-m.y)**2<26*26){m.hit=1;boom(m.x,m.y,14,'#ffd27a')}continue}
   if(m.own==='n'){if(!F.dead&&(p.x-m.x)**2+(p.y-m.y)**2<(st.size+6)**2){m.hit=1;boom(m.x,m.y,16,'#ff4f6d');hurtPlayer(m.d,'exp')}else for(const a of F.ships){if(!a.ally||a.dead)continue;if((a.x-m.x)**2+(a.y-m.y)**2<(a.T.size+6)**2){m.hit=1;boom(m.x,m.y,16,'#ff4f6d');hurtAlly(a,m.d,'exp');break}}continue}
   for(const x of hostiles){if(x.dead)continue;if(x.isStation?stHit(m.x,m.y,6):(x.x-m.x)**2+(x.y-m.y)**2<(x.T.size+6)**2){m.hit=1;boom(m.x,m.y,16,'#ffb27a');dmgShip(x,m.d,'exp');break}}}
  F.mis=F.mis.filter(m=>!m.hit&&m.t<4.5);
@@ -1698,7 +1716,8 @@ function update(dt){const p=F.p,st=stats(),pl=S.skills.pilot;
   if((s.mode==='flee'||s.mode==='leave'||s.mode==='cruise')&&d>1800){s.gone=1;if(s.mode==='flee'&&s.hostile)toast(`${s.name} escaped.`)}}
  for(const b of F.bul){b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;
   if(b.o==='x'){for(const x of F.ships){if(x.dead||x.f!==b.tf||x.ally)continue;if((x.x-b.x)**2+(x.y-b.y)**2<(x.T.size*1.05)**2){b.l=0;x.shT=0;applyDmg(x,b.d,b.t,x.T.res);x.hit=.12;if(x.hull<=0){x.dead=1;boom(x.x,x.y,50,FCOL[x.f]);for(let i=0;i<x.T.loot;i++)if(R()<.5)dropPod(x,{f:x.f,en:x.foeF})}break}}continue}
-  if(b.o==='p'||b.o==='d'){for(const s of F.ships){if(s.dead||s.ally||(b.o==='d'&&!s.hostile))continue;if((s.x-b.x)**2+(s.y-b.y)**2<(s.T.size*1.05+(b.r||0))**2){b.l=0;if(!s.hostile)aggro(s);F.parts.push({x:b.x,y:b.y,vx:0,vy:0,l:.15,t:0,c:b.t==='emp'?'#9fe3ff':'#fff',z:b.t==='emp'?8:3});dmgShip(s,b.d,b.t);break}}if(b.l>0&&F.station&&!F.station.dead&&stHit(b.x,b.y,b.r||0)){b.l=0;stationShot(b)}}
+  if(b.o==='p'||b.o==='d'){for(const m of F.mis){if(m.own!=='n'||m.hit)continue;if((m.x-b.x)**2+(m.y-b.y)**2<(6+(b.r||0))**2){b.l=0;missileDmg(m,b.d,b.t);break}}if(b.l<=0)continue;
+   for(const s of F.ships){if(s.dead||s.ally||(b.o==='d'&&!s.hostile))continue;if((s.x-b.x)**2+(s.y-b.y)**2<(s.T.size*1.05+(b.r||0))**2){b.l=0;if(!s.hostile)aggro(s);F.parts.push({x:b.x,y:b.y,vx:0,vy:0,l:.15,t:0,c:b.t==='emp'?'#9fe3ff':'#fff',z:b.t==='emp'?8:3});dmgShip(s,b.d,b.t);break}}if(b.l>0&&F.station&&!F.station.dead&&stHit(b.x,b.y,b.r||0)){b.l=0;stationShot(b)}}
   else if(!F.dead&&(p.x-b.x)**2+(p.y-b.y)**2<(st.size+(b.r||0))**2){b.l=0;hurtPlayer(b.d,b.t)}
   else for(const a of F.ships){if(!a.ally||a.dead)continue;if((a.x-b.x)**2+(a.y-b.y)**2<(a.T.size*1.05+(b.r||0))**2){b.l=0;hurtAlly(a,b.d,b.t);break}}}
  F.bul=F.bul.filter(b=>b.l>0);F.ships=F.ships.filter(s=>!s.dead&&!s.gone);
@@ -1739,8 +1758,11 @@ function draw(){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight
  c.lineCap='round';c.globalCompositeOperation='lighter';for(const b of F.bul){if(b.t==='emp'){glowAt(c,'#9fe3ff',b.x,b.y,22);c.fillStyle='#dff6ff';c.beginPath();c.arc(b.x,b.y,4,0,7);c.fill();continue}const bc=b.t==='eng'?(b.o==='n'?b.c:'#7fe0ff'):b.o==='p'?'#ffb27a':b.c;c.strokeStyle=bc;c.lineWidth=b.o==='p'?3:2.5;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x-b.vx*.022,b.y-b.vy*.022);c.stroke();glowAt(c,bc,b.x,b.y,b.o==='p'?10:9)}
  for(const q of F.parts){const k=1-q.t/q.l;if(k<=0)continue;if(q.ring){c.globalAlpha=k*.8;c.strokeStyle=q.c;c.lineWidth=2+3*k;c.beginPath();c.arc(q.x,q.y,q.ring*(1-k*k)*1.6+4,0,7);c.stroke();if(q.t<.18){c.globalAlpha=1-q.t/.18;glowAt(c,'#fff1d6',q.x,q.y,q.ring*.7)}continue}c.globalAlpha=k;c.fillStyle=q.c;c.fillRect(q.x-q.z/2,q.y-q.z/2,q.z,q.z);if(q.z>2)glowAt(c,q.c,q.x,q.y,q.z*2.4)}c.globalAlpha=1;c.globalCompositeOperation='source-over';
  for(const dr of F.drones)drawShip(dr.x,dr.y,dr.a,7,'kite','#6fc3ff',false,false);
- c.save();c.globalCompositeOperation='lighter';for(const m of F.mis)glowAt(c,'#ff8a3d',m.x-Math.cos(m.a)*8,m.y-Math.sin(m.a)*8,10);c.restore();
- for(const m of F.mis){c.save();c.translate(m.x,m.y);c.rotate(m.a);c.fillStyle=m.own==='n'?'#ff8a9c':'#ffe3c4';c.fillRect(-5,-1.5,10,3);c.fillStyle='#ff7a3d';c.fillRect(-8,-1,3,2);c.restore()}
+ c.save();c.globalCompositeOperation='lighter';for(const m of F.mis){glowAt(c,'#ff8a3d',m.x-Math.cos(m.a)*8,m.y-Math.sin(m.a)*8,10);if(m.own==='n'&&!m.decoy)glowAt(c,'#ff4f6d',m.x,m.y,13)}
+ for(const f of F.flares){if(f.dead)continue;const k=1-f.t/2.2;c.globalAlpha=k;glowAt(c,'#ffd27a',f.x,f.y,22+8*Math.sin(f.t*30));glowAt(c,'#ffffff',f.x,f.y,6)}c.globalAlpha=1;
+ if(F.pdBeam){c.strokeStyle='rgba(159,227,255,.9)';c.lineWidth=2;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(F.pdBeam.x,F.pdBeam.y);c.stroke();glowAt(c,'#9fe3ff',F.pdBeam.x,F.pdBeam.y,12)}
+ c.restore();
+ for(const m of F.mis){if(m.own==='n'&&m.hp<m.mh&&!m.decoy){bar(m.x-9,m.y-13,18,2.5,m.hp/m.mh,'#ff4f6d')}c.save();c.translate(m.x,m.y);c.rotate(m.a);c.fillStyle=m.hf>0?'#ffffff':m.own==='n'?'#ff8a9c':'#ffe3c4';c.fillRect(-5,-1.5,10,3);c.fillStyle='#ff7a3d';c.fillRect(-8,-1,3,2);c.restore()}
  if(F.warp&&!RM.matches){const w=F.warp,o=clamp(w.t/.38,0,1)*(1-clamp((w.t-.95)/.1,0,1)*.4);drawRift(c,w.rx,w.ry,w.a,o*o*(3-2*o),now/1000)}
  if(F.arrFx&&!RM.matches&&F.arrFx.t>=WTUN()){const k=(F.arrFx.t-WTUN())/.9,o=k<.25?k/.25:1-clamp((k-.25)/.75,0,1);if(o>0)drawRift(c,p.x-Math.cos(p.a)*60,p.y-Math.sin(p.a)*60,p.a,o,now/1000)}
  if(has('tractor')){c.strokeStyle='rgba(255,79,163,.12)';c.setLineDash([4,8]);c.beginPath();c.arc(p.x,p.y,stats().tractor,0,7);c.stroke();c.setLineDash([])}
@@ -1759,6 +1781,7 @@ function draw(){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight
   if(has('boost'))it.push(ab.burnT>0?['BURNING','#6fc3ff']:ab.burnCD>0?[`Burn ${Math.ceil(ab.burnCD)}s`,'#5d7479']:[tc?'BST ready':'⇧ Burn ready','#ece6d8']);
   if(has('nano'))it.push(ab.nanoT>0?['Repairing…','#5fd39a']:ab.nano?['Nanobots spent','#5d7479']:[tc?'NANO ready':'R Repair ready','#5fd39a']);
   if(has('shregen'))it.push(ab.shrT>0?['Shields surging…','#6fc3ff']:ab.shr?['Regenerator spent','#5d7479']:[tc?'SHLD ready':'Q Shields ready','#6fc3ff']);
+  if(has('flare')){const left=stats().flareN-ab.flr;it.push(left<=0?['Flares spent','#5d7479']:[`${tc?'FLR':'X Flares'} ×${left}`,'#ffd27a'])}
   if(it.length){c.font='700 13px "Chakra Petch",sans-serif';let x=16;for(const[t,col]of it){c.fillStyle=col;c.fillText(t,x,small?150:88);x+=c.measureText(t).width+16}}}
  {const st=F.station;if(st&&st.init&&!st.dead){let t='',col='#f2c14e';if(st.appr!=null&&!st.hostile){t=`⚠ ${st.name.toUpperCase()}: LEAVE THE AREA · ${Math.max(0,Math.ceil(st.appr))}s`;col='#ff4f6d'}else if(st.banner>0){if(st.hostile){t=`⚠ ${st.name.toUpperCase()} IS FIRING ON YOU`;col='#ff4f6d'}else if(st.warn===2){t='⚠ FINAL WARNING: CEASE FIRE ON THE STATION';col='#ff4f6d'}else if(st.warn===1)t='⚠ STATION WARNING: CHECK YOUR FIRE'}
   if(st.hostile){const y=small?186:128;c.font='700 13px "Chakra Petch",sans-serif';c.fillStyle='#ff4f6d';c.fillText('STATION',16,y+9);bar(80,y,small?90:150,5,st.sh/st.ms,'#6fc3ff');bar(80,y+7,small?90:150,5,st.hull/st.mh,'#ff4f6d')}
@@ -1784,7 +1807,9 @@ function draw(){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight
  {let yy=matchMedia('(pointer:coarse)').matches?H-112:H-12;const tw=Math.min(W-24,640),lh=small?17:19;c.font=`600 ${small?13:14}px Barlow,sans-serif`;
   F.toasts.slice(-(small?3:5)).reverse().forEach((t,i)=>{const a=clamp(7-t.t,0,1)*clamp(t.t*5,0,1)*(1-i*.14);if(a<=0)return;const ls=wrapLines(c,t.m,tw-24),h=ls.length*lh+10;yy-=h;c.globalAlpha=a;hudPanel(c,12,yy,Math.max(...ls.map(l=>c.measureText(l).width))+24,h);c.fillStyle='#ece6d8';ls.forEach((l,j)=>c.fillText(l,24,yy+lh-2+j*lh));yy-=6});c.globalAlpha=1}
  if(!F.dead){let best=null,bd=520;for(const s of F.ships){if(s.hostile||s.ally||!s.T.passive||s.robbed)continue;const d=Math.hypot(s.x-p.x,s.y-p.y);if(d<bd){bd=d;best=s}}
-  if(best){c.textAlign='center';c.fillStyle='#f2c14e';c.font='700 15px "Chakra Petch",sans-serif';c.fillText(`H / HAIL — demand cargo from ${best.name}`,W/2,H/2+60)}}
+  if(best){c.textAlign='center';c.fillStyle='#f2c14e';c.font='700 15px "Chakra Petch",sans-serif';c.fillText(`H / HAIL — demand cargo from ${best.name}`,W/2,H/2+60)}
+  const inb=F.mis.filter(m=>m.own==='n'&&!m.hit&&!m.decoy&&m.tg===p&&(m.x-p.x)**2+(m.y-p.y)**2<700*700).length;
+  if(inb&&Math.floor(now/250)%2){const fl=has('flare')&&stats().flareN-F.ab.flr>0,tc=matchMedia('(pointer:coarse)').matches;c.textAlign='center';c.fillStyle='#ff4f6d';c.font='700 15px "Chakra Petch",sans-serif';c.fillText(`⚠ MISSILE${inb>1?'S':''} INBOUND ×${inb}${fl?(tc?' · tap FLR':' · X for flares'):' · shoot it down'}`,W/2,H/2+84)}}
  if(F.arrFx&&F.arrFx.t>=WTUN()){const a=F.arrFx,k=a.t-WTUN()-.15,al=clamp(k/.45,0,1)*clamp((3.9-k)/.7,0,1);if(al>0){const sy0=H*(small?.4:.28),rise=(1-clamp(k/.6,0,1))*10,st0=F.station,km=st0?Math.round(Math.hypot(p.x-st0.x,p.y-st0.y)/10):0,tc=matchMedia('(pointer:coarse)').matches;
   c.save();c.globalAlpha=al;c.textAlign='center';const nm=SYSM[F.from].name,big=small?32:48;c.font=`700 ${big}px "Chakra Petch",sans-serif`;const nw=c.measureText(nm).width;
   const g=c.createLinearGradient(0,sy0-big-40,0,sy0+56);g.addColorStop(0,'rgba(2,7,10,0)');g.addColorStop(.35,'rgba(2,7,10,.55)');g.addColorStop(.75,'rgba(2,7,10,.55)');g.addColorStop(1,'rgba(2,7,10,0)');c.fillStyle=g;c.fillRect(0,sy0-big-40,W,big+96);
@@ -1801,13 +1826,13 @@ function arrStep(dt){const a=F.arrFx,was=a.t;a.t+=dt;if(was<WTUN()&&a.t>=WTUN()&
  if(a.after&&a.t>=WTUN()+.9){const f=a.after;a.after=null;f()}if(a.t>WTUN()+4.2)F.arrFx=null}
 requestAnimationFrame(loop);
 function gameOver(){const hunted=F.ships.some(x=>x.hostile&&Object.values(HUNTN).includes(x.name));epilogue(hunted?'hunted':'lost',{from:SYSM[F.from].name,to:F.to?SYSM[F.to].name:'the open space around it'});}
-const KM={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'fire',KeyJ:'jump',KeyH:'hail',KeyB:'broad',KeyC:'call',KeyF:'msl',KeyE:'emp',ShiftLeft:'boost',ShiftRight:'boost',KeyR:'nano',KeyQ:'shr'};
+const KM={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'fire',KeyJ:'jump',KeyH:'hail',KeyB:'broad',KeyC:'call',KeyF:'msl',KeyE:'emp',ShiftLeft:'boost',ShiftRight:'boost',KeyR:'nano',KeyQ:'shr',KeyX:'flr'};
 addEventListener('keydown',e=>{if(F&&!F.dead&&$('#modal').hidden&&(e.code==='KeyI'||e.code==='KeyN'||(e.code==='Escape'&&!$('#cargo').hidden))){e.preventDefault();if(e.repeat)return;if(!$('#cargo').hidden)closeCargo();else if(e.code==='KeyN')openPlot();else if(e.code==='KeyI')openCargo();return}
- if(F&&!F.dead&&!F.paused&&$('#modal').hidden&&e.code==='KeyL'){e.preventDefault();if(!e.repeat)tryDock();return}const k=KM[e.code];if(!k||!F||F.paused||F.warp||!$('#modal').hidden)return;e.preventDefault();if(e.repeat&&['hail','jump','broad','call','msl','emp','boost','nano','shr'].includes(k))return;K[k]=true;if(['boost','nano','shr'].includes(k))useAb(k);if(k==='hail')demand();if(k==='jump')tryJump();if(k==='broad')broadside();if(k==='call')callPatrol();if(k==='msl')fireMissiles();if(k==='emp')fireEMP()});
+ if(F&&!F.dead&&!F.paused&&$('#modal').hidden&&e.code==='KeyL'){e.preventDefault();if(!e.repeat)tryDock();return}const k=KM[e.code];if(!k||!F||F.paused||F.warp||!$('#modal').hidden)return;e.preventDefault();if(e.repeat&&['hail','jump','broad','call','msl','emp','boost','nano','shr','flr'].includes(k))return;K[k]=true;if(['boost','nano','shr','flr'].includes(k))useAb(k);if(k==='hail')demand();if(k==='jump')tryJump();if(k==='broad')broadside();if(k==='call')callPatrol();if(k==='msl')fireMissiles();if(k==='emp')fireEMP()});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)K[k]=false});addEventListener('blur',()=>{for(const k in K)K[k]=false});
 if(matchMedia('(pointer:coarse)').matches)$('#touch').style.display='flex';
 for(const b of document.querySelectorAll('#touch [data-k]')){const k=b.dataset.k;
- b.addEventListener('pointerdown',e=>{e.preventDefault();if(!F||F.paused||F.warp)return;K[k]=true;if(k==='hail')demand();if(k==='jump')tryJump();if(k==='broad')broadside();if(k==='call')callPatrol();if(k==='msl')fireMissiles();if(k==='emp')fireEMP();if(['boost','nano','shr'].includes(k))useAb(k)});
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(!F||F.paused||F.warp)return;K[k]=true;if(k==='hail')demand();if(k==='jump')tryJump();if(k==='broad')broadside();if(k==='call')callPatrol();if(k==='msl')fireMissiles();if(k==='emp')fireEMP();if(['boost','nano','shr','flr'].includes(k))useAb(k)});
  for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>K[k]=false)}
 
 /* ---------- BOOT ---------- */
