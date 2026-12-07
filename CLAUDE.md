@@ -8,6 +8,7 @@ A single-file browser space trading, smuggling and combat game (`index.html`), p
 - `REQUIREMENTS.md`: how the game works, as numbered requirements (e.g. `TRV-4a`), plus known defects and open questions.
   Read the section for a system before changing it, and update that section in the same change.
 - `BACKLOG.md`: what the owner wants next, ideas, and changes not yet published.
+- `FACTIONS.md`: design draft for the faction overhaul (identity, history, five new peoples, map growth). Not built yet.
 - `black-ledger-dev/`: the project's skill: architecture map, agent briefs and test scripts. `black-ledger-dev.skill` is its packaged copy.
 
 ## How to work

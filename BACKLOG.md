@@ -4,7 +4,8 @@ Add ideas anywhere in "Ideas" in plain words; no format needed. Then say "let's 
 Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Next up
-- (nothing queued)
+- Faction overhaul: review the draft in FACTIONS.md (rework the nine, add the Drift Fleet, Kolva Commons, Covenant,
+  Unbound and Lattice, grow the map to about 42 systems). Identity and story first.
 
 ## Ideas
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
