@@ -10,20 +10,22 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet published
-- 2026-12-07 · Five new factions: the Drift Fleet, Kolva Commons, Covenant of the Long Voyage, the Unbound and the
-  Lattice, each with 2–3 systems (41 in all, map widened), leaders and liaisons with portraits, voice lines, missions,
-  a finale, a membership perk and a shipyard stocked to suit them. Selling cores at Lattice ports frees them; selling them elsewhere angers the Lattice.
-  Also fixes "the The Pale Choir"-style doubled articles everywhere.
-- 2026-12-07 · Faction identity, step 1: the nine factions have new descriptions (origin, government, shared history),
-  a people-and-government label and a motto on their Factions "About" card. The Red Sun Corsairs are now the Red Sun
-  Free Crews (ships: "Red Sun raiders"); Marra Kell is their elected captain.
-- 2026-12-07 · Safer saves (DEF-6): saves now carry a version and upgrade step by step; a save that can't be loaded
-  shows a message and is never deleted; "New career" always warns before replacing a save. Save fixtures and
-  `saves_test.py` added to the skill.
-- 2026-12-07 · Save codes: "Copy save code" on the Captain screen and "Load save code" on the title and Captain
-  screens, to back up a career or move it between devices.
+- (nothing yet)
 
 ## Published
+- 2026-12-07 · Version 1796670773-2973 ("Faction overhaul, five new factions, safer saves, save codes"):
+  - 2026-12-07 · Five new factions: the Drift Fleet, Kolva Commons, Covenant of the Long Voyage, the Unbound and the
+    Lattice, each with 2–3 systems (41 in all, map widened), leaders and liaisons with portraits, voice lines, missions,
+    a finale, a membership perk and a shipyard stocked to suit them. Selling cores at Lattice ports frees them; selling them elsewhere angers the Lattice.
+    Also fixes "the The Pale Choir"-style doubled articles everywhere.
+  - 2026-12-07 · Faction identity, step 1: the nine factions have new descriptions (origin, government, shared history),
+    a people-and-government label and a motto on their Factions "About" card. The Red Sun Corsairs are now the Red Sun
+    Free Crews (ships: "Red Sun raiders"); Marra Kell is their elected captain.
+  - 2026-12-07 · Safer saves (DEF-6): saves now carry a version and upgrade step by step; a save that can't be loaded
+    shows a message and is never deleted; "New career" always warns before replacing a save. Save fixtures and
+    `saves_test.py` added to the skill.
+  - 2026-12-07 · Save codes: "Copy save code" on the Captain screen and "Load save code" on the title and Captain
+    screens, to back up a career or move it between devices.
 - 2026-12-07 · Version 1796606199-9c75 ("Visual pass, jump sequence, missile defence, mid-flight saves, balance"):
   - 2026-12-06 · Bug fixes DEF-1 to DEF-5: no same-port arbitrage (tapered trade bonus, fence bonuses only where banned);
     convictions survive a reload; finale failure costs −10 and keeps your step; reloading keeps today's mission boards; dead code removed.

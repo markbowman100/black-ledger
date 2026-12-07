@@ -1,8 +1,8 @@
 # Black Ledger — reverse-engineered requirements
 
 Context file for anyone changing the game (people and agents). It records what the game is required to do, as
-inferred from `index.html` (1,862 lines; reviewed in full on 2026-12-06 and kept current with each change since;
-published build: artifact version `1796606199-9c75`, 2026-12-07), so that changes can be checked against
+inferred from `index.html` (1,948 lines; reviewed in full on 2026-12-06 and kept current with each change since;
+published build: artifact version `1796670773-2973`, 2026-12-07), so that changes can be checked against
 intended behaviour. Numbers are the live values; treat them as the current spec, not as sacred.
 
 - **Spec vs. defect:** sections 1–15 describe intended behaviour. Section 16 lists places where the code
@@ -473,9 +473,7 @@ of these (values change instantly).
 Verified by running the game headlessly unless marked *(code reading)*. Fixed items are deleted once published; git
 history keeps the record.
 
-| ID | Status | Finding | Fix |
-|---|---|---|---|
-| DEF-6 | **Fixed** (2026-12-07, not yet published) | Save format was fixed at `v:1` with an ad-hoc migration chain in `ACT.cont`; the loader rejected any other version, so a version bump would have hidden Continue and let "New career" overwrite the save unwarned. | Numbered migrations, `normalise()`, the backup key and load-failure dialogs (TEC-6, TEC-6a); fixtures and `saves_test.py` (TEC-6c). |
+None open. New findings go in a table: | ID | Status | Finding | Fix |.
 
 ## 17. Open questions (intent unclear from the code)
 
