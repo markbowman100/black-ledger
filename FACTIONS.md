@@ -1,7 +1,7 @@
 # Black Ledger: faction overhaul (design draft)
 
-Status: reviewed by the owner 2026-12-07 (see Decisions). Step 1 (identity text for the existing nine) is built;
-step 2 (map growth and the five new peoples) is not. Not built. Scope is identity and story; play rules change only where a
+Status: reviewed by the owner 2026-12-07 (see Decisions). Both steps are built (2026-12-07): identity text for the
+existing nine, then the map and the five new peoples. Where the build differs from this draft, see "As built" at the end. Not built. Scope is identity and story; play rules change only where a
 new faction needs a minimum set to exist. Humans only: every people below is human, including the engineered
 (the Unbound) and the uploaded (the Lattice).
 
@@ -199,3 +199,20 @@ Open:
 
 The nine existing faction ids stay. New factions start unknown, so existing careers discover them as they explore. Map
 growth and the move of The Drift to the Drift Fleet go through a save upgrade step (TEC-6) and a new save fixture.
+
+## As built (2026-12-07)
+
+Differences from the draft above:
+- **The Drift stays with the Syndicate.** It is their hidden haven with its own special missions, so the Drift Fleet got
+  two new anchorages instead: Ninefold Anchorage and Meltwater.
+- **The Lattice doesn't ban cores; it buys them** (×2.2–2.6 at its three ports). Selling cores there frees the minds
+  inside (+2 Lattice); selling cores anywhere else costs 1 Lattice standing. It bans stolen data instead.
+- **Map:** 41 systems on a 1700×920 map. Existing systems kept their positions, so no existing route changed; the map
+  grew east for the Lattice.
+- **Membership perks:** Drift Fleet, half-price fuel at their ports; Kolva, half-price repairs at their ports;
+  Covenant, half as many inspections at Covenant and Free Worlds ports; Unbound, free repairs at their ports; Lattice,
+  no inspections at their ports.
+- **Finales:** Drift Fleet against Mother Cinder; Kolva against Commodore Ines Varga, Helix strikebreaker; Covenant
+  against Captain Ivo Strand of the Free Crews; Unbound against Recall Director Maren Holt; Lattice against Dr. Corin
+  Vasse, the Vivisector.
+- **Saves:** no version bump was needed; loading fills in standing, relations and mission tiers for new factions.

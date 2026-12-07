@@ -59,7 +59,8 @@ it. Saves without `S.fly` load docked as before.
 **TEC-6** Old saves must keep loading. Continue (`loadCareer`) runs the numbered upgrades `MIGRATE[n]` (version n → n+1)
 in order, each exactly once per save, then `normalise()`, which runs on every load to fill in content added since the save
 (new factions, systems, the level cap) and reset per-session state. Simple new fields may still be initialised lazily
-(`S.x = S.x || {}`); renames, restructures and changed meanings need a new `MIGRATE` step and a `SAVE_V` bump.
+(`S.x = S.x || {}`), and per-faction progress for factions added since the save (standing, relations, `seenTier`) is
+seeded by `normalise()`; renames, restructures and changed meanings need a new `MIGRATE` step and a `SAVE_V` bump.
 **TEC-6a** A save that can't be loaded is never deleted or rewritten. `readSave()` sorts the stored save into loadable,
 newer-version ("Saved by a newer version", reload the page), or unusable (damaged, missing parts); an upgrade that throws
 is caught. Each case shows a dialog, leaves the stored save untouched and stays on the title screen; the unusable-save
@@ -101,7 +102,7 @@ lowest (5 on desktop, 3 on phones), each wrapped to the screen width and fading 
 
 ## 4. World
 
-**WLD-1** Nine factions. `lawful` factions run customs; outlaw factions do not.
+**WLD-1** Fourteen factions. `lawful` factions run customs; outlaw factions do not.
 
 | id | Name | Kind (people, government) | Lawful | Bans | Enlistment perk (`FPERK`) |
 |---|---|---|---|---|---|
@@ -114,6 +115,11 @@ lowest (5 on desktop, 3 on phones), each wrapped to the screen width and fading 
 | ash | Ashfall Reclaimers | Clan council | no | — | Scavengers never raid you; tractor beam (+200 reach) |
 | iron | Iron Compact | Veterans’ republic | yes | data | A Compact mercenary flies with you; +15% mission pay |
 | red | Red Sun Free Crews | Rebel pirate crews | no | — | Red Sun raiders never attack you |
+| drift | The Drift Fleet | Voidborn moot | yes | dust | Fuel costs half at Drift Fleet ports |
+| kolva | Kolva Commons | Miners’ cooperative | yes | arms | Hull repairs cost half at Kolva Commons ports |
+| cov | Covenant of the Long Voyage | Generation-ship charter | yes | data, dust | Covenant and Free Worlds customs inspect you half as often |
+| unb | The Unbound | Liberation council | yes | stims | Hull repairs are free at Unbound ports |
+| lat | The Lattice | Uploaded minds | yes | data | Lattice customs never inspect you |
 
 **WLD-1a Identity.** Each faction has a kind (its people and government), a description that gives its origin and its
 rules, and a motto shown in quotes on the Factions screen's "About" card (Services view). The descriptions share one
@@ -126,7 +132,10 @@ description keeps the Concord's name for them, the Red Sun Corsairs. Full design
 meets its ships (`learn`). Unknown factions display as "Unknown faction" everywhere, including the map, customs and
 route details; their laws and the player's standing are hidden.
 
-**WLD-3** 30 star systems on a 1440×920 map (`SYS`). Each has an owner faction, an economy type, a customs strictness
+**WLD-3** 41 star systems on a 1700×920 map (`SYS`, width `MAPW`). The five newest factions hold two or three systems
+each: Drift Fleet (Ninefold Anchorage, Meltwater), Kolva (Kolva, Deepforge), Covenant (The Long Voyage, Landfall),
+Unbound (Firstlight, Open Hand), Lattice (Quorum, Mirrorhall, Cold Archive; all buy cores at ×2.2–2.6). The Drift remains
+the Syndicate's hidden haven. Each has an owner faction, an economy type, a customs strictness
 (0.04–0.95), and optionally goods it produces (`prod`, contraband at ×0.5) or buys at a premium (`buy`).
 **WLD-4** Four hidden systems appear on the map only at a captain level, and some need standing to dock:
 
@@ -173,7 +182,8 @@ Sell 1 · All. Contraband rows sit under a "Contraband" divider with a magenta e
 **ECO-5** Hold tracks average paid per good (`S.cost`) and shows it; profit on sale (sale − avg cost) feeds captain XP
 (profit/25), Trading practice (profit/40) and the career trade-profit stat.
 **ECO-6** Selling contraband gives +1 Syndicate standing (Free Crews if sold at a Red Sun port); selling arms at a Red Sun
-port +2 Free Crews. Intended: the Syndicate runs the fences and takes a cut. The gain is once per good per port per day,
+port +2 Free Crews. Cores are the exception: selling cores at a Lattice port frees the minds inside (+2 Lattice, no
+Syndicate cut), and selling cores anywhere else costs 1 Lattice standing (shown once the Lattice is known). Intended: the Syndicate runs the fences and takes a cut. The gain is once per good per port per day,
 however the sale is split, and a dock note tells the player (`fenceRep()`).
 **ECO-7** Events (`S.events`, max 5, ~22% chance of a new one each day, 5–11 days long): crackdown (lawful only, +0.25 strictness),
 shortage (×1.6), glut (×0.6), pirate surge (+0.3 route danger). They are listed under Cantina › News.
@@ -398,7 +408,7 @@ stops, 10% off ships; a wingman) plus the faction perk (WLD-1). Enlisting costs 
 falls below 0 or the player fires on the faction. Resigning costs −30 (−45 and a desertion bounty if served < 20 days).
 Joining a rival within 30 days is treason (standing to ≤ −60, bounty, hostility).
 **DIP-5 The Great War:** warned ~20 days before it starts (day 110–160). Coalition (Concord, Helix, Choir) vs Uprising (Free Crews,
-Syndicate, Ashfall); neutrals (Free Worlds, Orrery, Compact) can be persuaded to join. Lasts up to 60 days. The balance W
+Syndicate, Ashfall); neutrals (Free Worlds, Orrery, Compact, and the five newest factions) can be persuaded to join. Lasts up to 60 days. The balance W
 (−100…100) moves with kills of bloc ships, war contracts, war-goods sales to a bloc's ports, intel and captures, plus noise.
 At ±50 and ±85 the leader captures named enemy systems. Ends at ±99, at the deadline, or by peace terms; winner needs W beyond ±15.
 **DIP-6 Espionage** (Cantina › Covert ops; no commission needed; odds from Smuggling, concealment, port strictness and

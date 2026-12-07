@@ -197,6 +197,7 @@ const R=()=>Math.random(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rint=(a,b)=>a
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Math.round(n).toLocaleString('en-US'),cr=n=>'₵'+fmt(n),pct=p=>Math.round(p*100)+'%';
 const uid=()=>Math.random().toString(36).slice(2,9);
+const MAPW=1700;
 const SAVEKEY='black-ledger-save-v1',BAKKEY='black-ledger-save-backup',SAVE_V=2;
 
 /* ---------- WORLD DATA ---------- */
@@ -210,6 +211,11 @@ const FACTIONS={
  ash:{name:'Ashfall Reclaimers',short:'Ashfall',kind:'Clan council',col:'#d98a3a',lawful:0,desc:'Survivors of Ashfall, the colony the Concord burned in the Burning War. Their clans salvage the wreck fields of the south-east, the remains of their home, and name every ship after the dead. Cheap salvaged machinery, armoured raiders, and no laws worth the name.',motto:'This hull has a name. Say it before you take a bolt from it.',illegal:[]},
  iron:{name:'Iron Compact',short:'Compact',kind:'Veterans’ republic',col:'#9fb0c6',lawful:1,desc:'Descendants of the army the Concord disbanded and stranded after the Burning War; citizenship is earned by service, and a broken contract marks you for life. Light customs that only care about stolen data. Buys weapons legally and well; all their work is combat.',motto:'Terms are terms. Sign, and the Compact stands behind you.',illegal:['data']},
  red:{name:'Red Sun Free Crews',short:'Free Crews',kind:'Rebel pirate crews',col:'#ff5a4e',lawful:0,desc:'Survivors of the crushed Red Sun mining uprising and everyone who has joined them since. Crews elect their captains and share the take equally under signed articles. The Concord calls them the Red Sun Corsairs. Friends of anyone who sells them guns or bleeds the Concord.',motto:'Read the articles, sign the articles, share the take. That’s the whole law out here.',illegal:[]},
+ drift:{name:'The Drift Fleet',short:'Drift Fleet',kind:'Voidborn moot',col:'#6cd4ff',lawful:1,desc:'The Voidborn: generations born in zero gravity, tall and fragile, who can never stand on a planet. A migrating fleet ruled by a moot of captains, one voice per ship. They trade ice and water, and feud with the Ashfall Reclaimers over salvage rights to drifting wrecks. Light customs; only Dreamdust is banned.',motto:'You walk on rock? Brave. We’ll trade at the lock; mind the gravity.',illegal:['dust']},
+ kolva:{name:'Kolva Commons',short:'Kolva',kind:'Miners’ cooperative',col:'#b8d45a',lawful:1,desc:'Heavy-worlders from Kolva’s high-gravity mines: short, immensely strong and used to hard work. Every decision goes to a show of hands, and the strike is their sharpest tool. Helix still holds their old hundred-year mining contracts. Weapons are banned: strike-breakers come armed.',motto:'Show of hands, then. Who’s for letting this one dock? Carried.',illegal:['arms']},
+ cov:{name:'Covenant of the Long Voyage',short:'Covenant',kind:'Generation-ship charter',col:'#a99bff',lawful:1,desc:'The people of the Long Voyage, a generation ship launched from Earth before the jump drive. They arrived five years ago to find their promised world, Lantern, settled by the Free Worlds. Governed by the ship’s founding charter and an elected captain, they speak an archaic form of the common tongue and distrust networks: stolen data and Dreamdust are banned.',motto:'Thou art welcome aboard, stranger. Mind the old decks; they remember Earth.',illegal:['data','dust']},
+ unb:{name:'The Unbound',short:'Unbound',kind:'Liberation council',col:'#ff9e7a',lawful:1,desc:'The workers Helix engineered, and their children, free since the Exodus twenty years ago, when Syndicate smugglers carried them out of Helix space. A liberation council whose seats rotate every year. They chose their own names and sign no contract longer than a year. Helix drove their shifts with stims, so stims are banned.',motto:'We chose our names. Choose your words.',illegal:['stims']},
+ lat:{name:'The Lattice',short:'Lattice',kind:'Uploaded minds',col:'#e6f0ff',lawful:1,desc:'Human minds living in data cores: Helix “continuance” clients and labourers copied without consent, free since the Exodus. Decisions pass by published consensus. To them every “rogue AI core” is a person: they buy cores to set them free, and resent anyone who sells one elsewhere. Algorithmic customs; stolen data is banned, since it may hold a stolen mind.',motto:'Quorum reached. You may dock. Please do not touch the cores.',illegal:['data']},
 };
 const FCOL={indie:'#d9d1c1',...Object.fromEntries(Object.entries(FACTIONS).map(([k,v])=>[k,v.col])),hunt:'#e7e2d6'};
 const GOODS=[
@@ -261,6 +267,17 @@ const SYS=[
  {id:'must',name:'Muster Point',f:'iron',e:'frontier',x:1300,y:520,strict:.3,buy:{arms:1.8,stims:1.5}},
  {id:'far',name:'Farharbor',f:'free',e:'agri',x:560,y:700,strict:.25},
  {id:'nox',name:'Nox Market',f:'vey',e:'haven',x:720,y:860,strict:.08,prod:['dust','cores']},
+ {id:'nine',name:'Ninefold Anchorage',f:'drift',e:'frontier',x:195,y:620,strict:.25},
+ {id:'melt',name:'Meltwater',f:'drift',e:'agri',x:420,y:645,strict:.2},
+ {id:'kol',name:'Kolva',f:'kolva',e:'mining',x:990,y:295,strict:.4},
+ {id:'dfg',name:'Deepforge',f:'kolva',e:'industrial',x:960,y:430,strict:.35,prod:['stims']},
+ {id:'lvy',name:'The Long Voyage',f:'cov',e:'agri',x:105,y:525,strict:.75},
+ {id:'lfl',name:'Landfall',f:'cov',e:'frontier',x:60,y:330,strict:.65},
+ {id:'fst',name:'Firstlight',f:'unb',e:'frontier',x:735,y:655,strict:.3},
+ {id:'ohd',name:'Open Hand',f:'unb',e:'industrial',x:855,y:580,strict:.35},
+ {id:'quo',name:'Quorum',f:'lat',e:'hightech',x:1500,y:250,strict:.5,buy:{cores:2.4}},
+ {id:'mir',name:'Mirrorhall',f:'lat',e:'research',x:1570,y:450,strict:.55,buy:{cores:2.6}},
+ {id:'cold',name:'Cold Archive',f:'lat',e:'research',x:1480,y:625,strict:.45,buy:{cores:2.2}},
  {id:'drift',name:'The Drift',f:'vey',e:'haven',x:300,y:550,strict:.04,prod:['dust','data','stims','cores'],hidden:4,special:'hot'},
  {id:'adm',name:'Admiralty Reach',f:'concord',e:'military',x:520,y:95,strict:.9,hidden:6,dock:{concord:20},special:'ace'},
  {id:'bsk',name:'Blackstar Keep',f:'red',e:'pirate',x:885,y:365,strict:.04,prod:['arms'],hidden:8,dock:{red:0},special:'heist'},
@@ -269,8 +286,9 @@ const SYS=[
 const vis=()=>SYS.filter(s=>!s.hidden||S.level>=s.hidden);
 const LAWFUL=()=>Object.keys(FACTIONS).filter(k=>FACTIONS[k].lawful);
 const known=f=>!S||!S.known||!FACTIONS[f]||S.known.includes(f);
-const fs=f=>f==='indie'?'Freelance':known(f)?FACTIONS[f].short:'Unknown faction',fn=f=>f==='indie'?'an independent client':known(f)?FACTIONS[f].name:'an unknown faction',fcol=f=>known(f)?FCOL[f]:'#6d7f85';
-function learn(f){if(!S||!FACTIONS[f]||known(f))return;S.known.push(f);const F_=FACTIONS[f];note(`New faction encountered: the ${F_.name} (${F_.kind.toLowerCase()}). ${F_.desc}`)}
+const fs=f=>f==='indie'?'Freelance':known(f)?FACTIONS[f].short:'Unknown faction',the_=n=>/^an? /.test(n)?n:'the '+n.replace(/^The /,''),The_=n=>/^an? /.test(n)?n[0].toUpperCase()+n.slice(1):'The '+n.replace(/^The /,''),
+fn=f=>f==='indie'?'an independent client':known(f)?FACTIONS[f].name:'an unknown faction',fcol=f=>known(f)?FCOL[f]:'#6d7f85';
+function learn(f){if(!S||!FACTIONS[f]||known(f))return;S.known.push(f);const F_=FACTIONS[f];note(`New faction encountered: ${the_(F_.name)} (${F_.kind.toLowerCase()}). ${F_.desc}`)}
 function dockBlock(sid){const s=SYSM[sid];if(S.razed&&S.razed[sid]>S.day)return S.own[sid]&&S.razed[sid]-S.day<=5?`${s.name} station has been taken by the ${fs(s.f)} and is being refitted. It reopens on day ${S.razed[sid]}.`:`${s.name} station is a burnt-out wreck. Repairs finish on day ${S.razed[sid]}.`;if(S.amnesty===sid)return'';if(S.rep[s.f]<=-50)return FACTIONS[s.f].lawful?`You are hostile to the ${fs(s.f)}.`:`The ${fs(s.f)} have put out the word: you’re not welcome.`;for(const[f,r]of Object.entries(s.dock||{}))if(S.rep[f]<r)return`Docking needs ${fs(f)} standing ${r>0?'+'+r:r} or better.`;return''}
 const SYSM=Object.fromEntries(SYS.map(s=>[s.id,s]));
 const SHIPS={
@@ -375,7 +393,7 @@ const NPC={
 };
 const DT={kin:{sh:1,hu:1,n:'Kinetic',d:'Guns. Even against shields and hull.'},eng:{sh:1.4,hu:.7,n:'Energy',d:'Turrets, drones, Concord cutters. +40% vs shields, −30% vs hull.'},exp:{sh:.6,hu:1.5,n:'Explosive',d:'Missiles and broadsides. −40% vs shields, +50% vs hull.'},emp:{sh:3,hu:0,n:'EMP',d:'Triple damage to shields, none to hull. Strip shields, then finish with missiles or guns.'}};
 const ACES=['Vesna Kade','“Red” Orlov','Mira Sato','The Widow','Juno Vance','Cassius Drey','Old Bones','Tamsin Rook'];
-const KREP={orr:{orr:-12,concord:-2},choir:{choir:-12,free:-2},ash:{ash:-6,concord:1,helix:1,free:2,choir:2,orr:2,iron:2},iron:{iron:-12,red:2,ash:2},red:{concord:3,helix:2,free:2,red:-6,iron:1,choir:1},concord:{concord:-15,helix:-6,vey:4,red:6},helix:{helix:-12,concord:-5,red:5,vey:2},free:{free:-12,concord:-3,red:5},vey:{vey:-12,concord:2,red:-2},hunt:{}};
+const KREP={orr:{orr:-12,concord:-2},choir:{choir:-12,free:-2},ash:{ash:-6,concord:1,helix:1,free:2,choir:2,orr:2,iron:2},iron:{iron:-12,red:2,ash:2},red:{concord:3,helix:2,free:2,red:-6,iron:1,choir:1},concord:{concord:-15,helix:-6,vey:4,red:6},helix:{helix:-12,concord:-5,red:5,vey:2},free:{free:-12,concord:-3,red:5},vey:{vey:-12,concord:2,red:-2},hunt:{},drift:{drift:-12,ash:2},kolva:{kolva:-12,helix:2},cov:{cov:-12,free:1},unb:{unb:-12,helix:3},lat:{lat:-12,orr:2,vey:1}};
 const SHAPES={
  dart:[1.2,0,-.8,.7,-.5,0,-.8,-.7],needle:[1.4,0,-.5,.38,-.9,.15,-.9,-.15,-.5,-.38],
  box:[1,.3,.6,.55,-1,.55,-1,-.55,.6,-.55,1,-.3],arrow:[1.2,0,0,.4,-.4,.9,-.8,.4,-.6,0,-.8,-.4,-.4,-.9,0,-.4],
@@ -404,6 +422,11 @@ const CHARS={
  ash:{liaison:{name:'Rook Ashgrave',title:'Reclaimer salvage boss',p:{skin:'#9a6a48',hair:'#2b2016',style:'messy',acc:'patch'}},leader:{name:'Mother Cinder',title:'Elder of the Ashfall clans',p:{skin:'#b78a66',hair:'#9a9a9a',style:'wrap',acc:'scar'}}},
  iron:{liaison:{name:'Sergeant Dace Mercer',title:'Compact contracts sergeant',p:{skin:'#c79476',hair:'#4a3020',style:'short',acc:'cap'}},leader:{name:'Marshal Ottoline Brandt',title:'Marshal of the Iron Compact',p:{skin:'#e9cdb3',hair:'#6b6b6b',style:'bun',acc:'insignia'}}},
  red:{liaison:{name:'Quartermaster Jax Hollow',title:'Free Crews quartermaster',p:{skin:'#a86f4c',hair:'#7a2a1a',style:'mohawk',acc:'patch'}},leader:{name:'Marra Kell, the Red Sun',title:'Elected captain of the Free Crews',p:{skin:'#c48a63',hair:'#b3261e',style:'long',acc:'scar'}}},
+ drift:{liaison:{name:'Navigator Kofi Lindahl',title:'Drift Fleet trade navigator',p:{skin:'#8a5a3c',hair:'#d9d2c4',style:'long',acc:'visor'}},leader:{name:'Moot-Speaker Halvard Nkemelu-Sol',title:'Speaker of the Moot of Captains',p:{skin:'#6b4630',hair:'#e6e0d6',style:'wrap',acc:'earpiece'}}},
+ kolva:{liaison:{name:'Steward Marisol Okoro',title:'Commons shop steward',p:{skin:'#c48a63',hair:'#2a1d14',style:'short',acc:'cap'}},leader:{name:'Convenor Bao Reyes-Adisa',title:'Convenor of the Kolva Commons',p:{skin:'#a0705a',hair:'#1a1a1a',style:'bald',acc:'scar'}}},
+ cov:{liaison:{name:'Deck Warden Elspeth Ngata',title:'Warden of the trading deck',p:{skin:'#b88a6a',hair:'#6a4a2a',style:'bun',acc:'hood'}},leader:{name:'Captain-Elect Amara Lindqvist-Toure',title:'Captain-Elect of the Long Voyage',p:{skin:'#7a4e34',hair:'#c9c2b6',style:'side',acc:'insignia'}}},
+ unb:{liaison:{name:'Morrow',title:'Unbound exchange delegate',p:{skin:'#d0a080',hair:'#3aa0a0',style:'mohawk',acc:'scarf'}},leader:{name:'Councillor Seven-Rivers Achterberg',title:'Councillor of the liberation council',p:{skin:'#8c6044',hair:'#e0b050',style:'messy',acc:'patch'}}},
+ lat:{liaison:{name:'Interface Twelve',title:'Lattice interface',p:{skin:'#c9d6e6',hair:'#e6f0ff',style:'bald',acc:'visor'}},leader:{name:'Quorum',title:'Voice of the consensus',p:{skin:'#b8c8dc',hair:'#9fb0c6',style:'bald',acc:'veil'}}},
 };
 const VOICE={
  concord:{thanks:'Clean work, Captain. The Authority notices people who do things properly.',confront:'You gave your word to the Concord and broke it. That goes in your file.',promote:'The Authority has reviewed your record. You are cleared for {tier} assignments.',urgent:'I need someone I can trust, today. No questions, no delays.',threat:'Fail me and I sign the warrant myself.'},
@@ -415,10 +438,15 @@ const VOICE={
  ash:{thanks:'Good haul! That’s salvage rights well earned, friend.',confront:'You left us holding scrap. The clans don’t forget a bad trade.',promote:'The clans count you as {tier}. Welcome to the wreck fields.',urgent:'Big score, short window. You in or out?',threat:'Botch it and the reavers will come for your hull.'},
  iron:{thanks:'Clean op. You’d make a fine Compact officer.',confront:'You broke contract. In the Compact, that is the one unforgivable thing.',promote:'You are rated {tier} by the Compact. Contracts will follow.',urgent:'Contract’s live and the clock’s running. Sign or walk.',threat:'Break this contract and our headhunters collect the penalty from you personally.'},
  red:{thanks:'Ha! That’s the kind of chaos the crews pay for. Drinks are on me.',confront:'You ran, or you failed. Either way, the crews saw it.',promote:'The crews have voted. You sail as {tier} under the Red Sun.',urgent:'Opportunity’s knocking and it won’t knock twice. Move.',threat:'Cross the Red Sun and every blade in the crews will hunt you.'},
+ drift:{thanks:'Clean run, rock-walker. The Fleet remembers good hands.',confront:'You left a ship of ours drifting. Out here that’s the worst thing there is.',promote:'The moot of captains has spoken. You fly as {tier} with the Fleet now.',urgent:'One of our hulls is in trouble and the moot can’t wait for a vote. Go.',threat:'Fail us and no Fleet lock will ever open for you again.'},
+ kolva:{thanks:'Good work, honest pay. That’s all the Commons ever asked for.',confront:'You walked out on us. The hall voted, and you lost.',promote:'Show of hands on your standing: carried. You’re {tier} in the Commons.',urgent:'The shift can’t wait, and neither can this job.',threat:'Let us down and every hall on Kolva hears your name.'},
+ cov:{thanks:'Thou hast done well by the Voyage. It shall be written in the log.',confront:'Thou gavest thy word and broke it. The log remembers, as it remembers Earth.',promote:'The wardens have met. Thou art {tier} among the friends of the Voyage.',urgent:'There is need, and no time to call the council. Wilt thou go?',threat:'Fail the Voyage and thy name is struck from the log, forever.'},
+ unb:{thanks:'Done, and done freely. That’s the only kind of work we respect.',confront:'You treated us like a contract you could break. We remember contracts.',promote:'The council rotated, and every seat agreed: you’re {tier} now.',urgent:'Someone needs getting out, today. Can you fly?',threat:'Fail us and you’ll learn what it means when the Unbound stop asking.'},
+ lat:{thanks:'Outcome logged. Consensus: favourable.',confront:'Deviation logged. Consensus: you are not to be trusted.',promote:'Quorum reached. Your clearance is now {tier}.',urgent:'Time-critical process. Probability of success with you: acceptable. Begin.',threat:'Failure will be logged, published and remembered. We do not forget. We cannot.'},
 };
-const RIVAL={concord:'red',helix:'vey',free:'concord',vey:'concord',red:'concord',orr:'vey',choir:'vey',ash:'iron',iron:'ash'};
-const CONSEQ={orr:{rep:-25,black:10,bounty:0},choir:{rep:-35,warrant:1,bounty:0},ash:{rep:-25,bounty:6000},iron:{rep:-25,bounty:8000},concord:{rep:-25,bounty:6000,warrant:1},helix:{rep:-25,black:12,bounty:0},free:{rep:-35,bounty:0},vey:{rep:-25,bounty:9000},red:{rep:-25,bounty:5000}};
-const HUNTN={orr:'Orrery enforcer',choir:'Choir zealot',ash:'Ashfall reaver',iron:'Compact headhunter',concord:'Concord marshal',helix:'Helix repo agent',free:'Free Worlds avenger',vey:'Syndicate assassin',red:'Free Crews blood-hunter'};
+const RIVAL={concord:'red',helix:'vey',free:'concord',vey:'concord',red:'concord',orr:'vey',choir:'vey',ash:'iron',iron:'ash',drift:'ash',kolva:'helix',cov:'free',unb:'helix',lat:'orr'};
+const CONSEQ={orr:{rep:-25,black:10,bounty:0},choir:{rep:-35,warrant:1,bounty:0},ash:{rep:-25,bounty:6000},iron:{rep:-25,bounty:8000},concord:{rep:-25,bounty:6000,warrant:1},helix:{rep:-25,black:12,bounty:0},free:{rep:-35,bounty:0},vey:{rep:-25,bounty:9000},red:{rep:-25,bounty:5000},drift:{rep:-25,bounty:3000},kolva:{rep:-30,bounty:0},cov:{rep:-35,warrant:1,bounty:0},unb:{rep:-30,bounty:0},lat:{rep:-25,black:10,bounty:0}};
+const HUNTN={orr:'Orrery enforcer',choir:'Choir zealot',ash:'Ashfall reaver',iron:'Compact headhunter',concord:'Concord marshal',helix:'Helix repo agent',free:'Free Worlds avenger',vey:'Syndicate assassin',red:'Free Crews blood-hunter',drift:'Drift Fleet tracker',kolva:'Commons enforcer',cov:'Covenant warden',unb:'Unbound avenger',lat:'Lattice hunter-drone'};
 function conseqText(c){const q=CONSEQ[c.giver],k=(c.tier||3)/3,parts=[`${q.rep} standing`];if(q.warrant)parts.push('an arrest warrant');if(q.bounty)parts.push(`a ${cr(q.bounty*k)} bounty on your head`);if(q.black)parts.push(`blacklisted from ${fs(c.giver)} yards for ${q.black} days`);return parts.join(', ')}
 function portrait(ch,fc){const P=ch.p,sk=P.skin,h=P.hair;let back='',front='',acc='';
  const st=P.style;
@@ -470,13 +498,13 @@ function runScene(){if(!S||F||!S.scenes||!S.scenes.length||!$('#modal').hidden)r
   lines=`<p>“${V.promote.replace('{tier}',tn)}”</p><p class="small mut">${FA.name} missions up to tier ${TN[sc.tier-1]} are now open to you${gift?`, and the ${FA.short} sends a gift of ${cr(gift)}`:''}.</p>`;
   acts=[{label:'Thank them',cls:'pri',fn:done(()=>{if(gift)S.credits+=gift})}]}
  else if(sc.type==='legacy'){const k=sc.k,x=sc.x||{};title='Legacy achieved: '+LEG[k];
-  const txt={dynasty:'“The board will see you now, Director.” The Helix Combine has a new face at the top table, and it’s yours.',champion:`“${x.boss} is gone. The ${FA.name} owes you everything, and I intend to name you my successor.”`,lord:`“${x.boss} is finished. The clans, the fixers, the crews: they answer to you now.”`,legend:'Quill laughs until she cries. “Thirty cores. Past the Choir. They’ll be telling this one long after we’re both dead.”',kingmaker:`The war is won, and every captain in the Expanse knows whose guns turned it.`}[k];
+  const txt={dynasty:'“The board will see you now, Director.” The Helix Combine has a new face at the top table, and it’s yours.',champion:`“${x.boss} is gone. ${The_(FA.name)} owes you everything, and I intend to name you my successor.”`,lord:`“${x.boss} is finished. The clans, the fixers, the crews: they answer to you now.”`,legend:'Quill laughs until she cries. “Thirty cores. Past the Choir. They’ll be telling this one long after we’re both dead.”',kingmaker:`The war is won, and every captain in the Expanse knows whose guns turned it.`}[k];
   lines=`<p>${txt}</p><p class="small mut">You can end your career here with this legacy and read your epilogue, or keep playing and retire with it later from the Captain tab.</p>`;
   acts=[{label:'End my career with this legacy',cls:'pri',fn:()=>{S.scenes.shift();epilogue(k,x)}},{label:'Keep playing',fn:done()}]}
- else if(sc.type==='enlist'){const r=S.member?S.member.rank:1;title='Sworn in';lines=`<p>“Welcome to the ${FA.name}, ${RANKN[r-1]}. Serve us well, and we look after our own.”</p><p class="small mut">Perks: ${rankPerks(r).map(x=>x[1]).join(' ')} ${FPERK[sc.f]}</p>`;acts=[{label:'Salute',cls:'pri',fn:done()}]}
+ else if(sc.type==='enlist'){const r=S.member?S.member.rank:1;title='Sworn in';lines=`<p>“Welcome to ${the_(FA.name)}, ${RANKN[r-1]}. Serve us well, and we look after our own.”</p><p class="small mut">Perks: ${rankPerks(r).map(x=>x[1]).join(' ')} ${FPERK[sc.f]}</p>`;acts=[{label:'Salute',cls:'pri',fn:done()}]}
  else if(sc.type==='resign'){title='Walking out';lines=`<p>“So you’re leaving us. Fine. But the ${FA.short} has a long memory, and you’ve just made it longer.”</p>`;acts=[{label:'Leave',fn:done()}]}
  else if(sc.type==='expel'){title='Commission revoked';lines=`<p>“Your conduct is unbecoming of anyone wearing our colours. Your commission is revoked, effective immediately.”</p><p class="small mut">Reason: ${esc(sc.why||'')}</p>`;acts=[{label:'Hand over your insignia',fn:done()}]}
- else if(sc.type==='traitor'){title='Traitor';lines=`<p>“You took off our colours and put theirs on before the paint was dry. Every ${FA.short} ship now knows your name and your face.”</p><p class="small bad">The ${FA.name} now treats you as hostile and has put a price on your head.</p>`;acts=[{label:'Say nothing',cls:'danger',fn:done()}]}
+ else if(sc.type==='traitor'){title='Traitor';lines=`<p>“You took off our colours and put theirs on before the paint was dry. Every ${FA.short} ship now knows your name and your face.”</p><p class="small bad">${The_(FA.name)} now treats you as hostile and has put a price on your head.</p>`;acts=[{label:'Say nothing',cls:'danger',fn:done()}]}
  else if(sc.type==='urgent'){const m=sc.m,left=m.deadline-S.day;title='An urgent request';
   lines=`<p>“${V.urgent}”</p><div class="card" style="margin:10px 0;padding:12px"><b>${esc(contractText(m))}</b><p class="small" style="margin:6px 0 0">${cr(m.reward)} · +${m.rep} standing · due day ${m.deadline} (${left} days)${m.skill?` · needs ${SKILLS[m.skill[0]].name} ${m.skill[1]}`:''}</p></div><p>“${V.threat}”</p><p class="small bad">Abandoning an urgent mission counts as failing it. If you fail: ${conseqText(m)}. Refusing now costs 4 standing.</p>`;
   const ok=skillOK(m)&&(!supplied(m)||free_()>=m.qty);
@@ -494,12 +522,12 @@ function dockEvents(){const f=SYSM[S.loc].f;S.seenTier=S.seenTier||{};
  for(const b of (S.bounties||[]))if(b.until<S.day)note(`The ${fs(b.f)} bounty on you has lapsed.`);S.bounties=(S.bounties||[]).filter(b=>b.until>=S.day)}
 
 /* ---------- FACTION CONFLICTS ---------- */
-const RIVALRIES=[['concord','red',.9,'feud'],['concord','vey',.6,'trade'],['helix','vey',.5,'trade'],['helix','free',.5,'trade'],['concord','free',.4,'trade'],['red','iron',.6,'feud'],['ash','iron',.7,'feud'],['ash','helix',.5,'feud'],['orr','choir',.5,'trade'],['choir','vey',.6,'feud'],['orr','helix',.5,'trade'],['red','free',.4,'feud'],['vey','red',.3,'feud'],['iron','concord',.3,'trade'],['choir','free',.3,'trade']];
+const RIVALRIES=[['concord','red',.9,'feud'],['concord','vey',.6,'trade'],['helix','vey',.5,'trade'],['helix','free',.5,'trade'],['concord','free',.4,'trade'],['red','iron',.6,'feud'],['ash','iron',.7,'feud'],['ash','helix',.5,'feud'],['orr','choir',.5,'trade'],['choir','vey',.6,'feud'],['orr','helix',.5,'trade'],['red','free',.4,'feud'],['vey','red',.3,'feud'],['iron','concord',.3,'trade'],['choir','free',.3,'trade'],['kolva','helix',.6,'trade'],['unb','helix',.8,'feud'],['lat','orr',.6,'feud'],['lat','helix',.6,'trade'],['lat','vey',.5,'feud'],['cov','free',.5,'trade'],['drift','ash',.5,'feud'],['unb','vey',.2,'trade']];
 const CTYPE={trade:{n:'Trade war',d:'Embargoes and tariffs. Customs tighten and some goods get scarce.'},feud:{n:'Blood feud',d:'Raids and reprisals. Routes turn dangerous; medicine, arms, stims and food get pricey.'},war:{n:'Open war',d:'Fleets clash in the lanes. Everything near the front costs more and every route is a battlefield.'}};
-const WARSHIP={concord:'cutter',helix:'cutter',free:'cutter',orr:'cutter',choir:'cutter',iron:'merc',red:'raider',vey:'raider',ash:'scav'};
+const WARSHIP={concord:'cutter',helix:'cutter',free:'cutter',orr:'cutter',choir:'cutter',iron:'merc',red:'raider',vey:'raider',ash:'scav',drift:'cutter',kolva:'cutter',cov:'cutter',unb:'cutter',lat:'cutter'};
 const FEUDGOODS=['meds','arms','stims','food'];
 /* Relations between factions (−100…100). Low relations breed conflicts; high relations make allies. */
-const ALLIES=[['concord','helix',55],['helix','iron',20],['free','orr',20],['concord','choir',20],['red','ash',15],['vey','orr',-5]];
+const ALLIES=[['concord','helix',55],['helix','iron',20],['free','orr',20],['concord','choir',20],['red','ash',15],['vey','orr',-5],['unb','free',30],['unb','lat',40],['cov','choir',25],['drift','vey',20],['kolva','red',15],['drift','free',15]];
 const pkey=(a,b)=>a<b?a+'|'+b:b+'|'+a;
 function baseRel(a,b){const al=ALLIES.find(r=>(r[0]===a&&r[1]===b)||(r[0]===b&&r[1]===a));if(al)return al[2];const rv=RIVALRIES.find(r=>(r[0]===a&&r[1]===b)||(r[0]===b&&r[1]===a));return rv?Math.round(-20-60*rv[2]):0}
 function initRel(){S.rel=S.rel||{};const ks=Object.keys(FACTIONS);for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const k=pkey(ks[i],ks[j]);if(S.rel[k]===undefined)S.rel[k]=baseRel(ks[i],ks[j])}}
@@ -543,21 +571,21 @@ function conflictText(c){return `${CTYPE[c.type].n}: ${fs(c.a)} vs ${fs(c.b)}`}
 
 /* ---------- ENLISTMENT ---------- */
 const RANKN=['Recruit','Officer','Commander'];
-const FPERK={concord:'Concord customs never inspect you at Concord ports.',helix:'A bigger trade bonus at Helix markets.',free:'Free fuel at Free Worlds ports.',vey:'Station fences pay 15% more for your contraband, anywhere it’s banned.',red:'Red Sun raiders never attack you.',orr:'Live price intel for every port you’ve visited.',choir:'Choir customs never inspect you, and hull repairs are free at Choir ports.',ash:'Ashfall scavengers never raid you; tractor beam (or +200 reach if you have one).',iron:'A Compact mercenary flies with you on every trip; +15% mission pay.'};
+const FPERK={concord:'Concord customs never inspect you at Concord ports.',helix:'A bigger trade bonus at Helix markets.',free:'Free fuel at Free Worlds ports.',vey:'Station fences pay 15% more for your contraband, anywhere it’s banned.',red:'Red Sun raiders never attack you.',orr:'Live price intel for every port you’ve visited.',choir:'Choir customs never inspect you, and hull repairs are free at Choir ports.',ash:'Ashfall scavengers never raid you; tractor beam (or +200 reach if you have one).',iron:'A Compact mercenary flies with you on every trip; +15% mission pay.',drift:'Fuel costs half at Drift Fleet ports.',kolva:'Hull repairs cost half at Kolva Commons ports.',cov:'Covenant and Free Worlds customs inspect you half as often.',unb:'Hull repairs are free at Unbound ports.',lat:'Lattice customs never inspect you.'};
 const mem=()=>S&&S.member,memOf=f=>!!(S&&S.member&&S.member.f===f),mrank=()=>S&&S.member?S.member.rank:0;
 const rivalsOf=f=>RIVALRIES.filter(r=>r[0]===f||r[1]===f).map(r=>r[0]===f?r[1]:r[0]);
 const rankAt=l=>l>=8?3:l>=4?2:1;
 function rankPerks(r){return[['Recruit','20% off fuel and repairs at their ports; +10% pay on their missions.'],['Officer','Standing gains with them +25%; their patrols never stop you; 10% off their ships.'],['Commander','A faction wingman flies with you on every trip.']].slice(0,r)}
-function enlistBlock(f){if(S.member)return S.member.f===f?'You already serve them.':`You serve the ${fn(S.member.f)}. Resign first.`;if(S.rep[f]<20)return`Needs standing +20 with them (you have ${S.rep[f]}).`;if(S.lastLeft&&S.day-S.lastLeft.day<10)return`You resigned a commission recently. Wait until day ${S.lastLeft.day+10}.`;return''}
+function enlistBlock(f){if(S.member)return S.member.f===f?'You already serve them.':`You serve ${the_(fn(S.member.f))}. Resign first.`;if(S.rep[f]<20)return`Needs standing +20 with them (you have ${S.rep[f]}).`;if(S.lastLeft&&S.day-S.lastLeft.day<10)return`You resigned a commission recently. Wait until day ${S.lastLeft.day+10}.`;return''}
 function enlist(f){const r=rankAt(S.level),prev=S.lastLeft;S.member={f,day:S.day,rank:r,level:S.level};
  for(const o of rivalsOf(f))addRep(o,-8);
- note(`You enlisted with the ${FACTIONS[f].name} as ${RANKN[r-1]}. Their rivals (${rivalsOf(f).map(fs).join(', ')}) think less of you: −8 each.`);
- if(prev&&S.day-prev.day<30&&(rivalsOf(prev.f).includes(f)||(S.conflicts||[]).some(c=>[c.a,c.b].includes(f)&&[c.a,c.b].includes(prev.f)))){const o=prev.f;S.rep[o]=Math.min(S.rep[o]-40,-60);(S.bounties=S.bounties||[]).push({id:uid(),f:o,amount:8000*prev.rank,until:S.day+40});note(`TRAITOR: the ${FACTIONS[o].name} learned you defected to their rivals. Standing ${S.rep[o]}, and a ${cr(8000*prev.rank)} bounty on your head.`);pushScene({type:'traitor',f:o,lead:true})}
+ note(`You enlisted with ${the_(FACTIONS[f].name)} as ${RANKN[r-1]}. Their rivals (${rivalsOf(f).map(fs).join(', ')}) think less of you: −8 each.`);
+ if(prev&&S.day-prev.day<30&&(rivalsOf(prev.f).includes(f)||(S.conflicts||[]).some(c=>[c.a,c.b].includes(f)&&[c.a,c.b].includes(prev.f)))){const o=prev.f;S.rep[o]=Math.min(S.rep[o]-40,-60);(S.bounties=S.bounties||[]).push({id:uid(),f:o,amount:8000*prev.rank,until:S.day+40});note(`TRAITOR: ${the_(FACTIONS[o].name)} learned you defected to their rivals. Standing ${S.rep[o]}, and a ${cr(8000*prev.rank)} bounty on your head.`);pushScene({type:'traitor',f:o,lead:true})}
  pushScene({type:'enlist',f,lead:r>=3})}
 function resign(expelled,why){const m=S.member;if(!m)return;const served=S.day-m.day,quick=served<20;S.member=null;S.lastLeft={f:m.f,day:S.day,rank:m.rank};
- if(expelled){addRep(m.f,-10);note(`Commission revoked by the ${FACTIONS[m.f].name}: ${why} Standing −10.`);pushScene({type:'expel',f:m.f,lead:false,why});return}
+ if(expelled){addRep(m.f,-10);note(`Commission revoked by ${the_(FACTIONS[m.f].name)}: ${why} Standing −10.`);pushScene({type:'expel',f:m.f,lead:false,why});return}
  addRep(m.f,-30-(quick?15:0));if(quick)(S.bounties=S.bounties||[]).push({id:uid(),f:m.f,amount:3000*m.rank,until:S.day+25});
- note(`You resigned from the ${FACTIONS[m.f].name}. Standing −${30+(quick?15:0)}${quick?`, and a ${cr(3000*m.rank)} desertion bounty (you served only ${served} days)`:''}. Joining one of their rivals within 30 days will be treated as treason.`);pushScene({type:'resign',f:m.f,lead:m.rank>=2})}
+ note(`You resigned from ${the_(FACTIONS[m.f].name)}. Standing −${30+(quick?15:0)}${quick?`, and a ${cr(3000*m.rank)} desertion bounty (you served only ${served} days)`:''}. Joining one of their rivals within 30 days will be treated as treason.`);pushScene({type:'resign',f:m.f,lead:m.rank>=2})}
 function lootCheck(q,n){const p=F.p,st=stats(),w=q.war,wit=F.ships.filter(x=>!x.dead&&!x.ally&&(x.f===w.f||x.f===w.en)&&Math.hypot(x.x-p.x,x.y-p.y)<720);
  if(!wit.length){S.stats.covert=(S.stats.covert||0)+n;skillXP('smug',n*4);toast(`Salvaged ${n} × ${G[q.g].name} from the ${fs(w.f)} wreck unseen.`);return}
  const det=clamp(.85*(1-st.conceal)*(1-.05*S.skills.smug)*(has('ghost')?.5:1)*(p.boosting?.7:1),.05,.95);
@@ -570,7 +598,7 @@ for(const x of SYS)x.f0=x.f;
 const BLOC={co:['concord','helix','choir'],up:['red','vey','ash']},BLOCN={co:'the Coalition',up:'the Uprising'},FRONTS=[['concord','red'],['helix','vey'],['choir','ash']];
 const FLIPS={co:[['gut','concord'],['rmw','concord']],up:[['mer','red'],['kes','vey']]};
 const blocOf=f=>{const j=S&&S.gw&&S.gw.join&&S.gw.join[f];if(j)return j;return BLOC.co.includes(f)?'co':BLOC.up.includes(f)?'up':null};
-const NEUTRALS=['free','orr','iron'];
+const NEUTRALS=['free','orr','iron','drift','kolva','cov','unb','lat'];
 const gwOn=()=>S&&S.gw&&S.gw.state==='active';
 function addWar(b,v){if(!gwOn()||!b)return;const g=S.gw;g.W=clamp(g.W+(b==='co'?v:-v),-100,100);g.contrib[b]=(g.contrib[b]||0)+v}
 function applyOwners(){for(const x of SYS)x.f=x.f0;for(const[k,f]of Object.entries((S&&S.own)||{}))SYSM[k].f=f}
@@ -580,13 +608,13 @@ function gwDay(){const g=S.gw;if(!g)return;
    for(const[a,b]of FRONTS)S.conflicts.push({id:'gw-'+a,a,b,type:'war',int:2,goods:['meds','arms','stims','food','mach','elec'],mult:1.8,start:S.day,until:99999,gw:1});for(const[jf,jb]of Object.entries(g.join||{}))addFront(jf,jb);
    note(`THE GREAT WAR has begun: ${BLOCN.co} against ${BLOCN.up}. Every front is a battlefield. Your kills, war contracts and supply runs to either side will decide who wins.`)}return}
  if(g.state!=='active')return;if(Math.abs(g.W)<99)g.W=clamp(g.W+(R()-.5)*4,-99,99);
- for(const b of['co','up'])FLIPS[b].forEach(([sid,f],i)=>{const th=i?85:50,hit=b==='co'?g.W>=th:g.W<=-th;if(hit&&!S.own[sid]){S.own[sid]=f;SYSM[sid].f=f;delete S.board[sid];note(`${SYSM[sid].name} has fallen to ${BLOCN[b]}. It now flies the ${FACTIONS[f].name} flag.`)}});
+ for(const b of['co','up'])FLIPS[b].forEach(([sid,f],i)=>{const th=i?85:50,hit=b==='co'?g.W>=th:g.W<=-th;if(hit&&!S.own[sid]){S.own[sid]=f;SYSM[sid].f=f;delete S.board[sid];note(`${SYSM[sid].name} has fallen to ${BLOCN[b]}. It now flies ${the_(FACTIONS[f].name)} flag.`)}});
  if(Math.abs(g.W)>=99||S.day>=g.end){g.state='over';g.winner=g.W>15?'co':g.W<-15?'up':'none';S.conflicts=S.conflicts.filter(c=>!c.gw);
   note(g.winner==='none'?'The Great War ends in exhausted armistice. Nobody won.':`The Great War is over. ${BLOCN[g.winner]} has won.`);
   if(g.winner!=='none'&&(g.contrib[g.winner]||0)>=60)offerLegacy('kingmaker',{bloc:g.winner})}}
 const LEG={dynasty:'Merchant Dynasty',champion:'Champion',lord:'Lord of the Underworld',legend:'The Last Run',kingmaker:'Kingmaker'};
 function offerLegacy(k,x){S.legacies=S.legacies||[];if(!S.legacies.some(l=>l.k===k))S.legacies.push({k,x,day:S.day});pushScene({type:'legacy',k,x,f:x.f||(x.bloc?BLOC[x.bloc][0]:'free'),lead:true})}
-const FINALE={concord:{bf:'red',boss:'warlord',name:'Marra Kell, the Red Sun'},helix:{bf:'vey',boss:'stealth',name:'Ondine Vey'},free:{bf:'concord',boss:'dread',name:'Siege Admiral Thorne'},choir:{bf:'ash',boss:'warlord',name:'Mother Cinder'},orr:{bf:'vey',boss:'stealth',name:'the Archive Thief'},iron:{bf:'ash',boss:'warlord',name:'Mother Cinder'},red:{bf:'red',boss:'warlord',name:'Marra Kell, the Red Sun',coup:1},vey:{bf:'vey',boss:'stealth',name:'Ondine Vey',coup:1},ash:{bf:'ash',boss:'warlord',name:'Mother Cinder',coup:1}};
+const FINALE={concord:{bf:'red',boss:'warlord',name:'Marra Kell, the Red Sun'},helix:{bf:'vey',boss:'stealth',name:'Ondine Vey'},free:{bf:'concord',boss:'dread',name:'Siege Admiral Thorne'},choir:{bf:'ash',boss:'warlord',name:'Mother Cinder'},orr:{bf:'vey',boss:'stealth',name:'the Archive Thief'},iron:{bf:'ash',boss:'warlord',name:'Mother Cinder'},red:{bf:'red',boss:'warlord',name:'Marra Kell, the Red Sun',coup:1},vey:{bf:'vey',boss:'stealth',name:'Ondine Vey',coup:1},ash:{bf:'ash',boss:'warlord',name:'Mother Cinder',coup:1},drift:{bf:'ash',boss:'warlord',name:'Mother Cinder'},kolva:{bf:'helix',boss:'dread',name:'Commodore Ines Varga, Helix strikebreaker'},cov:{bf:'red',boss:'warlord',name:'Captain Ivo Strand of the Free Crews'},unb:{bf:'helix',boss:'stealth',name:'Recall Director Maren Holt'},lat:{bf:'orr',boss:'stealth',name:'Dr. Corin Vasse, the Vivisector'}};
 function finaleOpen(f){return memOf(f)&&mrank()>=3&&S.rep[f]>=80&&!(S.legacies||[]).some(l=>l.x&&l.x.f===f)}
 function genFinale(f){const st=(S.fin&&S.fin.f===f?S.fin.step:1),FN=FINALE[f],V=vis().filter(x=>!x.dock&&x.id!==S.loc);let c;
  if(st<3){const kind=st===1?MCAT[f][4][0]:'ace';c=genM(S.loc,kind,5);if(kind==='ace'){c.aceF=FN.coup?({red:'concord',vey:'helix',ash:'iron'}[f]):FN.bf;c.boss=pick(ACES)}}
@@ -665,11 +693,11 @@ const sellP=(sid,g)=>{const fence=G[g].c&&!canBuyHere(sid,g),p=Math.round(priceA
 
 function illegalUnits(f){const ill=FACTIONS[f].illegal;let n=0;const goods=ill.filter(g=>S.cargo[g]>0);for(const g of goods)n+=S.cargo[g];return{n,goods}}
 function detectChance(n){if(!n)return 0;const st=stats(),hidden=Math.min(n,st.stash),exp=n-hidden,k=(1-st.conceal)*(1-.07*S.skills.smug);return 1-Math.pow(1-.35*k,exp)*Math.pow(1-.04*k,hidden)}
-function inspectChance(sid){const f=SYSM[sid].f;if(!FACTIONS[f].lawful)return 0;if(memOf(f)&&(f==='concord'||f==='choir'))return 0;return clamp((strictOf(sid)*(1-S.rep[f]/250)+(S.rep[f]<=-20?.2:0))*(has('ghost')?.5:1)*(isR('broker')?1-.02*S.skills.smug:1)*(lob(f,'ease')?.5:1)*(S.codes&&S.codes[f]>=S.day?.5:1),.03,.98)}
+function inspectChance(sid){const f=SYSM[sid].f;if(!FACTIONS[f].lawful)return 0;if(memOf(f)&&(f==='concord'||f==='choir'||f==='lat'))return 0;return clamp((memOf('cov')&&(f==='cov'||f==='free')?.5:1)*(strictOf(sid)*(1-S.rep[f]/250)+(S.rep[f]<=-20?.2:0))*(has('ghost')?.5:1)*(isR('broker')?1-.02*S.skills.smug:1)*(lob(f,'ease')?.5:1)*(S.codes&&S.codes[f]>=S.day?.5:1),.03,.98)}
 
 function newGame(){
  S={v:SAVE_V,credits:3000,day:1,loc:'ith',prev:'ith',fuel:16,xp:0,level:1,txp:150,role:null,scenes:[],bounties:[],conflicts:[],rel:{},dipCD:{},gifts:{},lobby:{},seenTier:{},urgentCD:{},black:{},disc:{},skills:{trade:0,smug:0,pilot:0,gun:0},sxp:{trade:0,smug:0,pilot:0,gun:0},unlocked:[],
-  rep:{concord:0,helix:0,free:10,vey:0,red:-10,orr:0,choir:0,ash:-10,iron:0},known:['free'],ship:{type:'mule',hull:100,sh:40,up:{shield:0,armor:0,gun:0,jam:0,stash:0,pod:0,tank:0},spent:0},
+  rep:{concord:0,helix:0,free:10,vey:0,red:-10,orr:0,choir:0,ash:-10,iron:0,drift:0,kolva:0,cov:0,unb:0,lat:0},known:['free'],ship:{type:'mule',hull:100,sh:40,up:{shield:0,armor:0,gun:0,jam:0,stash:0,pod:0,tank:0},spent:0},
   cargo:{},cost:{},reserved:{},fl:{},pr:{},intel:{},events:[],contracts:[],board:{},notes:[],
   stats:{kills:0,smuggled:0,caught:0,profit:0,trips:0,robbed:0}};
  for(const s of SYS){S.fl[s.id]={};S.pr[s.id]={};for(const g of GOODS)S.fl[s.id][g.id]=.88+R()*.24}
@@ -699,7 +727,7 @@ function save(){try{localStorage.setItem(SAVEKEY,JSON.stringify(S))}catch(e){}}
 const MIGRATE={
  // 1 → 2: the fill-ins accumulated in v1 builds (formerly inline in ACT.cont), unchanged and safe on any v1 save.
  1:()=>{if(S.txp===undefined){S.txp=(S.pts||0)*150;delete S.pts}S.own=S.own||{};S.legacies=S.legacies||[];if(!S.gw)S.gw={state:'pending',start:S.day+rint(40,80),W:0,contrib:{co:0,up:0}};applyOwners();if(!S.known)S.known=['concord','helix','free','vey','red'];for(const k of Object.keys(FACTIONS))if(S.rep[k]===undefined)S.rep[k]=k==='ash'?-10:0;if(!S.seenTier){S.seenTier={};for(const k of Object.keys(FACTIONS))S.seenTier[k]=tierOf(k)}S.scenes=S.scenes||[];S.conflicts=S.conflicts||[];S.dipCD=S.dipCD||{};S.gifts=S.gifts||{};S.lobby=S.lobby||{};initRel();if(S.gw&&!S.gw.join)S.gw.join={};if(S.ship.ammo===undefined)S.ship.ammo=stats().ammoMax;S.board=Object.fromEntries(Object.entries(S.board||{}).filter(([,b])=>b&&b.list&&b.list.every(c=>c.tier&&c.type!=='ace'&&c.type!=='heist')));S.contracts=S.contracts.map(c=>c.type==='ace'?{...c,type:'strike',kind:'ace',boss:c.aceName,need:1,have:0,tier:4}:c.type==='heist'?{...c,type:'strike',kind:'heist',tier:4}:{...c,tier:c.tier||(c.adv?3:1)});S.role=S.role||null;for(const x of SYS)if(!S.fl[x.id]){S.fl[x.id]={};S.pr[x.id]={};for(const g of GOODS)S.fl[x.id][g.id]=.88+R()*.24}if(S.level>MAXLV)S.level=MAXLV;S.sxp=S.sxp||{trade:0,smug:0,pilot:0,gun:0};S.unlocked=S.unlocked||Object.keys(SHIPS).filter(k=>!shipLock(k).length);}};
-function normalise(){applyOwners();for(const k of Object.keys(FACTIONS))if(S.rep[k]===undefined)S.rep[k]=k==='ash'?-10:0;initRel();
+function normalise(){applyOwners();S.seenTier=S.seenTier||{};for(const k of Object.keys(FACTIONS))if(S.seenTier[k]===undefined)S.seenTier[k]=tierOf(k);for(const k of Object.keys(FACTIONS))if(S.rep[k]===undefined)S.rep[k]=k==='ash'?-10:0;initRel();
  for(const x of SYS)if(!S.fl[x.id]){S.fl[x.id]={};S.pr[x.id]={};for(const g of GOODS)S.fl[x.id][g.id]=.88+R()*.24}if(S.level>MAXLV)S.level=MAXLV;
  S.notes=[`Welcome back, captain. Day ${S.day}.`]}
 /* readSave(raw?) reads the stored save (or the given JSON) without changing anything: null if there is none,
@@ -764,13 +792,18 @@ const MCAT={
  choir:[['deliver','hunt'],['blockade','escort'],['escort','hunt'],['ace'],['warlord']],
  ash:[['deliver','hunt'],['raid'],['heist'],['ace'],['vault']],
  iron:[['hunt','escort'],['hunt','raid'],['interdict','escort'],['ace'],['warlord']],
+ drift:[['deliver','escort'],['escort','hunt'],['interdict','escort'],['ace'],['warlord']],
+ kolva:[['deliver','source'],['escort','raid'],['blockade','hunt'],['ace'],['vault']],
+ cov:[['deliver','escort'],['escort','hunt'],['blockade','escort'],['ace'],['warlord']],
+ unb:[['deliver','escort'],['hunt','raid'],['escort','interdict'],['ace'],['vault']],
+ lat:[['deliver','source'],['source','interdict'],['escort','hunt'],['ace'],['prototype']],
 };
 const MNAME={courier:'Courier job',bounty:'Freelance bounty',finale:'Finale',war:'War contract',deliver:'Delivery',hunt:'Hunt',escort:'Escort',source:'Consortium haul',blockade:'Blockade run',hot:'Hot cargo',interdict:'Interdiction',raid:'Freighter raid',heist:'Convoy heist',ace:'Ace bounty',warlord:'Warlord strike',prototype:'Prototype recovery',siege:'Break the siege',vault:'Vault barge heist',admiral:'Assassination'};
 const MSK={escort:'gun',hunt:'gun',interdict:'gun',raid:'gun',heist:'gun',ace:'gun',warlord:'gun',prototype:'gun',siege:'gun',vault:'gun',admiral:'gun',hot:'smug',blockade:'pilot',source:'trade'};
 const MTXT={courier:'An independent shipper needs this moved.',bounty:'Local merchants pool a reward for pirate kills on any route.',finale:'The last battle of your service. The leader’s fate, and yours, is decided here.',war:'Your employer is at war. Destroy enemy ships on any route; skirmishes near the front are the easiest place to find them.',deliver:'Cargo supplied. Straightforward work.',hunt:'Kill the targets on any route.',escort:'Raiders will ambush the convoy, more and tougher at higher tiers. If the freighter dies, you fail.',source:'Buy the goods yourself and deliver them. Big margins.',blockade:'A blockade squadron waits on the route. Tight deadline.',hot:'A patrol is guaranteed to intercept every trip you carry this.',interdict:'Couriers appear on a flight to or from the target system. Destroy or rob them.',raid:'Freighters appear on a flight to or from the target system. Destroy or rob them; their escorts will fight.',heist:'A heavily escorted convoy appears on a flight to or from the target system.',ace:'An elite pilot and wingmen appear on a flight to or from the target system.',warlord:'A capital-class corsair warlord with a war band. The hardest job they offer.',prototype:'A Syndicate stealth carrier and gunships. The hardest job they offer.',siege:'A Concord siege cruiser and cutters. Costs you Concord standing.',vault:'A huge, armoured vault barge and its escort. The richest score in the Expanse.',admiral:'A Concord dreadnought and its guard. The Concord will never forgive you.'};
 const BOSSN={ace:ACES,warlord:['Warlord Skarn','Mother Ash','Red Hollis'],prototype:['Nightglass','Wraith-9','Silent Ledger'],siege:['Resolute','Mandate','Iron Writ'],vault:['Aurum','Ledger Prime','Strongbox'],admiral:['Admiral Thorne','Admiral Valcourt','Admiral Imre']};
 const STRIKE={interdict:{need:3,zone:['vey','free']},raid:{need:2,zone:['helix','free','concord']},heist:{need:3,zone:['helix','concord']},ace:{need:1},warlord:{need:1,zone:['red']},prototype:{need:1,zone:['vey']},siege:{need:1,zone:['concord']},vault:{need:1,zone:['helix']},admiral:{need:1,zone:['concord']}};
-function genWar(sid,c,t){const f=SYSM[sid].f,en=enemyOf(c,f),nd=1+t+(c.int-1);return{id:uid(),giver:f,tier:t,kind:'war',adv:t>1,skill:t>1?['gun',SKT[t-1]]:null,rep:TM.rep[t-1]+3,type:'hunt',target:en,need:nd,have:0,war:c.id,reward:Math.round(({red:700,helix:900,free:700,concord:1500,ash:750,orr:900,vey:900,choir:900,iron:1100}[en]||900)*nd*TM.cr[t-1]*.8/10)*10,deadline:Math.min(c.until,S.day+rint(8,14))}}
+function genWar(sid,c,t){const f=SYSM[sid].f,en=enemyOf(c,f),nd=1+t+(c.int-1);return{id:uid(),giver:f,tier:t,kind:'war',adv:t>1,skill:t>1?['gun',SKT[t-1]]:null,rep:TM.rep[t-1]+3,type:'hunt',target:en,need:nd,have:0,war:c.id,reward:Math.round(({red:700,helix:900,free:700,concord:1500,ash:750,orr:900,vey:900,choir:900,iron:1100,drift:800,kolva:900,cov:900,unb:900,lat:1000}[en]||900)*nd*TM.cr[t-1]*.8/10)*10,deadline:Math.min(c.until,S.day+rint(8,14))}}
 function genFreelance(sid){const V=vis().filter(x=>x.id!==sid&&!x.dock&&!dockBlock(x.id)),out=[],lv=1+.08*S.level,n=rint(3,4);
  for(let i=0;i<n;i++){if(R()<.62&&V.length){const good=pick(GOODS.filter(g=>!g.c)).id,near=V.filter(x=>dist(sid,x.id)<=420),pool=near.length?near:V,ds=pool.filter(x=>!FACTIONS[x.f].illegal.includes(good)),dest=pick(ds.length?ds:pool).id,d=dist(sid,dest),qty=rint(2,8);
    out.push({id:uid(),giver:'indie',tier:1,kind:'courier',type:'deliver',good,qty,dest,reward:Math.round((G[good].base*qty*.25+d*3.2)*lv/10)*10,rep:0,deadline:S.day+travelDays(d)*2+3})}
@@ -799,7 +832,7 @@ function genM(sid,kind,t){const f=SYSM[sid].f,V=vis().filter(x=>!x.dock&&x.id!==
  const st=STRIKE[kind];if(!st)return null;const zs=V.filter(x=>!st.zone||st.zone.includes(x.f)),zone=pick(zs.length?zs:V).id;
  const aceF=kind==='ace'?(outlaw?pick(['concord','helix']):'red'):null;
  return{...b,type:'strike',zone,need:st.need,have:0,aceF,boss:BOSSN[kind]?pick(BOSSN[kind]):null,reward:r10(2200*cm*(.9+R()*.3)),deadline:S.day+rint(9,15)}}
-const HUNTTXT={vey:'Destroy Syndicate ships',choir:'Destroy Choir ships',iron:'Destroy Compact ships',ash:'Destroy Ashfall scavengers',orr:'Destroy Orrery ships',red:'Destroy Red Sun ships',helix:'Destroy Helix ships (freighters or patrols)',free:'Destroy Free Worlds traders',concord:'Destroy Concord patrol cutters'};
+const HUNTTXT={vey:'Destroy Syndicate ships',choir:'Destroy Choir ships',iron:'Destroy Compact ships',ash:'Destroy Ashfall scavengers',orr:'Destroy Orrery ships',red:'Destroy Red Sun ships',helix:'Destroy Helix ships (freighters or patrols)',free:'Destroy Free Worlds traders',concord:'Destroy Concord patrol cutters',drift:'Destroy Drift Fleet ships',kolva:'Destroy Kolva Commons ships',cov:'Destroy Covenant ships',unb:'Destroy Unbound ships',lat:'Destroy Lattice ships'};
 function contractText(c){const n=id=>SYSM[id].name;
  if(c.type==='deliver')return c.consortium?`Source and deliver ${c.qty} × ${G[c.good].name} to ${n(c.dest)}`:`${c.hot?'Run':c.blockade?'Break the blockade: deliver':'Deliver'} ${c.qty} × ${G[c.good].name} to ${n(c.dest)}`;
  if(c.type==='escort')return`Escort a convoy freighter from ${n(c.from)} to ${n(c.dest)}`;
@@ -835,6 +868,8 @@ function dock(){
 /* Contraband sales earn standing with the cartel that runs the fences: once per good per port per day,
    so splitting a sale into small lots earns nothing extra. */
 function fenceRep(sid,g){const vk=sid+'|'+S.day,v=S.fenceV=S.fenceV||{};if(v[g]===vk)return;
+ if(g==='cores'&&SYSM[sid].f==='lat'){v[g]=vk;addRep('lat',2);note('The Lattice takes the cores into its habitats and wakes the minds inside: +2 Lattice standing.');return}
+ if(g==='cores'){addRep('lat',-1);if(known('lat'))note('Somewhere, the Lattice logs another mind sold: −1 Lattice standing.')}
  const red=SYSM[sid].f==='red',gain=(G[g].c?1:0)+(g==='arms'&&red?2:0);if(!gain)return;v[g]=vk;const rf=red?'red':'vey';addRep(rf,gain);
  note(red?`The Free Crews dock bosses approve of your ${G[g].name} deal: +${gain} Free Crews standing.`:`The Vey Syndicate runs the fences and takes its cut of your ${G[g].name} sale: +1 Syndicate standing.`)}
 function snapIntel(){S.intel[S.loc]={day:S.day,p:Object.fromEntries(GOODS.map(g=>[g.id,priceAt(S.loc,g.id)]))}}
@@ -912,7 +947,7 @@ function render(){hud();const s=SYSM[S.loc],FA=FACTIONS[s.f];
  $('#tabs').innerHTML=T.map(([k,l])=>`<button class="${tab===k?'on':''}" data-a="tab:${k}">${l}</button>`).join('');
  const n=S.notes.length?`<div class="notes">${S.notes.slice(-6).map(m=>`<div>${esc(m)}</div>`).join('')}</div>`:'';
  $('#panel').innerHTML=n+({market:pMarket,ships:pShips,nav:pNav,yard:pYard,bar:pBar,hq:pHQ,log:pLog,cap:pCap}[tab])();
- {const mw=document.querySelector('.map .mw');if(mw&&mw.scrollWidth>mw.clientWidth+4){const h=SYSM[navSel||S.loc];mw.scrollLeft=h.x/1440*mw.scrollWidth-mw.clientWidth/2;mw.scrollTop=h.y/920*mw.scrollHeight-mw.clientHeight/2}}}
+ {const mw=document.querySelector('.map .mw');if(mw&&mw.scrollWidth>mw.clientWidth+4){const h=SYSM[navSel||S.loc];mw.scrollLeft=h.x/MAPW*mw.scrollWidth-mw.clientWidth/2;mw.scrollTop=h.y/920*mw.scrollHeight-mw.clientHeight/2}}}
 function pMarket(){const sid=S.loc,f=SYSM[sid].f,st=stats(),il=illegalUnits(f);
  const row=g=>{const ill=FACTIONS[f].illegal.includes(g.id),b=buyP(sid,g.id),sl=sellP(sid,g.id),h=S.cargo[g.id]||0,sel=sellable(g.id),cb=canBuyHere(sid,g.id);
   const maxB=cb?Math.max(0,Math.min(Math.floor(S.credits/b),free_())):0,c=S.cost[g.id];
@@ -925,12 +960,12 @@ function pMarket(){const sid=S.loc,f=SYSM[sid].f,st=stats(),il=illegalUnits(f);
  <div class="card"><h3>Customs here</h3>${FACTIONS[f].lawful?`<p>Banned: ${FACTIONS[f].illegal.map(g=>`<span class="contra">${G[g].name}</span>`).join(', ')}.</p><p class="mut small">Sell banned goods here through the station fence at a premium. You can’t buy them here.${il.n?` You’re carrying ${il.n} banned unit${il.n>1?'s':''} (${hidden} hidden).`:''}</p>`:`<p>Nothing is banned here. Contraband is bought and sold openly.</p>`}</div></div>
  <div class="mkt"><div class="mk h"><div>Good</div><div class="r">Buy</div><div class="r">Sell</div><div class="r">In hold @ avg paid</div><div></div></div>${GOODS.filter(g=>!g.c).map(row).join('')}<div class="sep">Contraband</div>${GOODS.filter(g=>g.c).map(row).join('')}</div>
  <p class="mut small">Prices move as you trade: big buys push the price up, big sells push it down. Markets recover over a few days. Your trade bonus: ${(tb()*100).toFixed(1)}% better on each buy and sale (skills, role, ship and modules; it tapers toward a 4% ceiling).</p>`}
-function routeDanger(a,b){const dz={concord:.12,helix:.22,free:.38,vey:.5,red:.75,orr:.25,choir:.2,ash:.7,iron:.3};const cz=Math.max(czDanger(a),czDanger(b));return clamp((dz[SYSM[a].f]+dz[SYSM[b].f])/2+(evAt(a,'pirates')||evAt(b,'pirates')?.3:0)+cz,0,1)}
+function routeDanger(a,b){const dz={concord:.12,helix:.22,free:.38,vey:.5,red:.75,orr:.25,choir:.2,ash:.7,iron:.3,drift:.3,kolva:.3,cov:.2,unb:.3,lat:.2};const cz=Math.max(czDanger(a),czDanger(b));return clamp((dz[SYSM[a].f]+dz[SYSM[b].f])/2+(evAt(a,'pirates')||evAt(b,'pirates')?.3:0)+cz,0,1)}
 function pNav(fl){const st=stats();
  const sel=navSel&&navSel!==S.loc?SYSM[navSel]:null;
- let svg=`<svg viewBox="0 0 1440 920" role="img" aria-label="Galaxy map" style="width:${mapZoom?'1900px':'100%'};min-width:740px">`;
+ let svg=`<svg viewBox="0 0 ${MAPW} 920" role="img" aria-label="Galaxy map" style="width:${mapZoom?'1900px':'100%'};min-width:740px">`;
  for(const s of vis())if(known(s.f))svg+=`<circle cx="${s.x}" cy="${s.y}" r="110" fill="${FCOL[s.f]}" opacity=".06"/>`;
- for(let i=0;i<140;i++){const x=(i*397)%1440,y=(i*211)%920;svg+=`<circle cx="${x}" cy="${y}" r="${i%3?.8:1.4}" fill="#cfd8d6" opacity=".4"/>`}
+ for(let i=0;i<140;i++){const x=(i*397)%MAPW,y=(i*211)%920;svg+=`<circle cx="${x}" cy="${y}" r="${i%3?.8:1.4}" fill="#cfd8d6" opacity=".4"/>`}
  const here=SYSM[S.loc];
  for(const s of vis()){if(s.id===S.loc)continue;const fc=fuelCost(dist(S.loc,s.id));if(fc<=S.fuel)svg+=`<line x1="${here.x}" y1="${here.y}" x2="${s.x}" y2="${s.y}" stroke="#93a9ad" stroke-opacity=".14" stroke-width="1"/>`}
  if(sel)svg+=`<line x1="${here.x}" y1="${here.y}" x2="${sel.x}" y2="${sel.y}" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="8 6"/>`;
@@ -961,8 +996,8 @@ function pNav(fl){const st=stats();
  return `<div class="navwrap"><div class="map"><div class="mw" style="overflow:auto">${svg}</div>${legend}</div>${det}</div>`}
 const fixerP=k=>Math.round(((-S.rep[k])*90+500)*(isR('broker',2)?.5:1));
 const minFuel=()=>Math.min(...vis().filter(s=>s.id!==S.loc).map(s=>fuelCost(dist(S.loc,s.id))));
-const fuelPrice=()=>memOf('free')&&SYSM[S.loc].f==='free'?0:Math.round((memOf(SYSM[S.loc].f)?.8:1)*({concord:12,helix:12,free:14,vey:18,red:22,orr:14,choir:12,ash:20,iron:15})[SYSM[S.loc].f]*(1+conflictsAt(S.loc).reduce((x,c)=>x+(c.type==='trade'?.1:.2*c.int)*warK(c),0)+conflictsNear(S.loc).reduce((x,c)=>x+(c.type==='trade'?.04:.08*c.int)*warK(c),0)));
-const repairPrice=()=>{const f=SYSM[S.loc].f;if(memOf(f)&&f==='choir')return 0;return Math.max(1,Math.round((['helix','iron'].includes(f)?4:6)*(memOf(f)?.8:1)))};
+const fuelPrice=()=>memOf('free')&&SYSM[S.loc].f==='free'?0:Math.round((memOf(SYSM[S.loc].f)?.8:1)*(memOf('drift')&&SYSM[S.loc].f==='drift'?.5:1)*({concord:12,helix:12,free:14,vey:18,red:22,orr:14,choir:12,ash:20,iron:15,drift:14,kolva:16,cov:13,unb:15,lat:14})[SYSM[S.loc].f]*(1+conflictsAt(S.loc).reduce((x,c)=>x+(c.type==='trade'?.1:.2*c.int)*warK(c),0)+conflictsNear(S.loc).reduce((x,c)=>x+(c.type==='trade'?.04:.08*c.int)*warK(c),0)));
+const repairPrice=()=>{const f=SYSM[S.loc].f;if(memOf(f)&&(f==='choir'||f==='unb'))return 0;return Math.max(1,Math.round((['helix','iron'].includes(f)?4:6)*(memOf(f)?.8:1)*(memOf(f)&&f==='kolva'?.5:1)))};
 const upPrice=(u,lv)=>Math.round(u.base*Math.pow(lv+1,1.6)/100)*100;
 const blacklisted=()=>((S.black||{})[SYSM[S.loc].f]||0)>S.day;
 const dsc=()=>Math.max((S.disc||{})[SYSM[S.loc].f]||0,memOf(SYSM[S.loc].f)&&mrank()>=2?.1:0);
@@ -1129,7 +1164,7 @@ function pBar(){const s=SYSM[S.loc],fb=S.fboard[S.loc].list,tip=TIPS[(S.day*7+s.
  if(bv==='free')return `${chips}<p class="mut small">Independent shippers and merchant guilds post work here. No faction is involved, so it never costs or earns standing, and it’s offered even where you’re wanted. Faction work is under Factions.</p><div class="grid" style="margin-top:12px">${fb.length?fb.map(c=>ccard(c,1)).join(''):'<p class="mut">Nothing posted today. Check back tomorrow.</p>'}</div>${S.contracts.length>=4?'<p class="small warn" style="margin-top:10px">You already have 4 active missions. Finish or abandon one to accept more.</p>':''}`;
  return `${chips}<div class="grid">${gwPanel()}${conflicts?`<div style="grid-column:1/-1">${conflicts}</div>`:''}<div class="card"><h3>Comm relay news</h3>${S.events.length?S.events.map(e=>`<p class="small">• ${esc(evText(e))} <span class="mut">(to day ${e.until})</span></p>`).join(''):'<p class="mut">Quiet week across the Expanse.</p>'}</div><div class="card"><h3>Overheard at the bar</h3><p>“${esc(tip)}”</p></div></div>`}
 /* ---------- DIPLOMACY ---------- */
-const PREF={concord:'meds',helix:'elec',free:'meds',vey:'lux',red:'arms',orr:'cores',choir:'meds',ash:'mach',iron:'arms'};
+const PREF={concord:'meds',helix:'elec',free:'meds',vey:'lux',red:'arms',orr:'cores',choir:'meds',ash:'mach',iron:'arms',drift:'water',kolva:'food',cov:'mach',unb:'meds',lat:'elec'};
 const CHN={face:['In person','You’re in their territory: every option and the best odds.'],holo:['Hologram','Over the comm relay: most options, a relay fee and weaker odds.'],text:['Text only','They won’t take your call. Messages only: gifts, apologies and pleas.']};
 const channel=f=>SYSM[S.loc].f===f?'face':S.rep[f]<-20?'text':'holo';
 const contact=f=>{const r=S.rep[f];return r>=40||(channel(f)==='face'&&r>=20)?'leader':'liaison'};
@@ -1198,7 +1233,7 @@ function dipDo(f,k){const opt=dipOptions(f).find(x=>x.k===k);if(!opt||!opt.ok)re
   else if(kind==='cease'){const c=S.conflicts.find(x=>x.id===arg);if(c){const e=enemyOf(c,f);S.conflicts=S.conflicts.filter(x=>x!==c);addRel(c.a,c.b,15);addRep(f,6);addRep(e,6);addXP(80);res=`The ${CTYPE[c.type].n.toLowerCase()} with the ${fs(e)} is over. +6 standing with both`;line='“Very well. We’ll talk instead of shoot. For now.”'}}
   else if(kind==='grease'){const d=tdays(f,10);S.lobby[f]={type:'ease',until:S.day+d};res=`Their customs will look the other way for ${d} days`;line='“I didn’t see anything. Neither did my officers.”'}
   else if(kind==='lobby'){const d=tdays(f,15);S.lobby[f]={type:arg,until:S.day+d};res=arg==='ease'?`Customs will go easy on you for ${d} days`:`A crackdown begins at their ports for ${d} days`;line='“I’ll see what can be arranged.”'}
-  else if(kind==='join'){const g=S.gw;g.join[f]=arg;for(const o of Object.keys(FACTIONS))if(blocOf(o)&&blocOf(o)!==arg&&o!==f)addRel(f,o,-30);if(g.state==='active'){addFront(f,arg);addWar(arg,10)}res=`The ${FA.name} join ${BLOCN[arg]}`;line='“So be it. We go to war.”';note(`The ${FA.name} have joined ${BLOCN[arg]} in the Great War.`)}
+  else if(kind==='join'){const g=S.gw;g.join[f]=arg;for(const o of Object.keys(FACTIONS))if(blocOf(o)&&blocOf(o)!==arg&&o!==f)addRel(f,o,-30);if(g.state==='active'){addFront(f,arg);addWar(arg,10)}res=`${The_(FA.name)} join ${BLOCN[arg]}`;line='“So be it. We go to war.”';note(`${The_(FA.name)} have joined ${BLOCN[arg]} in the Great War.`)}
   else if(kind==='peace'){const g=S.gw,b=blocOf(f),lead_=(b==='co'?g.W:-g.W)>=30;g.state='over';g.winner=lead_?b:'none';S.conflicts=S.conflicts.filter(c=>!c.gw);addRep(f,10);for(const o of Object.keys(FACTIONS))if(blocOf(o)&&blocOf(o)!==b)addRel(f,o,20);res=lead_?`${BLOCN[b].replace(/^t/,'T')} dictates the peace and wins the Great War`:'The Great War ends in armistice';line=lead_?'“They’ll sign on our terms.”':'“Enough. Let it end.”';note(`The Great War is over: ${res.toLowerCase()}.`);if(lead_&&(g.contrib[b]||0)>=60)offerLegacy('kingmaker',{bloc:b})}}
  modal(okay?'They agree':'They refuse',`<div class="scene"><div class="por">${portrait(who,FA.col)}</div><div><h3 style="margin:0">${esc(who.name)}</h3><p class="small" style="margin:0 0 8px;color:${FA.col}">${esc(who.title)} · ${CHN[ch][0]}</p><p>${line}</p><p class="small ${okay?'good':'bad'}"><b>${esc(res)}.</b></p></div></div>`,[{label:'Close'}]);render();setTimeout(runScene,80)}
 function inflRows(f,os){if(os[0].locked)return `<p class="small mut">${os[0].why}</p>`;const used=!os[0].ok&&(S.infl||{})[f]===S.day,es=[...new Set(os.map(o=>o.e))],fee=os[0].cost;
@@ -1221,7 +1256,7 @@ function pHQ(){const s=SYSM[S.loc],f=s.f,FA=FACTIONS[f],board=S.board[S.loc].lis
  const chips=`<div class="row chips" role="tablist" style="margin:14px 0">${views.map(([k,l,n,al])=>`<button class="sm ${hv===k?'pri':''}" data-a="hview:${k}" aria-pressed="${hv===k}">${l}${n?` <span>${n}</span>`:''}${al&&hv!==k?' <b class="dot"></b>':''}</button>`).join('')}</div>`;
  if(hv==='dip')return `${strip}${chips}${pDip()}`;if(hv==='rel')return `${strip}${chips}${pRel()}`;
  if(hv==='missions')return `${strip}${chips}${ladder(f)}<div class="grid" style="margin-top:12px">${board.length?board.map(c=>ccard(c,1)).join(''):`<p class="mut">${t?'Nothing posted today. Check back tomorrow.':`The ${FA.short} won’t offer work to someone under suspicion. Raise your standing above −20, or try the freelance work in the Cantina.`}</p>`}</div>${S.contracts.length>=4?'<p class="small warn" style="margin-top:10px">You already have 4 active missions. Finish or abandon one to accept more.</p>':''}`;
- return `${strip}${chips}${special?`<div class="grid">${special}</div>`:''}${enlistCard(f)}${fixer?`<h3 style="margin-top:18px">Syndicate fixers</h3><div class="grid">${fixer}</div>`:''}<div class="card" style="margin-top:14px"><h3 style="margin:0 0 6px;color:${FA.col}">About the ${FA.name}</h3><p class="small mut" style="margin:0">${esc(FA.desc)}</p>${FA.motto?`<p class="small" style="margin:8px 0 0;font-style:italic">“${esc(FA.motto)}”</p>`:''}</div>`}
+ return `${strip}${chips}${special?`<div class="grid">${special}</div>`:''}${enlistCard(f)}${fixer?`<h3 style="margin-top:18px">Syndicate fixers</h3><div class="grid">${fixer}</div>`:''}<div class="card" style="margin-top:14px"><h3 style="margin:0 0 6px;color:${FA.col}">About ${the_(FA.name)}</h3><p class="small mut" style="margin:0">${esc(FA.desc)}</p>${FA.motto?`<p class="small" style="margin:8px 0 0;font-style:italic">“${esc(FA.motto)}”</p>`:''}</div>`}
 function pLog(){const bounties=S.bounties||[],urgent=S.contracts.filter(c=>c.sticky),done=S.contracts.filter(c=>c.done).length;
  const strip=`<div class="barstrip"><span><span class="mut small">Active</span> <b class="num">${S.contracts.length}/4</b>${done?` <span class="good small">${done} ready to collect at any port</span>`:''}</span>${urgent.length?`<span class="bad"><b>Urgent:</b> ${urgent.map(c=>`${c.deadline-S.day}d`).join(', ')} left</span>`:''}${bounties.length?`<span class="bad"><b>Bounty</b> ${cr(bounties.reduce((a,b)=>a+b.amount,0))}</span>`:''}</div>`;
  return `${strip}${bounties.length?`<h2 style="margin-top:22px">Bounties on your head</h2><div class="grid">${bounties.map(b=>{const here=SYSM[S.loc].f,cost=here===b.f?b.amount:here==='vey'?Math.round(b.amount*1.25):0;return `<div class="card" style="border-color:#ff4f6d66"><div class="row" style="justify-content:space-between"><span class="tag" style="color:${FCOL[b.f]}">${fs(b.f)}</span><b class="bad num">${cr(b.amount)}</b></div><p class="small">${HUNTN[b.f]}s will hunt you on your travels until it’s settled or lapses on day ${b.until}.</p>${cost?`<button data-a="paybounty:${b.id}" ${S.credits<cost?'disabled':''}>Settle it here (${cr(cost)})</button>`:`<p class="small mut">Settle at a ${fs(b.f)} port, or through a Syndicate fixer for 25% more.</p>`}</div>`}).join('')}</div>`:''}
@@ -1246,7 +1281,7 @@ function enlistCard(f){const FA=FACTIONS[f],m=S.member,blk=enlistBlock(f),r=rank
   <ul class="small" style="margin:10px 0;padding-left:18px">${rankPerks(m.rank).map(x=>`<li><b>${x[0]}:</b> ${x[1]}</li>`).join('')}<li><b>Faction perk:</b> ${FPERK[f]}</li></ul>
   <p class="small mut">Your rank was set by your captain level when you enlisted. Firing on ${FA.short} ships or letting your standing fall below zero gets you thrown out.</p>
   <button class="danger" data-a="resign">Resign commission</button></div>`}
- return `<div class="card" style="margin-top:20px"><h3 style="margin:0 0 6px">Enlist with the ${FA.name}</h3><p class="small">At captain level ${S.level} you’d join as <b>${RANKN[r-1]}</b>${r<3?` (level ${r===1?4:8} would make you ${RANKN[r]})`:''}. Your rank is fixed when you enlist.</p>
+ return `<div class="card" style="margin-top:20px"><h3 style="margin:0 0 6px">Enlist with ${the_(FA.name)}</h3><p class="small">At captain level ${S.level} you’d join as <b>${RANKN[r-1]}</b>${r<3?` (level ${r===1?4:8} would make you ${RANKN[r]})`:''}. Your rank is fixed when you enlist.</p>
   <ul class="small" style="margin:8px 0;padding-left:18px">${rankPerks(r).map(x=>`<li><b>${x[0]}:</b> ${x[1]}</li>`).join('')}<li><b>Faction perk:</b> ${FPERK[f]}</li></ul>
   <p class="small mut">Enlisting costs 8 standing with each of their rivals${rivalsOf(f).length?` (${rivalsOf(f).map(fs).join(', ')})`:''}. Resigning costs 30 standing, plus 15 more and a bounty if you served under 20 days. Joining one of their rivals within 30 days of leaving is treason.</p>
   ${blk?`<p class="small bad">${esc(blk)}</p>`:`<button class="pri" data-a="enlist:${f}">Enlist</button>`}</div>`}
@@ -1301,7 +1336,7 @@ const ACT={
   modal(`Become a ${ROLES[id].name}?`,`<p>${ROLES[id].blurb}</p>${fee?`<p>Switching costs ${cr(fee)} and you lose your current role's perks.</p>`:''}`,[{label:'Confirm',cls:'pri',fn:go},{label:'Not yet'}])},
  paybounty:id=>{const b=(S.bounties||[]).find(x=>x.id===id);if(!b)return;const here=SYSM[S.loc].f,cost=here===b.f?b.amount:here==='vey'?Math.round(b.amount*1.25):0;if(!cost||S.credits<cost)return;S.credits-=cost;S.bounties=S.bounties.filter(x=>x!==b);note(`Bounty settled. The ${fs(b.f)} hunters are called off.`);render()},
  enlist:f=>{if(enlistBlock(f))return;const prev=S.lastLeft,tr=prev&&S.day-prev.day<30&&(rivalsOf(prev.f).includes(f)||(S.conflicts||[]).some(c=>[c.a,c.b].includes(f)&&[c.a,c.b].includes(prev.f)));
-  modal(`Enlist with the ${FACTIONS[f].name}?`,`<p>You’ll join as <b>${RANKN[rankAt(S.level)-1]}</b>. Their rivals will think less of you.</p>${tr?`<p class="bad"><b>Warning:</b> you left the ${fn(prev.f)} on day ${prev.day}. Joining their rival this soon is treason: they will turn hostile and put a large bounty on you.</p>`:''}`,[{label:'Enlist',cls:tr?'danger':'pri',fn:()=>{enlist(f);render();setTimeout(runScene,80)}},{label:'Not yet'}])},
+  modal(`Enlist with ${the_(FACTIONS[f].name)}?`,`<p>You’ll join as <b>${RANKN[rankAt(S.level)-1]}</b>. Their rivals will think less of you.</p>${tr?`<p class="bad"><b>Warning:</b> you left ${the_(fn(prev.f))} on day ${prev.day}. Joining their rival this soon is treason: they will turn hostile and put a large bounty on you.</p>`:''}`,[{label:'Enlist',cls:tr?'danger':'pri',fn:()=>{enlist(f);render();setTimeout(runScene,80)}},{label:'Not yet'}])},
  resign:()=>{const m=S.member;if(!m)return;const quick=S.day-m.day<20;modal('Resign your commission?',`<p>You’ll lose all your ${fs(m.f)} perks and ${30+(quick?15:0)} standing with them.${quick?` You’ve served under 20 days, so they’ll call it desertion and post a ${cr(3000*m.rank)} bounty.`:''}</p><p class="small mut">Joining one of their rivals within 30 days will be treated as treason.</p>`,[{label:'Resign',cls:'danger',fn:()=>{resign(false);render();setTimeout(runScene,80)}},{label:'Stay'}])},
  cargo:()=>openCargo(),cargoClose:()=>closeCargo(),jet:(g,n)=>jettison(g,n),
  abandon:id=>{const c=S.contracts.find(x=>x.id===id);if(!c||c.done)return;const t=c.tier||1,pen=c.giver==='indie'?0:TM.fail[t-1],FA=FACTIONS[c.giver];
@@ -1314,7 +1349,7 @@ const ACT={
   if(held&&atGiver)acts.push({label:`Hand back their cargo and abandon (−${Math.ceil(pen/2)} standing)`,cls:'pri',fn:()=>{removeCargo(c.good,held);finish(Math.ceil(pen/2),'Their cargo was returned.',false)}});
   acts.push({label:indie?(held?'Abandon and keep the cargo':'Abandon'):held?`Abandon and keep their cargo (−${pen+6} standing)`:`Abandon (−${pen} standing)`,cls:'danger',fn:()=>finish(pen+(held?xtra:0),held?`You kept ${held} × ${G[c.good].name}; it’s yours to sell now.`:'',true)});
   acts.push({label:'Keep the mission'});
-  modal('Abandon this mission?',`<p><b>${esc(contractText(c))}</b> for the ${fn(c.giver)}.</p>
+  modal('Abandon this mission?',`<p><b>${esc(contractText(c))}</b> for ${the_(fn(c.giver))}.</p>
    ${indie?'<p class="small">Freelance work involves no faction, so walking away costs no standing. Any supplied cargo stays in your hold.':`<p class="small">Abandoning costs the same standing as failing (−${pen}).`}${!indie&&held?(atGiver?' You’re at one of their ports, so you can hand their cargo back and halve that.':` You’re carrying ${held} × ${G[c.good].name} of theirs. Return it at a ${fs(c.giver)} port to halve the penalty, or keep it for 6 more standing.`):''}</p>
    ${c.sticky?`<p class="small bad"><b>Urgent mission:</b> abandoning counts as failing. You will also face ${conseqText(c)}.</p>`:''}${c.fin?'<p class="small mut">This is a finale mission. You can ask for new orders afterwards.</p>':''}${t>=3||c.sticky?`<p class="small mut">Expect a word with ${FA?CHARS[c.giver][(t>=4||c.sticky)?'leader':'liaison'].name:'them'} about it.</p>`:''}`,acts)},
  sview:v=>{shipView=v;render()},cmp:k=>compareShips(k),
@@ -1423,7 +1458,12 @@ const ICONS={water:'M12 3c3.5 4.5 6 7.7 6 10.5a6 6 0 0 1-12 0C6 10.7 8.5 7.5 12 
  choir:'M12 3a6 6 0 0 0-6 6v5l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 20a2 2 0 0 0 4 0',
  ash:'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 2 4 1-2 1-5 1-8z',
  iron:'M3 7h14c0 3 2 4 4 4v2h-6l-1 3h3v3H7v-3h3l-1-3c-3 0-6-2-6-6z',
- red:'M4 16h16M6 16a6 6 0 0 1 12 0M12 5v3M5.6 8.6l2 2M18.4 8.6l-2 2M3 12h2M19 12h2M8 20h8'};
+ red:'M4 16h16M6 16a6 6 0 0 1 12 0M12 5v3M5.6 8.6l2 2M18.4 8.6l-2 2M3 12h2M19 12h2M8 20h8',
+ drift:'M3 9c3-3 6-3 9 0s6 3 9 0M3 15c3-3 6-3 9 0s6 3 9 0',
+ kolva:'M4 20l9-9M13 4l7 7-3 3-7-7zM9 8l7 7',
+ cov:'M2 12h15l5-3v6l-5-3M6 9v6M10 9v6M14 9v6',
+ unb:'M9 12H7a3 3 0 0 1 0-6h4M15 12h2a3 3 0 0 1 0 6h-4M8 17l-2 2M16 7l2-2',
+ lat:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 3v18M4 7.5l16 9M20 7.5l-16 9'};
 const ico=id=>ICONS[id]?`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[id]}"/></svg>`:'';
 function drawBanner(){const c=$('#bcv'),dpr=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
  const s=SYSM[S.loc],fc=FCOL[s.f],pc=ECON[s.e].col,r=rng(s.id);
@@ -1476,7 +1516,7 @@ function contractFlight(from,to){if(!F)return;let hot=0;
   if(c.type==='deliver'&&c.blockade&&c.dest===to)F.sched.push({at:.15,force:'blockade',c:c.id});
   if(c.type==='strike'&&!c.done&&(c.zone===from||c.zone===to))F.sched.push({at:.3,force:'strike',c:c.id})}}
 function bountyHunt(an){const b=pick(S.bounties),n=2+(b.amount>7000?1:0),g=[];for(let i=0;i<n;i++){const x=spawnShip('hunter','hunt',an+(i-1)*.35,680);x.name=HUNTN[b.f];g.push(x)}
- const off=Math.round(b.amount*.8);modal(HUNTN[b.f]+'s',`<p>“The ${fn(b.f)} put ${cr(b.amount)} on your head, Captain. We’re here to collect.”</p>`,[{label:'Fight',cls:'danger',fn:()=>g.forEach(hostilize)},{label:`Pay them off (${cr(off)}, clears the bounty)`,disabled:S.credits<off,fn:()=>{S.credits-=off;S.bounties=S.bounties.filter(x=>x!==b);g.forEach(x=>{x.mode='leave';x.a=Math.atan2(x.y-F.p.y,x.x-F.p.x)});toast('The hunters take the money and the contract on you is closed.')}}])}
+ const off=Math.round(b.amount*.8);modal(HUNTN[b.f]+'s',`<p>“${The_(fn(b.f))} put ${cr(b.amount)} on your head, Captain. We’re here to collect.”</p>`,[{label:'Fight',cls:'danger',fn:()=>g.forEach(hostilize)},{label:`Pay them off (${cr(off)}, clears the bounty)`,disabled:S.credits<off,fn:()=>{S.credits-=off;S.bounties=S.bounties.filter(x=>x!==b);g.forEach(x=>{x.mode='leave';x.a=Math.atan2(x.y-F.p.y,x.x-F.p.x)});toast('The hunters take the money and the contract on you is closed.')}}])}
 function strikeHit(s){const c=S.contracts.find(x=>x.id===s.strike);s.target=0;if(!c||c.done)return;c.have++;if(c.have>=c.need){c.done=1;toast(`${MNAME[c.kind]} complete. Collect your pay at any port.`)}else toast(`Mission progress: ${c.have}/${c.need}.`)}
 function spawnStrike(c){const t=c.tier,D=TM.d[t-1],an=R()*6.3,left=c.need-c.have;
  const mk=(type,f,ang,dd,o={})=>{const x=spawnShip(type,f,ang,dd);x.strike=c.id;if(o.target)x.target=1;if(o.name)x.name=o.name;x.mh*=D*(o.hm||1);x.hull=x.mh;x.ms*=D*(o.hm||1);x.sh=x.ms;x.dmg*=1+(D-1)*.4;if(o.hostile)hostilize(x);return x};
@@ -1512,7 +1552,7 @@ function jettison(g,n){const res=S.reserved[g]||0,free=(S.cargo[g]||0)-res,q=n==
 function courseSched(from,to){return[{at:.05},...(R()<.5+routeDanger(from,to)*.3?[{at:.5}]:[]),...((S.bounties||[]).length&&R()<.5?[{at:.7,force:'bounty'}]:[])]}
 function openPlot(){if(!F||F.dead||F.escape||F.warp||(F.paused&&$('#cargo').hidden))return;F.paused=true;for(const k in K)K[k]=false;drawPlot();$('#cargo').hidden=false}
 function drawPlot(){$('#cargo').innerHTML=`<div class="panel wide" role="dialog" aria-label="Plot a course"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Navigation</h2><button data-a="cargoClose">Back to the helm · N</button></div>${pNav(true)}</div>`;
- const mw=document.querySelector('#cargo .map .mw');if(mw&&mw.scrollWidth>mw.clientWidth+4){const h=SYSM[navSel&&navSel!==F.from?navSel:F.from];mw.scrollLeft=h.x/1440*mw.scrollWidth-mw.clientWidth/2;mw.scrollTop=h.y/920*mw.scrollHeight-mw.clientHeight/2}}
+ const mw=document.querySelector('#cargo .map .mw');if(mw&&mw.scrollWidth>mw.clientWidth+4){const h=SYSM[navSel&&navSel!==F.from?navSel:F.from];mw.scrollLeft=h.x/MAPW*mw.scrollWidth-mw.clientWidth/2;mw.scrollTop=h.y/920*mw.scrollHeight-mw.clientHeight/2}}
 function plotCourse(id,forced){if(!F||F.to)return;const fc=fuelCost(dist(F.from,id));if(!forced&&(fc>S.fuel||dockBlock(id)))return;const paid=Math.min(fc,S.fuel);S.fuel-=paid;F.to=id;F.days=travelDays(dist(F.from,id));F.charge=0;F.sched=courseSched(F.from,id);F.paid=paid;navSel=id;contractFlight(F.from,id);closeCargo();if(S.fly){S.fly.to=id;S.fly.paid=paid;flySave()}toast(`Course set for ${SYSM[id].name}. Jump drive charging.`)}
 /* ---------- Attackable stations ----------
    Huge shields, armour and hull; 12 weapon mounts (6 flak, 4 lances, 2 missile batteries). Built to beat six capital ships at once.
@@ -1631,7 +1671,7 @@ function corsairHail(g,rf='red'){const nm=rf==='ash'?'Ashfall scavengers':'Red S
 function patrolHail(g,f){const FA=FACTIONS[f];const leave=()=>g.forEach(s=>{s.mode='leave';s.a=Math.atan2(s.y-F.p.y,s.x-F.p.x)});
  if(memOf(f)&&mrank()>=2){toast(`The ${fs(f)} patrol recognises a fellow officer and waves you on.`);leave();return}
  if(isR('admiral')&&S.rep[f]>-40){toast(`The ${FA.short} patrol salutes the Admiral and moves on.`);leave();return}
- if(S.rep[f]<=-40){modal(`${FA.short} patrol`,`<p>“You are wanted by the ${FA.name}. Power down and prepare to be boarded.”</p>`,[{label:'Fight',cls:'danger',fn:()=>g.forEach(hostilize)},{label:`Surrender (pay ${cr(Math.round(S.credits*.4))}, lose contraband)`,fn:()=>{S.credits=Math.round(S.credits*.6);confiscate(illegalUnits(f).goods);S.rep[f]=Math.max(S.rep[f],-35);toast('You pay the fines and are released, record still marked.');leave()}}]);return}
+ if(S.rep[f]<=-40){modal(`${FA.short} patrol`,`<p>“You are wanted by ${the_(FA.name)}. Power down and prepare to be boarded.”</p>`,[{label:'Fight',cls:'danger',fn:()=>g.forEach(hostilize)},{label:`Surrender (pay ${cr(Math.round(S.credits*.4))}, lose contraband)`,fn:()=>{S.credits=Math.round(S.credits*.6);confiscate(illegalUnits(f).goods);S.rep[f]=Math.max(S.rep[f],-35);toast('You pay the fines and are released, record still marked.');leave()}}]);return}
  const il=illegalUnits(f),bribe=Math.max(200,Math.round(il.n*60*(1-.04*S.skills.smug)));
  modal(`${FA.short} patrol`,`<p>Two cutters match your vector. “Hold position for a contraband scan.”</p><p class="mut small">${il.n?`You carry ${il.n} unit${il.n>1?'s':''} banned by the ${FA.short}. Scan detection: about ${pct(detectChance(il.n))}.`:'You carry nothing they ban.'}</p>`,[
   {label:'Comply with the scan',cls:'pri',fn:()=>{if(!il.n){toast('Scan clean. The patrol moves on.');addRep(f,1);leave();return}

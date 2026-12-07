@@ -4,13 +4,16 @@ Add ideas anywhere in "Ideas" in plain words; no format needed. Then say "let's 
 Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Next up
-- Faction overhaul step 2 (FACTIONS.md): grow the map to about 42 systems and add the Drift Fleet, Kolva Commons,
-  Covenant, Unbound and Lattice.
+- (nothing queued)
 
 ## Ideas
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet published
+- 2026-12-07 · Five new factions: the Drift Fleet, Kolva Commons, Covenant of the Long Voyage, the Unbound and the
+  Lattice, each with 2–3 systems (41 in all, map widened), leaders and liaisons with portraits, voice lines, missions,
+  a finale and a membership perk. Selling cores at Lattice ports frees them; selling them elsewhere angers the Lattice.
+  Also fixes "the The Pale Choir"-style doubled articles everywhere.
 - 2026-12-07 · Faction identity, step 1: the nine factions have new descriptions (origin, government, shared history),
   a people-and-government label and a motto on their Factions "About" card. The Red Sun Corsairs are now the Red Sun
   Free Crews (ships: "Red Sun raiders"); Marra Kell is their elected captain.
