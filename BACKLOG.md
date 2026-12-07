@@ -8,10 +8,7 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - Balance pass: re-measure trade income across a campaign now that the trade bonus tapers to 4% (DEF-1 fix).
 
 ## Ideas
-- Visual pass B (flight): glow, parallax stars and faction nebula, filled ship silhouettes, smaller station with lights,
-  backed HUD readouts, readable phone toasts, hit flashes. Measure phone frame rate before and after.
-- Visual pass C (art and motion): station silhouette per economy, icons for goods and factions, credit tick-up,
-  dialog and tab transitions (off under reduced motion), cleaner title emblem.
+- Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 - Save versioning and migrations (DEF-6) before larger features change the save format.
 - Decide the open questions in REQUIREMENTS.md §17 (Syndicate standing from fence sales, saving mid-flight,
   standing thresholds, how arbitrage should be prevented).
@@ -25,6 +22,11 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
   cyan for tabs and focus; segmented sub-tabs; market rows with grouped Buy 1·5·Max / Sell 1·All controls and a
   Contraband divider; status bar with fuel/hull/cargo gauges that collapses to one line on phones; 2×2 title cards;
   title text now says customs inspect you when you dock.
+- 2026-12-06 · Visual passes B and C (UX-9, UX-10): flight gets a faction nebula, glowing engines, shots and explosions,
+  lit ship hulls, targeting brackets, hit vignette and screen shake, backed HUD readouts and readable wrapped messages;
+  each of the 12 economy types has its own station silhouette (in flight and on the docked banner); line icons for
+  goods and factions; credits count up or down; dialogs and tabs ease in; new title emblem. Drawing cost per frame is
+  unchanged (about 0.8 ms in the test browser). Reduced-motion players get no shake or animation.
 
 ## Published
 - (nothing yet)

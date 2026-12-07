@@ -71,7 +71,8 @@ On screens 600 px wide or less only the first group (credits, gauges, alerts) sh
 session (not saved).
 **SCR-5** The last 6 notes (event log lines) show at the top of the panel; switching tabs clears them.
 **SCR-6** Flight screen: full-screen canvas with an in-canvas HUD (shield/hull bars, credits/cargo, ability states,
-jump-drive bar, radar, toasts). Flight pauses for any modal, the cargo panel (I) and the navigation panel (N).
+jump-drive bar, radar, toasts). Readouts sit on translucent backing panels. Messages stack from the bottom, newest
+lowest (5 on desktop, 3 on phones), each wrapped to the screen width and fading out after about 7 s. Flight pauses for any modal, the cargo panel (I) and the navigation panel (N).
 **SCR-7** Modals pause flight, release held keys, and focus the first enabled action.
 **SCR-8** The epilogue replaces everything and offers "Start a new career".
 
@@ -385,6 +386,20 @@ interface chrome: the selected tab, selected sub-view, focus rings, notes and pa
 (`--surf` gradient, faint `--edge` hairline, `--lift` shadow) rather than outlined boxes. Sub-views within a tab are a
 segmented control (`[role=tablist]` or `.chips`), not orange buttons. Labels over values are small uppercase with
 letter-spacing; numbers use Chakra Petch. Disabled buttons are transparent with dim text, never a faded fill.
+**UX-9** Art (all drawn in code, no image files):
+- Flight: a nebula tinted by the local faction and economy, on its own layer behind the game canvas (drawn once per
+  system, then only moved, so it costs nothing per frame); parallax stars, near ones glowing; additive glow on engines,
+  shots, missiles, pods, explosions (with a shock ring) and hostile station turrets; ships have lit hulls with a rim
+  light in their colour; hostile ships carry red targeting brackets; hull hits flash a red screen-edge vignette.
+- Stations: one docking ring for all (its 12 turrets sit on it), with a hub silhouette per economy (`STN`): domes
+  for capitals and farms, armour plates and a dish for military, an asteroid for mining, hulks for salvage, a steeple
+  for cloisters, dishes for research, spikes for pirates, and so on. The same art draws the flight station and the
+  docked banner.
+- Icons: line icons for the 12 goods (market, cargo panel) and the 9 factions (banner tag, route card, Factions strip,
+  Captain standings).
+**UX-10** Motion: screen shake on hull hits and nearby explosions, credits counting to their new value, dialogs and
+the cargo panel easing in, the panel fading on tab change, the radar sweep. Players who set reduced motion get none
+of these (values change instantly).
 
 ---
 
