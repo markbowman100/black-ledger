@@ -356,9 +356,30 @@ EMP cannon, broadside).
 must fit the current cargo. Discounts from scenes (15%) or officer rank (10%) apply. Blacklisted yards refuse sales.
 **SHP-4** Ships tab: "Sold here" (sorted unlocked-first) and "All ships" (every line, with requirements and where sold), plus a
 side-by-side Compare modal.
-**SHP-5 Upgrades:** 31 modules in 7 categories, each up to level 3; every level uses one slot (4–12 slots per hull).
+**SHP-5 Upgrades:** 41 modules in 7 categories, each up to level 3; every level uses one slot (4–12 slots per hull).
 Price = base × (level + 1)^1.6, rounded to ₵100. Removing refunds 40% of the last level. Modules are sold only at listed
 factions' ports. Class bonus: ×1.5 effect for the archetype's specialities, ×1.15 for everything on a balanced hull.
+**SHP-5a Speciality modules** (`uniq` in `UPG`): ten factions each make one, sold only at their ports. Per level:
+| Module | Faction | Effect | Base ₵ |
+|---|---|---|---|
+| Helix smart warheads | Helix | +40% missile damage | 6,500 |
+| Kolva deep-rock plating | Kolva Commons | +50 hull, −4% damage taken | 5,500 |
+| Voidborn vector thrusters | Drift Fleet | +10% speed and thrust, +10% turn | 5,000 |
+| Lattice co-pilot | Lattice | +35% turret damage, +10% gun fire rate | 7,000 |
+| Exodus compartment | Unbound | +7 stash, +3% concealment | 6,500 |
+| Orrery jump calculus | Orrery | +25% jump charge, +2 fuel | 6,000 |
+| Choir hymnal shield | Pale Choir | +40 shield, +15% shield recharge | 5,000 |
+| Syndicate smuggler's lining | Syndicate | +15% concealment | 7,500 |
+| Red Sun raider's cycler | Free Crews | +30% gun fire rate | 6,000 |
+| Compact war turret | Iron Compact | +1 turret, +10% turret damage | 9,000 |
+The Concord, Free Worlds, Ashfall and Covenant have none. They take no class bonus (except ×1.15 on balanced hulls) and
+stack with standard modules; total damage-taken reduction is capped at 50%. Balance target: one level is worth about
+1.4–1.9 standard levels in its role, so a speciality beats any single standard module but not two. Measured
+(`combat_sim.py`, 3 levels, wave raider×2 + marauder + cutter, level 8, 10 trials): survival vs no modules, Kolva plating
+×1.89 / ×2.05 / ×1.42 on Lancer / Kestrel / Bastion against the best standard module ×1.70 / ×1.66 / ×1.37; Compact war
+turret kills the wave in 14 s on a Bastion against 19 s for three turret mounts.
+In the Shipyard each speciality card carries its faction's colour and "<faction> speciality" label, specialities sort
+first, and a "Specialities" chip filters to them.
 **SHP-6** Shipyard tab order: Services, Your ship (stats, resists, slots, fitted modules), Outfitting (category chips,
 "class bonus only" filter, modules sold elsewhere folded away), Damage-type reference.
 

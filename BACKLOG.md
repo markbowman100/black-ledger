@@ -10,7 +10,11 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet published
-- (nothing yet)
+- 2026-12-07 · Faction speciality modules: ten factions make a unique module sold only at their ports (Helix smart
+  warheads, Kolva deep-rock plating, Drift Fleet vector thrusters, Lattice co-pilot, Unbound Exodus compartment, Orrery
+  jump calculus, Choir hymnal shield, Syndicate smuggler's lining, Red Sun raider's cycler, Compact war turret). Badged
+  and listed first in the Shipyard, with a Specialities filter. Tuned by combat sim so each beats any single standard
+  module but not two (numbers in REQUIREMENTS SHP-5a).
 
 ## Published
 - 2026-12-07 · Version 1796670773-2973 ("Faction overhaul, five new factions, safer saves, save codes"):

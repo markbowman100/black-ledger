@@ -367,15 +367,15 @@ const UPG=[
  {id:'tractor',cat:'Utility',name:'Tractor beam',desc:'Pulls in cargo pods; more levels: longer reach',base:3500,where:['red','vey','free','ash','drift']},
  {id:'broker',cat:'Utility',name:'Broker uplink',desc:'Raises your trade bonus (better buy and sell prices)',base:4000,where:['helix','free','vey','orr','lat']},
  {id:'hxwar',cat:'Missiles',name:'Helix smart warheads',desc:'+40% missile damage. Needs a missile launcher to matter.',base:6500,where:['helix'],uniq:'helix'},
- {id:'kolplate',cat:'Defence',name:'Kolva deep-rock plating',desc:'+70 hull and −5% damage taken. Forged under three gravities.',base:5500,where:['kolva'],uniq:'kolva'},
- {id:'vector',cat:'Mobility',name:'Voidborn vector thrusters',desc:'+12% speed and thrust and +15% turn rate. Tuned by pilots who never learned which way is down.',base:5000,where:['drift'],uniq:'drift'},
+ {id:'kolplate',cat:'Defence',name:'Kolva deep-rock plating',desc:'+50 hull and −4% damage taken. Forged under three gravities.',base:5500,where:['kolva'],uniq:'kolva'},
+ {id:'vector',cat:'Mobility',name:'Voidborn vector thrusters',desc:'+10% speed and thrust and +10% turn rate. Tuned by pilots who never learned which way is down.',base:5000,where:['drift'],uniq:'drift'},
  {id:'copilot',cat:'Turrets',name:'Lattice co-pilot',desc:'A Lattice mind rides along: +35% turret damage and +10% forward gun fire rate.',base:7000,where:['lat'],uniq:'lat'},
- {id:'exodus',cat:'Cargo & smuggling',name:'Exodus compartment',desc:'+8 hidden stash space and +5% concealment. The design that carried the Unbound out of Helix space.',base:6500,where:['unb'],uniq:'unb'},
- {id:'calc',cat:'Mobility',name:'Orrery jump calculus',desc:'+30% jump-drive charge rate and +4 fuel capacity.',base:6000,where:['orr'],uniq:'orr'},
- {id:'hymn',cat:'Defence',name:'Choir hymnal shield',desc:'+50 shield strength and +20% shield recharge speed.',base:5000,where:['choir'],uniq:'choir'},
- {id:'lining',cat:'Cargo & smuggling',name:'Syndicate smuggler’s lining',desc:'+18% concealment against scans.',base:7500,where:['vey'],uniq:'vey'},
+ {id:'exodus',cat:'Cargo & smuggling',name:'Exodus compartment',desc:'+7 hidden stash space and +3% concealment. The design that carried the Unbound out of Helix space.',base:6500,where:['unb'],uniq:'unb'},
+ {id:'calc',cat:'Mobility',name:'Orrery jump calculus',desc:'+25% jump-drive charge rate and +2 fuel capacity.',base:6000,where:['orr'],uniq:'orr'},
+ {id:'hymn',cat:'Defence',name:'Choir hymnal shield',desc:'+40 shield strength and +15% shield recharge speed.',base:5000,where:['choir'],uniq:'choir'},
+ {id:'lining',cat:'Cargo & smuggling',name:'Syndicate smuggler’s lining',desc:'+15% concealment against scans.',base:7500,where:['vey'],uniq:'vey'},
  {id:'raidcyc',cat:'Guns & EMP',name:'Red Sun raider’s cycler',desc:'+30% forward gun fire rate.',base:6000,where:['red'],uniq:'red'},
- {id:'warturret',cat:'Turrets',name:'Compact war turret',desc:'+1 automated turret and +20% turret damage.',base:9000,where:['iron'],uniq:'iron'},
+ {id:'warturret',cat:'Turrets',name:'Compact war turret',desc:'+1 automated turret and +10% turret damage.',base:9000,where:['iron'],uniq:'iron'},
 ];
 const ARCH={capital:['Capital ship','Big and slow. Most firepower comes from automated turrets.'],missile:['Missile boat','Fights with homing missile salvos (F / MSL). Restock at any shipyard.'],gunship:['Gunship','Fast, with forward guns. Point and shoot.'],balanced:['Multirole','A bit of everything. Every upgrade +15%.'],smuggler:['Smuggler','Stealth first: stash, concealment, ECM. Light weapons.'],hauler:['Hauler','Cargo first. Light weapons.']};
 const SPEC={capital:['turret','tgt','shield','armor','plate','regen','blast','harm','nano','shregen','pdl'],missile:['rack','warhead','mag','gyro','blast','shregen'],gunship:['gun','cycler','thrust','gyro','burner','kinarm'],smuggler:['jam','stash','ecm','burner','jumpcap','emp','flare'],hauler:['pod','tank','broker','turret','kinarm','nano']};
@@ -663,13 +663,13 @@ function epilogue(kind,x={}){if(S.ended)return;S.ended=1;wipe();F=null;$('#fligh
 let cvX=null,cvY=null,cvT=null,dipSel=null,S=null,F=null,tab='market',navSel=null,mapZoom=false,shipView='here',yardCat='All',yardSpec=false,barView='free',hqView='missions';
 const stats=()=>{const o=stats0();if(memOf('ash')&&(S.ship.up.tractor>0||(o.abil||[]).includes('tractor')))o.tractor+=200;o.empD=o.empLv>0?80*(1+.35*Math.max(0,o.empLv-1))*(1+.04*S.skills.gun):0;return o};
 const stats0=()=>{const T=SHIPS[S.ship.type],u=S.ship.up,a=T.arch,U=id=>(u[id]||0)*specOf(id,a),g=S.skills.gun;
- return{...T,maxHull:Math.round((T.hull+40*U('armor')+70*U('kolplate'))*(isR('commander')?1.25:1)),maxSh:Math.round(T.sh+30*U('shield')+50*U('hymn')),
+ return{...T,maxHull:Math.round((T.hull+40*U('armor')+50*U('kolplate'))*(isR('commander')?1.25:1)),maxSh:Math.round(T.sh+30*U('shield')+40*U('hymn')),
   dmg:9*(1+.25*U('gun'))*(1+.05*g),rof:.2/(1+.15*U('cycler')+.3*U('raidcyc')+.1*U('copilot')),
-  turrets:(T.turrets||0)+Math.floor(U('turret'))+Math.floor(U('warturret'))+(isR('commander')?2:0),tdmg:7*(1+.25*U('tgt')+.35*U('copilot')+.2*U('warturret'))*(1+.05*g),
+  turrets:(T.turrets||0)+Math.floor(U('turret'))+Math.floor(U('warturret'))+(isR('commander')?2:0),tdmg:7*(1+.25*U('tgt')+.35*U('copilot')+.1*U('warturret'))*(1+.05*g),
   launchers:(T.launchers||0)+Math.floor(U('rack')),ammoMax:(T.ammo||0)+Math.round(4*U('rack')+6*U('mag')),mdmg:60*(1+.25*U('warhead')+.4*U('hxwar'))*(1+.04*g),
-  spdM:1+.08*U('thrust')+.12*U('vector'),turnM:1+.12*U('gyro')+.15*U('vector'),burn:4*(1+.3*Math.max(0,U('burner')-1)),charge:1+.15*U('jumpcap')+.3*U('calc'),
-  conceal:Math.min(.9,T.conceal+.1*U('jam')+.18*U('lining')+.05*U('exodus')),stash:T.stash+Math.round(5*U('stash')+8*U('exodus')),hold:T.hold+Math.round(8*U('pod')),fuelMax:16+Math.round(6*U('tank')+4*U('calc')),
-  regen:1+.35*U('regen')+.2*U('hymn'),nanoP:U('nano')?Math.min(.7,.3+.1*(U('nano')-1)):0,shrP:U('shregen')?Math.min(1,.5+.15*(U('shregen')-1)):0,flareN:U('flare')?Math.round(1+U('flare')):0,flareP:U('flare')?Math.min(.95,.58+.12*U('flare')):0,pdD:12*U('pdl'),burnCD:30,taken:Math.max(.5,1-.08*U('plate')-.05*U('kolplate')),ecm:.12*U('ecm'),drones:((T.abil||[]).includes('drone')?1:0)+Math.floor(U('drones')),
+  spdM:1+.08*U('thrust')+.1*U('vector'),turnM:1+.12*U('gyro')+.1*U('vector'),burn:4*(1+.3*Math.max(0,U('burner')-1)),charge:1+.15*U('jumpcap')+.25*U('calc'),
+  conceal:Math.min(.9,T.conceal+.1*U('jam')+.15*U('lining')+.03*U('exodus')),stash:T.stash+Math.round(5*U('stash')+7*U('exodus')),hold:T.hold+Math.round(8*U('pod')),fuelMax:16+Math.round(6*U('tank')+2*U('calc')),
+  regen:1+.35*U('regen')+.15*U('hymn'),nanoP:U('nano')?Math.min(.7,.3+.1*(U('nano')-1)):0,shrP:U('shregen')?Math.min(1,.5+.15*(U('shregen')-1)):0,flareN:U('flare')?Math.round(1+U('flare')):0,flareP:U('flare')?Math.min(.95,.58+.12*U('flare')):0,pdD:12*U('pdl'),burnCD:30,taken:Math.max(.5,1-.08*U('plate')-.04*U('kolplate')),ecm:.12*U('ecm'),drones:((T.abil||[]).includes('drone')?1:0)+Math.floor(U('drones')),
   tractor:300+100*Math.max(0,U('tractor')-1),empLv:U('emp')+((T.abil||[]).includes('emp')?1:0),res:{kin:Math.min(.6,.12*U('kinarm')+((T.res||{}).kin||0)),exp:Math.min(.6,.12*U('blast')+((T.res||{}).exp||0)),eng:Math.min(.6,.12*U('harm')+((T.res||{}).eng||0)),emp:Math.min(.6,.12*U('harm'))},brokerB:.02*U('broker'),empD:0,size:T.size||15,abil:T.abil||[],slots:T.slots||5}};
 const cap=()=>{const t=stats();return t.hold+t.stash};
 const used=()=>Object.values(S.cargo).reduce((a,b)=>a+b,0);
