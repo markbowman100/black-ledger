@@ -435,53 +435,20 @@ of these (values change instantly).
 
 ## 16. Deviations found in the current build
 
-Verified by running the game headlessly unless marked *(code reading)*.
+Verified by running the game headlessly unless marked *(code reading)*. Fixed items are deleted once published; git
+history keeps the record.
 
-| ID | Severity | Finding | Evidence | Where |
-|---|---|---|---|---|
 | ID | Status | Finding | Fix |
 |---|---|---|---|
-| DEF-1 | **Fixed** (published 2026-12-07, `1796606199-9c75`) | Buying then selling back at the same port made money once the trade bonus passed 5%: worst case +₵10,513 per 30 rogue AI cores at Calyx Observatory with Trading 10. Syndicate members and rank-2 Shadow Brokers could also sell contraband back to the haven that sold it at +15–25%. | Tapered trade bonus (ECO-2), fence bonuses only where banned (ECO-2a), buy-back invariant (ECO-2b). Verified: every good × port × Trading 0/3/5/8/10 now loses on a round trip (best case −₵12). |
-| DEF-2 | **Fixed** (published 2026-12-07, `1796606199-9c75`) | Loading a save reset 5 convictions to 4, dodging the prison ending. | Removed the reset from `ACT.cont`. Verified: 5 stays 5 after reload. |
-| DEF-3 | **Fixed** (published 2026-12-07, `1796606199-9c75`) | Finales fail by running out of time, and expiry took the generic tier-V path (−20 and a confrontation) instead of the intended "another chance at −10". The dedicated `c.failed&&c.fin` branch in `dock()` was also unreachable. | Finale expiry in `passDays` and the `dock()` branch both cost −10, keep the finale step and skip the confrontation. Verified on both paths. |
-| DEF-4 | **Fixed** (published 2026-12-07, `1796606199-9c75`) | Continue cleared every mission board, so reloading rerolled today's missions. | Boards are kept; only boards holding pre-migration contract shapes are dropped. Verified. |
-| DEF-5 | **Fixed** (published 2026-12-07, `1796606199-9c75`) | Dead code in `gameOver()` and a no-op in `ACT.sell`. | Removed. Death still ends in the epilogue (verified). |
 | DEF-6 | Open (risk) | Save format is fixed at `v:1`; migrations are an ad-hoc chain inside `ACT.cont`. Any field rename or new required field needs care (TEC-6). | — |
-
-Balance note for DEF-1: high-skill traders now earn less per trade than before (Trading 10 bonus 3.8% each way instead of 12%,
-plus no stacking past the spread). Inter-port trading is driven by price differences between economies, as the title screen
-promises.
-
-Trade balance pass (2026-12-06, `black-ledger-dev/scripts/trader_bot.js`): an honest trader bot with perfect price
-knowledge, no contracts, combat or contraband, buying hauler ships and cargo pods as soon as affordable; 10 campaigns of
-150 days per build. Averages:
-| | Trade profit day 30 | day 90 | day 150 | Net worth day 150 | Leaves the Mule |
-|---|---|---|---|---|---|
-| Before DEF-1, no role | ₵19.6k | ₵90.8k | ₵210.7k | ₵115.7k | day ~60 |
-| After DEF-1, no role | ₵15.9k | ₵66.1k | ₵121.8k | ₵75.6k | day ~80 |
-| Before DEF-1, Merchant Prince | ₵19.3k | ₵140.4k | ₵387.0k | ₵445.8k | day ~50 |
-| After DEF-1, Merchant Prince | ₵15.5k | ₵73.7k | ₵142.4k | ₵129.2k | day ~60 |
-Findings: the first month is about 20% slower; late income is 40% (no role) to 63% (Merchant) lower, removing the old
-Merchant runaway (its bonus reached 21%, past the 10% spread). The Merchant role still roughly doubles a trader's result.
-The main pacing drag is the Mule plateau: Trading reaches 5–8 by day 40 but the 20-unit hold caps income at about ₵450/day
-until the ₵48,000 Bulkhead Hauler. Simulated options: Bulkhead at ₵36,000 (adopted 2026-12-06) leaves the Mule ~20 days sooner and lifts day-150
-results +12% profit / +35% median net worth (no role), +9% profit / +22% net worth (Merchant). Raising the bonus ceiling to 4.5% changed
-little (+6% profit) and added variance. Trading levels above 7 add only 0.3% to the bonus.
 
 ## 17. Open questions (intent unclear from the code)
 
-None open.
-
-Decided:
-- Standing labels match their consequences (owner, 2026-12-06): Suspect from −20, Wanted from −40, Hostile from −50 (LAW-8).
-- Contraband sales raising Syndicate standing is intended (owner, 2026-12-06). Now explained to the player and limited to
-  once per good per port per day (ECO-6).
-- The game should save mid-flight (owner, 2026-12-06). See TEC-5.
-- Same-port arbitrage is prevented structurally: with the trade bonus capped at 4% (DEF-1 fix), the best sell price is
-  99% of value and the best buy price 101%, so buying and selling at one port always loses at least 2%.
+None open. Decided questions are folded into the requirements they settle and deleted from here.
 
 ## 18. How to use this file
 
 - Before changing a system, read its section and keep its IDs true, or update the section in the same change.
-- When fixing a DEF item, move it to a "Fixed" note with the version label you published.
+- When a DEF item's fix is published, delete its row. When an open question is decided, write the answer into the
+  requirement it affects and delete the question.
 - Agent reports (QA, balance, UX) should cite IDs, e.g. "violates UX-1: no odds shown on …".

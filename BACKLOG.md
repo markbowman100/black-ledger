@@ -42,7 +42,7 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
     finding contraband, running from customs, and every few calm seconds in flight. Continue resumes in space.
   - 2026-12-06 · Fence standing: selling contraband still earns Syndicate (or Corsair) standing, now with a dock note
     saying why, and once per good per port per day so splitting a sale into small lots earns nothing extra.
-  - 2026-12-06 · Trade balance pass (measurement only, no game change): results in REQUIREMENTS.md §16; trader campaign
+  - 2026-12-06 · Trade balance pass (measurement only, no game change): results in commit 5638c12; trader campaign
     bot added to the skill as `scripts/trader_bot.js`.
 
 ## Tooling
