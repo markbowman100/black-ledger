@@ -366,6 +366,16 @@ const UPG=[
  {id:'drones',cat:'Utility',name:'Drone bay',desc:'+1 escort drone',base:9000,where:['concord','helix','vey','orr','lat']},
  {id:'tractor',cat:'Utility',name:'Tractor beam',desc:'Pulls in cargo pods; more levels: longer reach',base:3500,where:['red','vey','free','ash','drift']},
  {id:'broker',cat:'Utility',name:'Broker uplink',desc:'Raises your trade bonus (better buy and sell prices)',base:4000,where:['helix','free','vey','orr','lat']},
+ {id:'hxwar',cat:'Missiles',name:'Helix smart warheads',desc:'+40% missile damage. Needs a missile launcher to matter.',base:6500,where:['helix'],uniq:'helix'},
+ {id:'kolplate',cat:'Defence',name:'Kolva deep-rock plating',desc:'+70 hull and −5% damage taken. Forged under three gravities.',base:5500,where:['kolva'],uniq:'kolva'},
+ {id:'vector',cat:'Mobility',name:'Voidborn vector thrusters',desc:'+12% speed and thrust and +15% turn rate. Tuned by pilots who never learned which way is down.',base:5000,where:['drift'],uniq:'drift'},
+ {id:'copilot',cat:'Turrets',name:'Lattice co-pilot',desc:'A Lattice mind rides along: +35% turret damage and +10% forward gun fire rate.',base:7000,where:['lat'],uniq:'lat'},
+ {id:'exodus',cat:'Cargo & smuggling',name:'Exodus compartment',desc:'+8 hidden stash space and +5% concealment. The design that carried the Unbound out of Helix space.',base:6500,where:['unb'],uniq:'unb'},
+ {id:'calc',cat:'Mobility',name:'Orrery jump calculus',desc:'+30% jump-drive charge rate and +4 fuel capacity.',base:6000,where:['orr'],uniq:'orr'},
+ {id:'hymn',cat:'Defence',name:'Choir hymnal shield',desc:'+50 shield strength and +20% shield recharge speed.',base:5000,where:['choir'],uniq:'choir'},
+ {id:'lining',cat:'Cargo & smuggling',name:'Syndicate smuggler’s lining',desc:'+18% concealment against scans.',base:7500,where:['vey'],uniq:'vey'},
+ {id:'raidcyc',cat:'Guns & EMP',name:'Red Sun raider’s cycler',desc:'+30% forward gun fire rate.',base:6000,where:['red'],uniq:'red'},
+ {id:'warturret',cat:'Turrets',name:'Compact war turret',desc:'+1 automated turret and +20% turret damage.',base:9000,where:['iron'],uniq:'iron'},
 ];
 const ARCH={capital:['Capital ship','Big and slow. Most firepower comes from automated turrets.'],missile:['Missile boat','Fights with homing missile salvos (F / MSL). Restock at any shipyard.'],gunship:['Gunship','Fast, with forward guns. Point and shoot.'],balanced:['Multirole','A bit of everything. Every upgrade +15%.'],smuggler:['Smuggler','Stealth first: stash, concealment, ECM. Light weapons.'],hauler:['Hauler','Cargo first. Light weapons.']};
 const SPEC={capital:['turret','tgt','shield','armor','plate','regen','blast','harm','nano','shregen','pdl'],missile:['rack','warhead','mag','gyro','blast','shregen'],gunship:['gun','cycler','thrust','gyro','burner','kinarm'],smuggler:['jam','stash','ecm','burner','jumpcap','emp','flare'],hauler:['pod','tank','broker','turret','kinarm','nano']};
@@ -653,13 +663,13 @@ function epilogue(kind,x={}){if(S.ended)return;S.ended=1;wipe();F=null;$('#fligh
 let cvX=null,cvY=null,cvT=null,dipSel=null,S=null,F=null,tab='market',navSel=null,mapZoom=false,shipView='here',yardCat='All',yardSpec=false,barView='free',hqView='missions';
 const stats=()=>{const o=stats0();if(memOf('ash')&&(S.ship.up.tractor>0||(o.abil||[]).includes('tractor')))o.tractor+=200;o.empD=o.empLv>0?80*(1+.35*Math.max(0,o.empLv-1))*(1+.04*S.skills.gun):0;return o};
 const stats0=()=>{const T=SHIPS[S.ship.type],u=S.ship.up,a=T.arch,U=id=>(u[id]||0)*specOf(id,a),g=S.skills.gun;
- return{...T,maxHull:Math.round((T.hull+40*U('armor'))*(isR('commander')?1.25:1)),maxSh:Math.round(T.sh+30*U('shield')),
-  dmg:9*(1+.25*U('gun'))*(1+.05*g),rof:.2/(1+.15*U('cycler')),
-  turrets:(T.turrets||0)+Math.floor(U('turret'))+(isR('commander')?2:0),tdmg:7*(1+.25*U('tgt'))*(1+.05*g),
-  launchers:(T.launchers||0)+Math.floor(U('rack')),ammoMax:(T.ammo||0)+Math.round(4*U('rack')+6*U('mag')),mdmg:60*(1+.25*U('warhead'))*(1+.04*g),
-  spdM:1+.08*U('thrust'),turnM:1+.12*U('gyro'),burn:4*(1+.3*Math.max(0,U('burner')-1)),charge:1+.15*U('jumpcap'),
-  conceal:Math.min(.9,T.conceal+.1*U('jam')),stash:T.stash+Math.round(5*U('stash')),hold:T.hold+Math.round(8*U('pod')),fuelMax:16+Math.round(6*U('tank')),
-  regen:1+.35*U('regen'),nanoP:U('nano')?Math.min(.7,.3+.1*(U('nano')-1)):0,shrP:U('shregen')?Math.min(1,.5+.15*(U('shregen')-1)):0,flareN:U('flare')?Math.round(1+U('flare')):0,flareP:U('flare')?Math.min(.95,.58+.12*U('flare')):0,pdD:12*U('pdl'),burnCD:30,taken:Math.max(.55,1-.08*U('plate')),ecm:.12*U('ecm'),drones:((T.abil||[]).includes('drone')?1:0)+Math.floor(U('drones')),
+ return{...T,maxHull:Math.round((T.hull+40*U('armor')+70*U('kolplate'))*(isR('commander')?1.25:1)),maxSh:Math.round(T.sh+30*U('shield')+50*U('hymn')),
+  dmg:9*(1+.25*U('gun'))*(1+.05*g),rof:.2/(1+.15*U('cycler')+.3*U('raidcyc')+.1*U('copilot')),
+  turrets:(T.turrets||0)+Math.floor(U('turret'))+Math.floor(U('warturret'))+(isR('commander')?2:0),tdmg:7*(1+.25*U('tgt')+.35*U('copilot')+.2*U('warturret'))*(1+.05*g),
+  launchers:(T.launchers||0)+Math.floor(U('rack')),ammoMax:(T.ammo||0)+Math.round(4*U('rack')+6*U('mag')),mdmg:60*(1+.25*U('warhead')+.4*U('hxwar'))*(1+.04*g),
+  spdM:1+.08*U('thrust')+.12*U('vector'),turnM:1+.12*U('gyro')+.15*U('vector'),burn:4*(1+.3*Math.max(0,U('burner')-1)),charge:1+.15*U('jumpcap')+.3*U('calc'),
+  conceal:Math.min(.9,T.conceal+.1*U('jam')+.18*U('lining')+.05*U('exodus')),stash:T.stash+Math.round(5*U('stash')+8*U('exodus')),hold:T.hold+Math.round(8*U('pod')),fuelMax:16+Math.round(6*U('tank')+4*U('calc')),
+  regen:1+.35*U('regen')+.2*U('hymn'),nanoP:U('nano')?Math.min(.7,.3+.1*(U('nano')-1)):0,shrP:U('shregen')?Math.min(1,.5+.15*(U('shregen')-1)):0,flareN:U('flare')?Math.round(1+U('flare')):0,flareP:U('flare')?Math.min(.95,.58+.12*U('flare')):0,pdD:12*U('pdl'),burnCD:30,taken:Math.max(.5,1-.08*U('plate')-.05*U('kolplate')),ecm:.12*U('ecm'),drones:((T.abil||[]).includes('drone')?1:0)+Math.floor(U('drones')),
   tractor:300+100*Math.max(0,U('tractor')-1),empLv:U('emp')+((T.abil||[]).includes('emp')?1:0),res:{kin:Math.min(.6,.12*U('kinarm')+((T.res||{}).kin||0)),exp:Math.min(.6,.12*U('blast')+((T.res||{}).exp||0)),eng:Math.min(.6,.12*U('harm')+((T.res||{}).eng||0)),emp:Math.min(.6,.12*U('harm'))},brokerB:.02*U('broker'),empD:0,size:T.size||15,abil:T.abil||[],slots:T.slots||5}};
 const cap=()=>{const t=stats();return t.hold+t.stash};
 const used=()=>Object.values(S.cargo).reduce((a,b)=>a+b,0);
@@ -1025,13 +1035,14 @@ function pYard(){const st=stats(),f=SYSM[S.loc].f,need_=st.fuelMax-S.fuel,fp=fue
  /* 3. Outfitting */
  const cats=[...new Set(UPG.map(u=>u.cat))];
  const ucard=u=>{const lv=S.ship.up[u.id]||0,p=upPrice(u,lv),here=u.where.includes(f),m=specOf(u.id,st.arch);
-  return `<div class="card mod"><div class="row" style="justify-content:space-between;gap:6px"><h3 style="margin:0;font-size:16px">${u.name}</h3>${m>1.2?'<span class="tag" style="color:#ffd36b">+50% on this ship</span>':m>1?'<span class="tag" style="color:#ffd36b">+15%</span>':''}</div><p class="small mut" style="margin:4px 0">${u.desc}</p><div class="row" style="justify-content:space-between"><div class="pips">${[0,1,2].map(i=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div>
+  return `<div class="card mod"${u.uniq?` style="border-color:${fcol(u.uniq)}"`:''}>${u.uniq?`<div class="small" style="color:${fcol(u.uniq)};font-weight:600;margin-bottom:4px">${known(u.uniq)?ico(u.uniq):''} ${fs(u.uniq)} speciality</div>`:''}<div class="row" style="justify-content:space-between;gap:6px"><h3 style="margin:0;font-size:16px">${u.name}</h3>${m>1.2?'<span class="tag" style="color:#ffd36b">+50% on this ship</span>':m>1?'<span class="tag" style="color:#ffd36b">+15%</span>':''}</div><p class="small mut" style="margin:4px 0">${u.desc}</p><div class="row" style="justify-content:space-between"><div class="pips">${[0,1,2].map(i=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div>
   ${lv>=3?'<span class="good small">Maxed</span>':here?`<button class="sm ${!full&&m>1.2?'pri':''}" data-a="up:${u.id}" ${S.credits<p||full||bl?'disabled':''}>${full?'No free slot':(lv?'Upgrade':'Install')+' · '+cr(p)}</button>`:`<span class="small mut">Sold at ${u.where.map(x=>fs(x)).join(', ')} ports</span>`}</div></div>`};
- const pickC=yardCat==='All'||cats.includes(yardCat)?yardCat:'All';
- const hereMods=UPG.filter(u=>u.where.includes(f)&&(pickC==='All'||u.cat===pickC)&&(!yardSpec||specOf(u.id,st.arch)>1));
- const elsewhere=UPG.filter(u=>!u.where.includes(f)&&(pickC==='All'||u.cat===pickC)&&(!yardSpec||specOf(u.id,st.arch)>1));
- const chips=`<div class="row chips">${['All',...cats].map(c=>{const n=UPG.filter(u=>u.where.includes(f)&&(c==='All'||u.cat===c)).length;return `<button class="sm ${pickC===c?'pri':''}" data-a="ycat:${c}" aria-pressed="${pickC===c}">${c} <span class="mut">${n}</span></button>`}).join('')}<label class="small row" style="gap:6px;margin-left:auto;cursor:pointer"><input type="checkbox" data-a="yspec" ${yardSpec?'checked':''} style="width:18px;height:18px"> Class bonus only</label></div>`;
- const outfit=`<h2 style="margin-top:26px">Outfitting</h2><p class="mut small">Any module fits any ship; each level takes one slot. ${st.arch==='balanced'?'This multirole hull gets +15% from every module.':`As a ${ARCH[st.arch][0].toLowerCase()}, this ship gets +50% from ${sp.map(id=>UPG.find(u=>u.id===id).name).join(', ')}.`} Removing a module refunds 40% of its last level.</p>
+ const pickC=yardCat==='All'||yardCat==='Specialities'||cats.includes(yardCat)?yardCat:'All';
+ const catOk=(u,c)=>c==='All'||(c==='Specialities'?!!u.uniq:u.cat===c);
+ const hereMods=UPG.filter(u=>u.where.includes(f)&&catOk(u,pickC)&&(!yardSpec||specOf(u.id,st.arch)>1)).sort((a,b)=>(b.uniq?1:0)-(a.uniq?1:0));
+ const elsewhere=UPG.filter(u=>!u.where.includes(f)&&catOk(u,pickC)&&(!yardSpec||specOf(u.id,st.arch)>1)).sort((a,b)=>(b.uniq?1:0)-(a.uniq?1:0));
+ const chips=`<div class="row chips">${['All','Specialities',...cats].map(c=>{const n=UPG.filter(u=>u.where.includes(f)&&catOk(u,c)).length;return `<button class="sm ${pickC===c?'pri':''}" data-a="ycat:${c}" aria-pressed="${pickC===c}">${c} <span class="mut">${n}</span></button>`}).join('')}<label class="small row" style="gap:6px;margin-left:auto;cursor:pointer"><input type="checkbox" data-a="yspec" ${yardSpec?'checked':''} style="width:18px;height:18px"> Class bonus only</label></div>`;
+ const outfit=`<h2 style="margin-top:26px">Outfitting</h2><p class="mut small">Any module fits any ship; each level takes one slot. ${st.arch==='balanced'?'This multirole hull gets +15% from every module.':`As a ${ARCH[st.arch][0].toLowerCase()}, this ship gets +50% from ${sp.map(id=>UPG.find(u=>u.id===id).name).join(', ')}.`} Removing a module refunds 40% of its last level. Speciality modules are made by one faction and sold only at its ports.</p>
   ${bl?`<div class="card" style="border-color:#ff4f6d;margin-bottom:12px"><p class="bad" style="margin:0">The ${fs(f)} has blacklisted you: no modules from this yard until day ${S.black[f]}. Services still work.</p></div>`:''}
   ${chips}<div class="grid" style="margin-top:12px">${hereMods.map(ucard).join('')||`<p class="mut">This yard sells nothing in that category${yardSpec?' with a class bonus':''}.</p>`}</div>
   ${elsewhere.length?`<details style="margin-top:14px"><summary class="mut" style="cursor:pointer;min-height:44px">${elsewhere.length} more ${pickC==='All'?'':pickC.toLowerCase()+' '}module${elsewhere.length>1?'s':''} sold at other ports</summary><div class="grid" style="margin-top:10px">${elsewhere.map(ucard).join('')}</div></details>`:''}`;
