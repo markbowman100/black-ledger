@@ -4,13 +4,16 @@ Add ideas anywhere in "Ideas" in plain words; no format needed. Then say "let's 
 Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Next up
-- Faction overhaul: review the draft in FACTIONS.md (rework the nine, add the Drift Fleet, Kolva Commons, Covenant,
-  Unbound and Lattice, grow the map to about 42 systems). Identity and story first.
+- Faction overhaul step 2 (FACTIONS.md): grow the map to about 42 systems and add the Drift Fleet, Kolva Commons,
+  Covenant, Unbound and Lattice.
 
 ## Ideas
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet published
+- 2026-12-07 · Faction identity, step 1: the nine factions have new descriptions (origin, government, shared history),
+  a people-and-government label and a motto on their Factions "About" card. The Red Sun Corsairs are now the Red Sun
+  Free Crews (ships: "Red Sun raiders"); Marra Kell is their elected captain.
 - 2026-12-07 · Safer saves (DEF-6): saves now carry a version and upgrade step by step; a save that can't be loaded
   shows a message and is never deleted; "New career" always warns before replacing a save. Save fixtures and
   `saves_test.py` added to the skill.

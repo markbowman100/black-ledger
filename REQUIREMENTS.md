@@ -103,17 +103,24 @@ lowest (5 on desktop, 3 on phones), each wrapped to the screen width and fading 
 
 **WLD-1** Nine factions. `lawful` factions run customs; outlaw factions do not.
 
-| id | Name | Kind | Lawful | Bans | Enlistment perk (`FPERK`) |
+| id | Name | Kind (people, government) | Lawful | Bans | Enlistment perk (`FPERK`) |
 |---|---|---|---|---|---|
-| concord | Concord Authority | Government | yes | stims, dust, arms, data, cores | Concord customs never inspect you at Concord ports |
-| helix | Helix Combine | Megacorporation | yes | dust, data, cores | A bigger trade bonus at Helix markets |
-| free | Free Worlds Union | Colonial people | yes | dust, cores | Free fuel at Free Worlds ports |
-| vey | Vey Syndicate | Black-market cartel | no | — | Fences pay +15% for contraband wherever it's banned |
-| orr | Orrery Institute | Scientific guild | yes | arms, stims | Live price intel for visited ports |
-| choir | The Pale Choir | Religious order | yes | lux, stims, dust, data, cores | No Choir inspections; free hull repairs at Choir ports |
-| ash | Ashfall Reclaimers | Scavenger clans | no | — | Scavengers never raid you; tractor beam (+200 reach) |
-| iron | Iron Compact | Mercenary guild | yes | data | A Compact mercenary flies with you; +15% mission pay |
-| red | Red Sun Corsairs | Pirate clans | no | — | Corsair raiders never attack you |
+| concord | Concord Authority | Core-world parliament | yes | stims, dust, arms, data, cores | Concord customs never inspect you at Concord ports |
+| helix | Helix Combine | Corporate state | yes | dust, data, cores | A bigger trade bonus at Helix markets |
+| free | Free Worlds Union | Frontier confederation | yes | dust, cores | Free fuel at Free Worlds ports |
+| vey | Vey Syndicate | Crime family | no | — | Fences pay +15% for contraband wherever it's banned |
+| orr | Orrery Institute | Scholars’ republic | yes | arms, stims | Live price intel for visited ports |
+| choir | The Pale Choir | Theocracy | yes | lux, stims, dust, data, cores | No Choir inspections; free hull repairs at Choir ports |
+| ash | Ashfall Reclaimers | Clan council | no | — | Scavengers never raid you; tractor beam (+200 reach) |
+| iron | Iron Compact | Veterans’ republic | yes | data | A Compact mercenary flies with you; +15% mission pay |
+| red | Red Sun Free Crews | Rebel pirate crews | no | — | Red Sun raiders never attack you |
+
+**WLD-1a Identity.** Each faction has a kind (its people and government), a description that gives its origin and its
+rules, and a motto shown in quotes on the Factions screen's "About" card (Services view). The descriptions share one
+history: the First Wave (Concord), the jump drive (Free Worlds, Helix), a plague ship (Choir), the Burning War sixty years
+ago (the Concord burned Ashfall and stranded its own army, the Iron Compact), and the crushed Red Sun mining uprising (the
+Free Crews). The Red Sun faction is the "Red Sun Free Crews" ("Free Crews"); its ships are "Red Sun raiders"; only its
+description keeps the Concord's name for them, the Red Sun Corsairs. Full design: [FACTIONS.md](FACTIONS.md).
 
 **WLD-2** Factions start unknown except the Free Worlds. A faction becomes known when the player docks at its port or
 meets its ships (`learn`). Unknown factions display as "Unknown faction" everywhere, including the map, customs and
@@ -127,7 +134,7 @@ route details; their laws and the player's standing are hidden.
 |---|---|---|---|---|
 | The Drift | vey | level 4 | — | sells every contraband cheaply |
 | Admiralty Reach | concord | level 6 | Concord +20 | sells Sovereign and Colossus flagships |
-| Blackstar Keep | red | level 8 | Corsairs ≥ 0 | sells Black Sun |
+| Blackstar Keep | red | level 8 | Free Crews ≥ 0 | sells Black Sun |
 | Spire Zero | helix | level 10 | Helix ≥ 0 | sells Argosy and Colossus |
 
 **WLD-5** 12 goods: 7 legal (water 22, food 48, ore 65, machinery 190, electronics 270, medicine 230, luxury 430) and
@@ -136,7 +143,7 @@ route details; their laws and the player's standing are hidden.
 frontier medicine ×1.6, cloister medicine ×1.75).
 
 **WLD-7** New career start: ₵3,000; day 1; New Ithaca; a Mule (hull 100, shield 40); fuel 16/16; level 1; 150 training XP;
-standing 0 everywhere except Free Worlds +10, Corsairs −10, Ashfall −10. Three random events, faction relations at base
+standing 0 everywhere except Free Worlds +10, Free Crews −10, Ashfall −10. Three random events, faction relations at base
 values, and a Great War scheduled for day 110–160.
 
 ## 5. Economy and trading
@@ -165,8 +172,8 @@ Sell 1 · All. Contraband rows sit under a "Contraband" divider with a magenta e
 (`S.reserved`) cannot be sold or dumped.
 **ECO-5** Hold tracks average paid per good (`S.cost`) and shows it; profit on sale (sale − avg cost) feeds captain XP
 (profit/25), Trading practice (profit/40) and the career trade-profit stat.
-**ECO-6** Selling contraband gives +1 Syndicate standing (Corsair if sold at a Corsair port); selling arms at a Corsair
-port +2 Corsairs. Intended: the Syndicate runs the fences and takes a cut. The gain is once per good per port per day,
+**ECO-6** Selling contraband gives +1 Syndicate standing (Free Crews if sold at a Red Sun port); selling arms at a Red Sun
+port +2 Free Crews. Intended: the Syndicate runs the fences and takes a cut. The gain is once per good per port per day,
 however the sale is split, and a dock note tells the player (`fenceRep()`).
 **ECO-7** Events (`S.events`, max 5, ~22% chance of a new one each day, 5–11 days long): crackdown (lawful only, +0.25 strictness),
 shortage (×1.6), glut (×0.6), pirate surge (+0.3 route danger). They are listed under Cantina › News.
@@ -249,11 +256,11 @@ Touch: an on-screen button set, showing only the buttons for abilities the ship 
 J jumps once charged at 100%; jumping under fire gives double Piloting practice.
 **FLT-3** Encounters on a course are scheduled at 5% charge, plus 50% (chance rises with route danger), plus 70% (bounty
 hunters, if any bounty exists), plus forced encounters from contracts. Local space rolls an encounter every 22–48 s (max 6 non-allied ships).
-**FLT-4** Encounter table (weights): nothing; skirmish (war fronts nearby); Compact mercs (Compact routes); corsairs (by route
+**FLT-4** Encounter table (weights): nothing; skirmish (war fronts nearby); Compact mercs (Compact routes); Red Sun raiders (by route
 danger, ×1.8 with "fat target"; Ashfall scavengers instead on Ashfall routes); freighter (type matches the route's factions);
 Syndicate courier; patrol (lawful routes, more with heat); bounty hunter (if Wanted, ≤ −40, with any lawful faction); faction hunters (if bounty).
 Shadow Brokers can slip patrols; a ghost field halves patrol and hunter encounters.
-**FLT-5** Corsair/scavenger hail: they let the player go if standing ≥ +25, a Red Sun flag (corsairs) or membership. Otherwise:
+**FLT-5** Red Sun raider/scavenger hail: they let the player go if standing ≥ +25, a Red Sun flag (Red Sun raiders) or membership. Otherwise:
 fight, sell them your arms at 1.5× base, dump half your cargo, or pay 20% of credits (min ₵300) tribute.
 **FLT-6 Damage types** (`DT`): kinetic (guns; 1× shield, 1× hull), energy (turrets, drones, Concord cutters; 1.4× / 0.7×),
 explosive (missiles, broadsides; 0.6× / 1.5×), EMP (3× shield, no hull damage). Shields absorb first.
@@ -266,17 +273,17 @@ shield regenerator (50–100% shield over 1.5 s, once per fight), flares (see FL
 re-arm after 12 s without attackers.
 **FLT-9** Shields regenerate 8%/s of max after 2.5 s without damage (×regen module). Ship size equals hit radius, so big hulls
 are easier to hit; this is balanced by their hull, shields and resistances.
-**FLT-10** NPC stats scale +4.5% per captain level above 1. 18 NPC types (`NPC`), from Corsair raiders to Concord dreadnoughts
+**FLT-10** NPC stats scale +4.5% per captain level above 1. 18 NPC types (`NPC`), from Red Sun raiders to Concord dreadnoughts
 and vault barges. Contract enemies get an extra tier multiplier (`TM.d`: ×1–2.3 hull/shield).
-**FLT-11 Kills** give XP, Gunnery practice (2.5× the target's XP), loot pods (70% per loot slot), Concord bounties for corsairs
+**FLT-11 Kills** give XP, Gunnery practice (2.5× the target's XP), loot pods (70% per loot slot), Concord bounties for Red Sun raiders
 (unless Concord standing ≤ −20), standing changes from `KREP` (the victim's faction loses its taste for you, its enemies gain),
 −1 with the victim's allies, and +2×intensity with the other side of any active war.
 **FLT-12 Aggression and crime:** firing on a non-hostile ship costs −3 standing, turns its lawful partners hostile, and adds
 heat. Heat in lawful systems summons police (1–4 ships, 40 s cooldown); the victim's faction and its allies may send help.
 Members who fire on their own faction are expelled.
 **FLT-13 Robbery (H):** demand cargo from the nearest unarmed ship within 520 units. Success chance 10–92% from weapons,
-Gunnery, Corsair standing and the Pirate Lord role. Success drops half the loot (full for a Pirate Lord), −5 with the victim,
-+2 Corsairs, a crime. Refusal turns them hostile.
+Gunnery, Free Crews standing and the Pirate Lord role. Success drops half the loot (full for a Pirate Lord), −5 with the victim,
++2 Free Crews, a crime. Refusal turns them hostile.
 **FLT-14 Loot pods** fade after 45 s and are scooped on contact (30 units) or pulled in by a tractor beam. When the hold is full
 the player is told to dump cargo (I). Looting a war wreck while its side's ships are within 720 units risks being seen
 (standing loss and attacks).
@@ -294,7 +301,7 @@ warning names the counter (flares or "shoot it down"). Countermeasure modules:
 Measured (4-missile salvo from all sides, no shooting): 90 damage unprotected, 53 with point defence 1, 15 with point
 defence 3, 20 with flares 1, 8 with both at level 1. Guns alone stop a missile lined up head-on; 15° off the nose they miss.
 **FLT-16 Allies in flight:** faction wingman (Commander rank), Compact mercenary (Compact members), Fleet Admiral wingmen
-(1, or 2 at rank 2), Corsair escorts (Pirate Lord), convoy freighters (escort missions). Allies are tougher with Piloting.
+(1, or 2 at rank 2), Free Crews escorts (Pirate Lord), convoy freighters (escort missions). Allies are tougher with Piloting.
 
 ## 9. Stations
 
@@ -321,7 +328,7 @@ contracts. Each level grants 80 + 20 × level training XP.
 Practice comes from doing the thing (sale profit, contraband landed, jumps, kills, contracts) or from training XP spent in the
 Captain tab. Each skill's effect and practice sources are listed in-game (`SKILLS[k].desc`) and must stay accurate.
 **PRG-4 Roles** (choose at level 5; rank 2 at level 10; switching costs ₵25,000): Merchant Prince (Trading 4), Shadow Broker
-(Smuggling 4, Syndicate +20), Fleet Admiral (Concord +20), Capital Commander (Gunnery 4), Pirate Lord (Corsairs +20).
+(Smuggling 4, Syndicate +20), Fleet Admiral (Concord +20), Capital Commander (Gunnery 4), Pirate Lord (Free Crews +20).
 Each has rank-1 and rank-2 perks and a flagship (`ROLES`). A role is required for its flagship.
 **PRG-5** Notes announce each level, each skill level, each unlocked ship (`unlockNote`) and the role prompt at level 5.
 
@@ -390,7 +397,7 @@ refusals cost standing; failed bribes to clear your name are refunded.
 stops, 10% off ships; a wingman) plus the faction perk (WLD-1). Enlisting costs −8 with each rival. Expulsion if standing
 falls below 0 or the player fires on the faction. Resigning costs −30 (−45 and a desertion bounty if served < 20 days).
 Joining a rival within 30 days is treason (standing to ≤ −60, bounty, hostility).
-**DIP-5 The Great War:** warned ~20 days before it starts (day 110–160). Coalition (Concord, Helix, Choir) vs Uprising (Corsairs,
+**DIP-5 The Great War:** warned ~20 days before it starts (day 110–160). Coalition (Concord, Helix, Choir) vs Uprising (Free Crews,
 Syndicate, Ashfall); neutrals (Free Worlds, Orrery, Compact) can be persuaded to join. Lasts up to 60 days. The balance W
 (−100…100) moves with kills of bloc ships, war contracts, war-goods sales to a bloc's ports, intel and captures, plus noise.
 At ±50 and ±85 the leader captures named enemy systems. Ends at ±99, at the deadline, or by peace terms; winner needs W beyond ±15.
@@ -406,7 +413,7 @@ extract a defector), max 3 active. Suspicion per faction (0–100, −1/day) abo
 **END-1 Legacies** (each can be claimed once; on earning one, the player can end immediately or retire later from Captain):
 - Merchant Dynasty: buy a Helix board seat (₵1,500,000 and Helix +40).
 - Champion / Lord of the Underworld: as a Commander-rank member with standing +80, finish the faction's 3-step finale
-  (coup for Corsairs, Syndicate, Ashfall).
+  (coup for the Free Crews, Syndicate, Ashfall).
 - The Last Run: Smuggling 8, 250 units smuggled, Syndicate +40; land 30 rogue AI cores at Vesper Cloister within 18 days.
 - Kingmaker: put 60+ war points into the winning side of the Great War.
 **END-2 Other endings:** retire any time (Captain tab); lost with all hands; hunted down; life in prison (6 convictions); bankrupt.

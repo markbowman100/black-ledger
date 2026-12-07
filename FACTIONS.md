@@ -1,6 +1,7 @@
 # Black Ledger: faction overhaul (design draft)
 
-Status: draft, reviewed by the owner 2026-12-07 (see Decisions). Not built. Scope is identity and story; play rules change only where a
+Status: reviewed by the owner 2026-12-07 (see Decisions). Step 1 (identity text for the existing nine) is built;
+step 2 (map growth and the five new peoples) is not. Not built. Scope is identity and story; play rules change only where a
 new faction needs a minimum set to exist. Humans only: every people below is human, including the engineered
 (the Unbound) and the uploaded (the Lattice).
 
@@ -37,7 +38,7 @@ as property. That reframes an existing good without new goods.
 - **People:** the Core: descendants of the First Wave, crowded into old, dense cities.
 - **Government:** federal parliament of six core worlds. Procedure is sacred; patrols quote statute numbers.
 - **Texture:** oaths sworn in three languages; everyone carries papers; the bureaucracy is proud, slow and mostly honest.
-- **Leader:** First Speaker Imani Arcos-Vale. **Finale foe:** Marra Kell (unchanged).
+- **Leader:** High Magistrate Ilse Corvane. **Finale foe:** Marra Kell (unchanged).
 - **Voice:** "Under Statute 14, your hold will be inspected. Thank you for your cooperation, captain."
 
 ### Helix Combine (`helix`), unchanged name
@@ -45,7 +46,7 @@ as property. That reframes an existing good without new goods.
 - **Government:** corporate charter; the board is elected by share, and workers earn shares with seniority.
 - **Texture:** courteous, punctual, everything measured; retirement is "vesting". They made the Unbound and the first
   uploads, and most citizens would rather not talk about it.
-- **Leader:** Chair Tomas Adeyemi-Hald. **Finale foe:** Ondine Vey (unchanged).
+- **Leader:** Chairwoman Sabine Hale. **Finale foe:** Ondine Vey (unchanged).
 - **Voice:** "Helix values your partnership. This conversation may be retained for quality purposes."
 
 ### Free Worlds Union (`free`), unchanged name
@@ -53,7 +54,7 @@ as property. That reframes an existing good without new goods.
 - **Government:** town-meeting confederation; each world sends one delegate to the Moot. Slow, loud, fiercely equal.
 - **Texture:** harvest festivals, hand-built stations, a cuisine of everything. Their newest problem is the Covenant's
   claim on Lantern.
-- **Leader:** Speaker of the Moot Rosa Ferreira-Tau. **Finale foe:** Siege Admiral Thorne (unchanged).
+- **Leader:** Speaker Ada Mwangi. **Finale foe:** Siege Admiral Thorne (unchanged).
 - **Voice:** "We'll put it to the Moot. Pull up a chair, this could take a while."
 
 ### Vey Syndicate (`vey`), unchanged name
@@ -69,16 +70,16 @@ as property. That reframes an existing good without new goods.
 - **Government:** academy senate; rank is earned by defending a thesis.
 - **Texture:** observatory stations, debate as a spectator sport, archives held sacred. Their research on "AI cores" is
   the Lattice's oldest grievance: to the Orrery the cores are specimens.
-- **Leader:** the Provost, Dr. Lin Achebe-Marsh. **Finale foe:** the Archive Thief (unchanged).
+- **Leader:** Provost Lune Adeyemi. **Finale foe:** the Archive Thief (unchanged).
 - **Voice:** "Fascinating. Do you have provenance for that core? No? Even better."
 
 ### The Pale Choir (`choir`), unchanged name
 - **People:** descendants of a plague ship that lived by quarantine discipline.
-- **Government:** theocracy under the Cantor; cloisters are run by elected precentors.
+- **Government:** theocracy under the Hierophant, the First Voice; cloisters are run by elected precentors.
 - **Texture:** white hulls, hours of silence, liturgy sung over comms. Stimulants and luxuries are banned because the
   plague spread through excess; medicine is holy, which is why they pay anything for it. Quietly sympathetic to the
   Covenant, another people shaped by a long voyage.
-- **Leader:** the Cantor, Mother Ilse Okonkwo. **Finale foe:** Mother Cinder (unchanged).
+- **Leader:** the Hierophant Selah. **Finale foe:** Mother Cinder (unchanged).
 - **Voice:** "Be still. Be clean. Be welcome."
 
 ### Ashfall Reclaimers (`ash`), unchanged name
@@ -94,14 +95,15 @@ as property. That reframes an existing good without new goods.
 - **Government:** veterans' republic; citizenship is earned by a term of service.
 - **Texture:** honour codes; a contract is sacred and a broken one is a lifelong mark. They fought for the Concord, were
   abandoned by it, and still salute its flag out of habit.
-- **Leader:** Marshal Dara Quill-Osei. **Finale foe:** Mother Cinder (unchanged).
+- **Leader:** Marshal Ottoline Brandt. **Finale foe:** Mother Cinder (unchanged).
 - **Voice:** "Terms are terms. Sign, and the Compact stands behind you."
 
 ### Red Sun Free Crews (`red`), renamed from Red Sun Corsairs
 - **People:** survivors of the crushed Red Sun mining uprising and everyone who joined them since.
 - **Government:** captains' articles; crews elect their captains and split shares equally.
 - **Texture:** signed articles, the red-sun flag, songs about the uprising. The Concord still calls them the Red Sun
-  Corsairs, and the game can show both names: "Free Crews" to friends, "Corsairs" in Concord space. Sympathetic to the
+  Corsairs; in the game the faction is "Free Crews", its ships are "Red Sun raiders", and its description notes the
+  Concord's name. Sympathetic to the
   Kolva strikers.
 - **Leader:** Marra Kell. **Finale (coup):** be elected in her place.
 - **Voice:** "Read the articles, sign the articles, share the take. That's the whole law out here."
@@ -187,10 +189,11 @@ magenta, so no faction takes it.
 
 Decided (owner, 2026-12-07):
 - Only the Red Sun is renamed: Red Sun Free Crews, with "Corsairs" kept as the Concord's name for them.
-- Leader and character names stand as written.
+- Leader and character names stand as written. The nine existing factions keep the leaders already in the game (with
+  portraits, scenes and finales); only Marra Kell's title changed, to "Elected captain of the Free Crews".
 
 Open:
-- Order of work. Proposed: identity text for the existing nine first (no save change), then the map and new factions.
+- Order of work: identity text for the existing nine first (built 2026-12-07), then the map and new factions.
 
 ## Effect on existing saves
 
