@@ -1,6 +1,6 @@
 # Black Ledger: faction overhaul (design draft)
 
-Status: draft for the owner's review, 2026-12-07. Not built. Scope is identity and story; play rules change only where a
+Status: draft, reviewed by the owner 2026-12-07 (see Decisions). Not built. Scope is identity and story; play rules change only where a
 new faction needs a minimum set to exist. Humans only: every people below is human, including the engineered
 (the Unbound) and the uploaded (the Lattice).
 
@@ -183,11 +183,14 @@ Proposed, to be checked for contrast and distinctness on the map when built: Dri
 lime `#b8d45a`, Covenant lavender `#a99bff`, Unbound coral `#ff9e7a`, Lattice silver `#e6f0ff`. Contraband pods already use
 magenta, so no faction takes it.
 
-## Decisions still open
+## Decisions
 
-1. Rename only the Red Sun (to Free Crews, keeping "Corsairs" as the Concord's name for them), or rename more?
-2. Leader and character names above are placeholders for your taste.
-3. Order of work: identity text for the existing nine first (no save change), then the map and new factions.
+Decided (owner, 2026-12-07):
+- Only the Red Sun is renamed: Red Sun Free Crews, with "Corsairs" kept as the Concord's name for them.
+- Leader and character names stand as written.
+
+Open:
+- Order of work. Proposed: identity text for the existing nine first (no save change), then the map and new factions.
 
 ## Effect on existing saves
 
