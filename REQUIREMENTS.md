@@ -440,7 +440,23 @@ Verified by running the game headlessly unless marked *(code reading)*.
 
 Balance note for DEF-1: high-skill traders now earn less per trade than before (Trading 10 bonus 3.8% each way instead of 12%,
 plus no stacking past the spread). Inter-port trading is driven by price differences between economies, as the title screen
-promises. A balance pass should re-measure trade income across a campaign.
+promises.
+
+Trade balance pass (2026-12-06, `black-ledger-dev/scripts/trader_bot.js`): an honest trader bot with perfect price
+knowledge, no contracts, combat or contraband, buying hauler ships and cargo pods as soon as affordable; 10 campaigns of
+150 days per build. Averages:
+| | Trade profit day 30 | day 90 | day 150 | Net worth day 150 | Leaves the Mule |
+|---|---|---|---|---|---|
+| Before DEF-1, no role | ₵19.6k | ₵90.8k | ₵210.7k | ₵115.7k | day ~60 |
+| After DEF-1, no role | ₵15.9k | ₵66.1k | ₵121.8k | ₵75.6k | day ~80 |
+| Before DEF-1, Merchant Prince | ₵19.3k | ₵140.4k | ₵387.0k | ₵445.8k | day ~50 |
+| After DEF-1, Merchant Prince | ₵15.5k | ₵73.7k | ₵142.4k | ₵129.2k | day ~60 |
+Findings: the first month is about 20% slower; late income is 40% (no role) to 63% (Merchant) lower, removing the old
+Merchant runaway (its bonus reached 21%, past the 10% spread). The Merchant role still roughly doubles a trader's result.
+The main pacing drag is the Mule plateau: Trading reaches 5–8 by day 40 but the 20-unit hold caps income at about ₵450/day
+until the ₵48,000 Bulkhead Hauler. Simulated options: Bulkhead at ₵36,000 leaves the Mule ~20 days sooner and lifts day-150
+results +12% profit / +31% median net worth (no role), +9% / +14% (Merchant). Raising the bonus ceiling to 4.5% changed
+little (+6% profit) and added variance. Trading levels above 7 add only 0.3% to the bonus.
 
 ## 17. Open questions (intent unclear from the code)
 

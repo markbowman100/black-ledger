@@ -12,7 +12,7 @@ This skill is the working method for changing it safely, plus a team of speciali
 - Artifact slug: `63bf0a05-6170-44a4-9012-b363dd314828` (title "Black Ledger").
 - Architecture map and pitfalls: `references/architecture.md` (read before editing code).
 - Agent briefs: `references/agents.md` (read before spawning any agent). Claude Code versions of the same agents are in `agents/`.
-- Scripts (all tested): `scripts/mktest.py`, `scripts/check.js`, `scripts/run.py`, `scripts/combat_sim.py`.
+- Scripts (all tested): `scripts/mktest.py`, `scripts/check.js`, `scripts/run.py`, `scripts/combat_sim.py`, `scripts/trader_bot.js`.
 
 ## 1. Get the current game onto disk
 1. If `index.html` (the game) is already in the working directory or attached, copy it to the working directory and use that.
@@ -41,6 +41,7 @@ python3 scripts/run.py /tmp/test.html snippet.js [--shot out.png --live --full]
 - Exercise success, failure, edge cases (zero credits, unknown factions, old saves without the new fields) and confirm
   `run.py` reports no page errors.
 - Combat or durability changes: run `scripts/combat_sim.py` on the old and new test copies and compare.
+- Economy changes: run `scripts/trader_bot.js` (a trader campaign bot; see its header) on the old and new test copies and compare.
 
 ## 4. Publish
 1. `get_artifact` with the slug for the live `version` (and `read` mode).

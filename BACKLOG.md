@@ -5,7 +5,7 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Next up
 - Publish the unpublished changes below.
-- Balance pass: re-measure trade income across a campaign now that the trade bonus tapers to 4% (DEF-1 fix).
+- Decide trade pacing (see the balance pass in REQUIREMENTS.md §16): proposed Bulkhead Hauler ₵48,000 → ₵36,000 to shorten the Mule plateau.
 
 ## Ideas
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
@@ -34,6 +34,8 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
   "missile inbound" warning; two new Defence modules: Flare launcher (X / FLR, decoys missiles, 2–4 salvos per fight;
   Syndicate, Corsair, Ashfall, Free Worlds and Compact yards) and Point-defence laser (automatic, zaps missiles near you;
   Concord, Helix, Orrery and Compact yards). Smugglers get the class bonus on flares, capital ships on point defence.
+- 2026-12-06 · Trade balance pass (measurement only, no game change): results in REQUIREMENTS.md §16; trader campaign
+  bot added to the skill as `scripts/trader_bot.js`.
 
 ## Published
 - (nothing yet)
