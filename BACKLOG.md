@@ -4,45 +4,46 @@ Add ideas anywhere in "Ideas" in plain words; no format needed. Then say "let's 
 Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Next up
-- Publish the unpublished changes below.
+- (nothing queued)
 
 ## Ideas
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 - Save versioning and migrations (DEF-6) before larger features change the save format.
 
 ## Done, not yet published
-- 2026-12-06 · Bug fixes DEF-1 to DEF-5: no same-port arbitrage (tapered trade bonus, fence bonuses only where banned);
-  convictions survive a reload; finale failure costs −10 and keeps your step; reloading keeps today's mission boards; dead code removed.
-- 2026-12-06 · Manual arrival (TRV-4a): jumps drop you into the destination's space 170 km out; fly in and dock yourself;
-  customs on docking; refused berths announced on arrival; station marker and distance on the HUD.
-- 2026-12-06 · Visual system pass (UX-8): lit panels instead of outlined boxes; orange kept for main actions and alerts,
-  cyan for tabs and focus; segmented sub-tabs; market rows with grouped Buy 1·5·Max / Sell 1·All controls and a
-  Contraband divider; status bar with fuel/hull/cargo gauges that collapses to one line on phones; 2×2 title cards;
-  title text now says customs inspect you when you dock.
-- 2026-12-06 · Visual passes B and C (UX-9, UX-10): flight gets a faction nebula, glowing engines, shots and explosions,
-  lit ship hulls, targeting brackets, hit vignette and screen shake, backed HUD readouts and readable wrapped messages;
-  each of the 12 economy types has its own station silhouette (in flight and on the docked banner); line icons for
-  goods and factions; credits count up or down; dialogs and tabs ease in; new title emblem. Drawing cost per frame is
-  unchanged (about 0.8 ms in the test browser). Reduced-motion players get no shake or animation.
-- 2026-12-06 · Jump sequence (TRV-4b): a rift opens ahead and the ship dives in, stars streak, a hyperspace tunnel,
-  you exit through a rift at the destination, and a title card announces the system and the station's distance.
-  A refused berth is announced after the title instead of over the tunnel.
-- 2026-12-06 · Missile defence (FLT-17): enemy missiles can be shot down (4 basic gun hits, EMP one-shots them) with a
-  "missile inbound" warning; two new Defence modules: Flare launcher (X / FLR, decoys missiles, 2–4 salvos per fight;
-  Syndicate, Corsair, Ashfall, Free Worlds and Compact yards) and Point-defence laser (automatic, zaps missiles near you;
-  Concord, Helix, Orrery and Compact yards). Smugglers get the class bonus on flares, capital ships on point defence.
-- 2026-12-06 · Bulkhead Hauler ₵48,000 → ₵36,000, so traders leave the Mule about 20 days sooner (balance pass).
-- 2026-12-06 · Standing labels: new "Suspect" at −20 (more customs scans, no contracts, outlaw dock fees); "Wanted" now
-  starts at −40, where patrols demand surrender and bounty hunters appear. Captain screen legend rewritten.
-- 2026-12-06 · Mid-flight saves: the game now saves on undocking, plotting a course, arriving in a system, customs
-  finding contraband, running from customs, and every few calm seconds in flight. Continue resumes in space.
-- 2026-12-06 · Fence standing: selling contraband still earns Syndicate (or Corsair) standing, now with a dock note
-  saying why, and once per good per port per day so splitting a sale into small lots earns nothing extra.
-- 2026-12-06 · Trade balance pass (measurement only, no game change): results in REQUIREMENTS.md §16; trader campaign
-  bot added to the skill as `scripts/trader_bot.js`.
+- (nothing yet)
 
 ## Published
-- (nothing yet)
+- 2026-12-07 · Version 1796606199-9c75 ("Visual pass, jump sequence, missile defence, mid-flight saves, balance"):
+  - 2026-12-06 · Bug fixes DEF-1 to DEF-5: no same-port arbitrage (tapered trade bonus, fence bonuses only where banned);
+    convictions survive a reload; finale failure costs −10 and keeps your step; reloading keeps today's mission boards; dead code removed.
+  - 2026-12-06 · Manual arrival (TRV-4a): jumps drop you into the destination's space 170 km out; fly in and dock yourself;
+    customs on docking; refused berths announced on arrival; station marker and distance on the HUD.
+  - 2026-12-06 · Visual system pass (UX-8): lit panels instead of outlined boxes; orange kept for main actions and alerts,
+    cyan for tabs and focus; segmented sub-tabs; market rows with grouped Buy 1·5·Max / Sell 1·All controls and a
+    Contraband divider; status bar with fuel/hull/cargo gauges that collapses to one line on phones; 2×2 title cards;
+    title text now says customs inspect you when you dock.
+  - 2026-12-06 · Visual passes B and C (UX-9, UX-10): flight gets a faction nebula, glowing engines, shots and explosions,
+    lit ship hulls, targeting brackets, hit vignette and screen shake, backed HUD readouts and readable wrapped messages;
+    each of the 12 economy types has its own station silhouette (in flight and on the docked banner); line icons for
+    goods and factions; credits count up or down; dialogs and tabs ease in; new title emblem. Drawing cost per frame is
+    unchanged (about 0.8 ms in the test browser). Reduced-motion players get no shake or animation.
+  - 2026-12-06 · Jump sequence (TRV-4b): a rift opens ahead and the ship dives in, stars streak, a hyperspace tunnel,
+    you exit through a rift at the destination, and a title card announces the system and the station's distance.
+    A refused berth is announced after the title instead of over the tunnel.
+  - 2026-12-06 · Missile defence (FLT-17): enemy missiles can be shot down (4 basic gun hits, EMP one-shots them) with a
+    "missile inbound" warning; two new Defence modules: Flare launcher (X / FLR, decoys missiles, 2–4 salvos per fight;
+    Syndicate, Corsair, Ashfall, Free Worlds and Compact yards) and Point-defence laser (automatic, zaps missiles near you;
+    Concord, Helix, Orrery and Compact yards). Smugglers get the class bonus on flares, capital ships on point defence.
+  - 2026-12-06 · Bulkhead Hauler ₵48,000 → ₵36,000, so traders leave the Mule about 20 days sooner (balance pass).
+  - 2026-12-06 · Standing labels: new "Suspect" at −20 (more customs scans, no contracts, outlaw dock fees); "Wanted" now
+    starts at −40, where patrols demand surrender and bounty hunters appear. Captain screen legend rewritten.
+  - 2026-12-06 · Mid-flight saves: the game now saves on undocking, plotting a course, arriving in a system, customs
+    finding contraband, running from customs, and every few calm seconds in flight. Continue resumes in space.
+  - 2026-12-06 · Fence standing: selling contraband still earns Syndicate (or Corsair) standing, now with a dock note
+    saying why, and once per good per port per day so splitting a sale into small lots earns nothing extra.
+  - 2026-12-06 · Trade balance pass (measurement only, no game change): results in REQUIREMENTS.md §16; trader campaign
+    bot added to the skill as `scripts/trader_bot.js`.
 
 ## Tooling
 - The skill's `run.py` crashes printing `₵` on Windows unless `PYTHONIOENCODING=utf-8` is set; it could set UTF-8 output itself.
