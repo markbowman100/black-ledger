@@ -160,7 +160,7 @@ kbd{font:600 13px 'Chakra Petch';border:1px solid #ffffff1c;border-bottom-width:
   <p class="disp" style="color:var(--acc);font-size:18px;margin:0 0 8px">A smuggling &amp; trading career in the Vey Expanse</p>
   <h1 class="disp">Black Ledger</h1>
   <p class="lede">Buy low, fly hard, sell high. Haul honest freight for the Concord and the corporations, or hide Dreamdust and rogue AI cores in your false bulkheads and run them past customs. Every port inspects. Every faction remembers.</p>
-  <div class="row" style="margin-top:22px"><button class="pri" data-a="newgame" style="min-height:52px;font-size:18px;padding:8px 26px">New career</button><button data-a="cont" id="contBtn" hidden style="min-height:52px;font-size:18px">Continue</button></div>
+  <div class="row" style="margin-top:22px"><button class="pri" data-a="newgame" style="min-height:52px;font-size:18px;padding:8px 26px">New career</button><button data-a="cont" id="contBtn" hidden style="min-height:52px;font-size:18px">Continue</button><button data-a="loadcode" style="min-height:52px">Load save code</button></div>
   <div class="cols">
    <div class="card"><h3>Trade</h3><p class="mut">Each station prices goods by its economy. Farms sell food cheap, frontier colonies pay double for medicine. Contraband is cheap in Syndicate and Corsair havens and worth a fortune where it's banned.</p></div>
    <div class="card"><h3>Smuggle</h3><p class="mut">Customs inspect you when you dock. Contraband goes into your hidden stash first; what doesn't fit sits in the open hold. Better concealment, a bigger stash and Smuggling skill keep you out of trouble. Bribe, pay, or run.</p></div>
@@ -197,7 +197,7 @@ const R=()=>Math.random(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rint=(a,b)=>a
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Math.round(n).toLocaleString('en-US'),cr=n=>'₵'+fmt(n),pct=p=>Math.round(p*100)+'%';
 const uid=()=>Math.random().toString(36).slice(2,9);
-const SAVEKEY='black-ledger-save-v1';
+const SAVEKEY='black-ledger-save-v1',BAKKEY='black-ledger-save-backup',SAVE_V=2;
 
 /* ---------- WORLD DATA ---------- */
 const FACTIONS={
@@ -668,7 +668,7 @@ function detectChance(n){if(!n)return 0;const st=stats(),hidden=Math.min(n,st.st
 function inspectChance(sid){const f=SYSM[sid].f;if(!FACTIONS[f].lawful)return 0;if(memOf(f)&&(f==='concord'||f==='choir'))return 0;return clamp((strictOf(sid)*(1-S.rep[f]/250)+(S.rep[f]<=-20?.2:0))*(has('ghost')?.5:1)*(isR('broker')?1-.02*S.skills.smug:1)*(lob(f,'ease')?.5:1)*(S.codes&&S.codes[f]>=S.day?.5:1),.03,.98)}
 
 function newGame(){
- S={v:1,credits:3000,day:1,loc:'ith',prev:'ith',fuel:16,xp:0,level:1,txp:150,role:null,scenes:[],bounties:[],conflicts:[],rel:{},dipCD:{},gifts:{},lobby:{},seenTier:{},urgentCD:{},black:{},disc:{},skills:{trade:0,smug:0,pilot:0,gun:0},sxp:{trade:0,smug:0,pilot:0,gun:0},unlocked:[],
+ S={v:SAVE_V,credits:3000,day:1,loc:'ith',prev:'ith',fuel:16,xp:0,level:1,txp:150,role:null,scenes:[],bounties:[],conflicts:[],rel:{},dipCD:{},gifts:{},lobby:{},seenTier:{},urgentCD:{},black:{},disc:{},skills:{trade:0,smug:0,pilot:0,gun:0},sxp:{trade:0,smug:0,pilot:0,gun:0},unlocked:[],
   rep:{concord:0,helix:0,free:10,vey:0,red:-10,orr:0,choir:0,ash:-10,iron:0},known:['free'],ship:{type:'mule',hull:100,sh:40,up:{shield:0,armor:0,gun:0,jam:0,stash:0,pod:0,tank:0},spent:0},
   cargo:{},cost:{},reserved:{},fl:{},pr:{},intel:{},events:[],contracts:[],board:{},notes:[],
   stats:{kills:0,smuggled:0,caught:0,profit:0,trips:0,robbed:0}};
@@ -690,7 +690,51 @@ function resumeFlight(){const y=S.fly;if(!y||!SYSM[y.sid]){delete S.fly;dock();r
  if(y.k!=='escape'&&y.to&&!F.to){F.to=y.to;F.days=travelDays(dist(F.from,y.to));F.charge=0;F.sched=courseSched(F.from,y.to);F.paid=y.paid||0;navSel=y.to;contractFlight(F.from,y.to)}
  toast(`Game resumed in ${SYSM[y.sid].name} space.${F.to?` Course set for ${SYSM[F.to].name}.`:''}`)}
 function save(){try{localStorage.setItem(SAVEKEY,JSON.stringify(S))}catch(e){}}
-function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVEKEY));return s&&s.v===1?s:null}catch(e){return null}}
+/* ---------- SAVE FORMAT (TEC-6) ----------
+   S.v is the save version; SAVE_V is the version this build writes. MIGRATE[n] upgrades a version-n save to n+1 and runs
+   exactly once per save, in order. To change the save format: bump SAVE_V, add MIGRATE[old SAVE_V], and add a fixture
+   to black-ledger-dev/fixtures/saves. normalise() runs on every load: it fills in content added since the save was made
+   (factions, systems, the level cap) and resets per-session state. A save is never deleted or rewritten when it can't
+   be loaded; before upgrading, the original is copied to BAKKEY. */
+const MIGRATE={
+ // 1 → 2: the fill-ins accumulated in v1 builds (formerly inline in ACT.cont), unchanged and safe on any v1 save.
+ 1:()=>{if(S.txp===undefined){S.txp=(S.pts||0)*150;delete S.pts}S.own=S.own||{};S.legacies=S.legacies||[];if(!S.gw)S.gw={state:'pending',start:S.day+rint(40,80),W:0,contrib:{co:0,up:0}};applyOwners();if(!S.known)S.known=['concord','helix','free','vey','red'];for(const k of Object.keys(FACTIONS))if(S.rep[k]===undefined)S.rep[k]=k==='ash'?-10:0;if(!S.seenTier){S.seenTier={};for(const k of Object.keys(FACTIONS))S.seenTier[k]=tierOf(k)}S.scenes=S.scenes||[];S.conflicts=S.conflicts||[];S.dipCD=S.dipCD||{};S.gifts=S.gifts||{};S.lobby=S.lobby||{};initRel();if(S.gw&&!S.gw.join)S.gw.join={};if(S.ship.ammo===undefined)S.ship.ammo=stats().ammoMax;S.board=Object.fromEntries(Object.entries(S.board||{}).filter(([,b])=>b&&b.list&&b.list.every(c=>c.tier&&c.type!=='ace'&&c.type!=='heist')));S.contracts=S.contracts.map(c=>c.type==='ace'?{...c,type:'strike',kind:'ace',boss:c.aceName,need:1,have:0,tier:4}:c.type==='heist'?{...c,type:'strike',kind:'heist',tier:4}:{...c,tier:c.tier||(c.adv?3:1)});S.role=S.role||null;for(const x of SYS)if(!S.fl[x.id]){S.fl[x.id]={};S.pr[x.id]={};for(const g of GOODS)S.fl[x.id][g.id]=.88+R()*.24}if(S.level>MAXLV)S.level=MAXLV;S.sxp=S.sxp||{trade:0,smug:0,pilot:0,gun:0};S.unlocked=S.unlocked||Object.keys(SHIPS).filter(k=>!shipLock(k).length);}};
+function normalise(){applyOwners();for(const k of Object.keys(FACTIONS))if(S.rep[k]===undefined)S.rep[k]=k==='ash'?-10:0;initRel();
+ for(const x of SYS)if(!S.fl[x.id]){S.fl[x.id]={};S.pr[x.id]={};for(const g of GOODS)S.fl[x.id][g.id]=.88+R()*.24}if(S.level>MAXLV)S.level=MAXLV;
+ S.notes=[`Welcome back, captain. Day ${S.day}.`]}
+/* readSave(raw?) reads the stored save (or the given JSON) without changing anything: null if there is none,
+   {s,raw} if loadable, {newer,raw} if a newer build wrote it, {bad,raw} if it can't be used. */
+function readSave(raw){if(raw==null){try{raw=localStorage.getItem(SAVEKEY)}catch(e){return null}}if(!raw)return null;
+ let s;try{s=JSON.parse(raw)}catch(e){return{bad:'the save data is damaged',raw}}
+ if(!s||typeof s!=='object'||!Number.isInteger(s.v)||s.v<1)return{bad:'the save has no version number',raw};
+ if(s.v>SAVE_V)return{newer:s.v,raw};
+ if(!s.ship||!SHIPS[s.ship.type]||!s.rep||!s.cargo||!Array.isArray(s.contracts)||typeof s.day!=='number'||typeof s.credits!=='number'||!SYSM[s.loc])return{bad:'parts of the career are missing',raw};
+ return{s,raw}}
+function loadSave(){const r=readSave();return r&&r.s?r.s:null}
+function loadCareer(r){const prev=S,prevF=F;
+ try{S=r.s;if(S.v<SAVE_V){try{localStorage.setItem(BAKKEY,r.raw)}catch(e){}}
+  while(S.v<SAVE_V){const m=MIGRATE[S.v];if(!m)throw Error('no upgrade from save version '+S.v);m();S.v++}
+  normalise();F=null;$('#epi').hidden=true;$('#title').style.display='none';S.fly?resumeFlight():dock();if(F)flySave();return true}
+ catch(e){S=prev;F=prevF;$('#flight').style.display='none';if(!S){$('#dock').style.display='none';$('#hud').style.display='none';$('#title').style.display=''}
+  loadFail(r.raw,'the game hit an error while loading it ('+(e&&e.message||e)+')');return false}}
+function newerSave(){modal('Saved by a newer version','<p>This career was saved by a newer version of Black Ledger than the one running. Reload the page to get the latest version.</p><p class="mut small">Your save has not been changed.</p>',[{label:'OK',cls:'pri'}])}
+function loadFail(raw,why){modal('Your save couldn’t be loaded',`<p>Black Ledger couldn’t load this career: ${esc(why)}.</p><p class="mut small">Your save has not been changed. You can copy it as a save code to keep it safe or report the problem. Starting a new career will replace it.</p>`,
+ [{label:'Copy save code',cls:'pri',fn:()=>showCode(encodeSave(raw))},{label:'Close'}])}
+/* Save codes: the save JSON as UTF-8 base64 with a prefix, for backups and moving a career between devices. */
+const CODEP='BLSAVE1:';
+function encodeSave(json){const b=new TextEncoder().encode(json);let t='';for(let i=0;i<b.length;i+=0x8000)t+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return CODEP+btoa(t)}
+function decodeSave(code){code=String(code||'').replace(/\s+/g,'');if(!code.startsWith(CODEP))throw Error('prefix');return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(code.slice(CODEP.length)),c=>c.charCodeAt(0)))}
+function showCode(code){modal('Save code',`<p id="scStat">Copying to your clipboard…</p><textarea id="scTxt" readonly rows="5" spellcheck="false" style="width:100%;font:12px/1.4 ui-monospace,monospace;word-break:break-all">${esc(code)}</textarea><p class="mut small">Keep it somewhere safe, such as a note or an email to yourself. To restore it, choose “Load save code” on the title screen or the Captain screen, in any browser.</p>`,[{label:'Done',cls:'pri'}]);
+ const ta=$('#scTxt'),st=$('#scStat');ta.addEventListener('focus',()=>ta.select());const fail=()=>{st.textContent='Your browser blocked automatic copying. Select the code below and copy it.'};
+ try{navigator.clipboard.writeText(code).then(()=>{st.textContent='Copied to your clipboard. The code is also shown below.'},fail)}catch(e){fail()}}
+const careerLine=s=>`day ${s.day}, ${cr(Math.round(s.credits))}, flying a ${SHIPS[s.ship.type].name}`;
+function loadCode(code){let json;try{json=decodeSave(code)}catch(e){modal('Not a save code','<p>That isn’t a Black Ledger save code. A code starts with <b>BLSAVE1:</b> and is one long line; copy all of it.</p>',[{label:'Try again',cls:'pri',fn:()=>ACT.loadcode()},{label:'Cancel'}]);return}
+ const r=/[<>]/.test(json)?{bad:'it contains data a save never holds',raw:json}:readSave(json);
+ if(r.newer){newerSave();return}if(r.bad){modal('Save code can’t be loaded',`<p>This looks like a save code, but it can’t be used: ${esc(r.bad)}.</p>`,[{label:'OK',cls:'pri'}]);return}
+ const cur=readSave(),go=()=>{if(cur&&cur.raw){try{localStorage.setItem(BAKKEY,cur.raw)}catch(e){}}if(loadCareer(r)){save();note('Career loaded from a save code.');render()}};
+ if(!cur&&!S){go();return}
+ modal('Replace your current career?',`<p>Loading this code replaces the career saved in this browser${cur&&cur.s?` (${esc(careerLine(cur.s))})`:''}.</p><p>The code holds a career on ${esc(careerLine(r.s))}.</p><p class="mut small">The replaced career is kept as a backup in this browser until the next time a save is replaced.</p>`,
+  [{label:'Load it',cls:'danger',fn:go},{label:'Cancel'}])}
 function wipe(){try{localStorage.removeItem(SAVEKEY)}catch(e){}}
 
 /* ---------- TIME, EVENTS, CONTRACTS ---------- */
@@ -1216,7 +1260,7 @@ function pCap(){const st=stats();
  <div class="card"><h3>Faction standing</h3>${Object.entries(FACTIONS).filter(([k])=>known(k)).map(([k,v])=>{const r=S.rep[k],[l,c]=standing(r);return `<div class="fac"><div class="row" style="justify-content:space-between"><b style="color:${v.col}">${ico(k)}${v.name}</b><span style="color:${c}">${l} <span class="num mut small">${r>0?'+':''}${r}</span></span></div><div class="small mut">${v.kind} · ${tierOf(k)?'mission tier '+TN[tierOf(k)-1]:'no missions offered'}</div><div class="repbar"><b></b><i style="background:${v.col};${r>=0?`left:50%;width:${r/2}%`:`left:${50+r/2}%;width:${-r/2}%`}"></i></div></div>`}).join('')}
  ${Object.keys(FACTIONS).filter(k=>!known(k)).length?`<p class="small mut" style="margin-top:10px">${Object.keys(FACTIONS).filter(k=>!known(k)).length} more factions are out there. Dock at their ports or cross paths with their ships to meet them.</p>`:''}<p class="small mut" style="margin-top:10px">Suspect (−20): customs search you more often, no contracts, outlaw dock bosses charge fees. Wanted (−40): patrols order you to surrender and bounty hunters come after you. Hostile (−50): docking refused, patrols attack on sight.</p></div>
  <div class="card"><h3>Career</h3><dl class="kv"><dt>Service</dt><dd>${S.member?`${RANKN[S.member.rank-1]}, ${fn(S.member.f)} (since day ${S.member.day})`:'Independent'}</dd><dt>Covert salvage</dt><dd>${S.stats.covert||0} units</dd><dt>Jumps</dt><dd>${S.stats.trips}</dd><dt>Trade profit</dt><dd class="num">${cr(S.stats.profit)}</dd><dt>Contraband smuggled</dt><dd>${S.stats.smuggled} units</dd><dt>Times caught</dt><dd>${S.stats.caught}</dd><dt>Ships destroyed</dt><dd>${S.stats.kills}</dd><dt>Ships robbed</dt><dd>${S.stats.robbed}</dd><dt>Ship</dt><dd>${st.name}</dd></dl>
- <h3 style="margin-top:16px">Retirement</h3>${(S.legacies||[]).length?`<p class="small">Legacies earned: ${S.legacies.map(l=>LEG[l.k]).join(', ')}.</p><div class="row">${S.legacies.map(l=>`<button class="pri" data-a="retire:${l.k}">Retire as ${LEG[l.k]}</button>`).join('')}</div>`:'<p class="small mut">No legacy yet. Paths: a Helix board seat, a faction finale as Commander with standing +80, the Last Run for the Syndicate, or tipping the Great War.</p>'}<div class="row" style="margin-top:10px"><button data-a="retire:">Retire now</button><button class="danger" data-a="restart">Start a new career</button></div><p class="small mut">Progress saves in this browser each time you dock.</p></div></div>
+ <h3 style="margin-top:16px">Retirement</h3>${(S.legacies||[]).length?`<p class="small">Legacies earned: ${S.legacies.map(l=>LEG[l.k]).join(', ')}.</p><div class="row">${S.legacies.map(l=>`<button class="pri" data-a="retire:${l.k}">Retire as ${LEG[l.k]}</button>`).join('')}</div>`:'<p class="small mut">No legacy yet. Paths: a Helix board seat, a faction finale as Commander with standing +80, the Last Run for the Syndicate, or tipping the Great War.</p>'}<div class="row" style="margin-top:10px"><button data-a="retire:">Retire now</button><button class="danger" data-a="restart">Start a new career</button></div><p class="small mut">Progress saves in this browser as you play. A save code backs up your career or moves it to another device.</p><div class="row"><button data-a="savecode">Copy save code</button><button data-a="loadcode">Load save code</button></div></div></div>
  <h2 style="margin-top:28px">Captain milestones</h2><div class="card"><div class="grid" style="gap:6px 18px">${Object.entries(MILESTONES).map(([l,t])=>`<div class="small ${S.level>=+l?'good':'mut'}">${S.level>=+l?'✓':'○'} <b>Level ${l}</b> · ${t}</div>`).join('')}</div></div>
  <h2 style="margin-top:28px">Role</h2>${pRoles()}
  <p class="mut" style="margin-top:22px">Every ship line, what unlocks it and where it’s sold: <button class="sm" data-a="tab:ships">Ships tab</button></p>`}
@@ -1280,6 +1324,8 @@ const ACT={
  fixer:k=>{const p=fixerP(k);if(S.credits<p)return;S.credits-=p;S.rep[k]=-10;addRep('vey',3);note(`Done. As far as the ${fs(k)} database knows, you’re a minor nuisance.`);render()},
  train:(k,a)=>{if(!S.txp||S.skills[k]>=10)return;const room=sneed(S.skills[k])-S.sxp[k],n=Math.min(S.txp,a==='fill'?room:Math.min(+a,room));if(n<1)return;S.txp-=n;skillXP(k,n);render()},
  beg:()=>{const n=minFuel()-S.fuel;S.fuel+=n;addRep(SYSM[S.loc].f,-2);note(`The dockmaster grudgingly pumps ${n} fuel into your tanks. Don’t make it a habit.`);render()},
+ savecode:()=>{save();showCode(encodeSave(JSON.stringify(S)))},
+ loadcode:()=>{modal('Load save code','<p>Paste a save code. It starts with <b>BLSAVE1:</b>.</p><textarea id="lcTxt" rows="5" spellcheck="false" autocomplete="off" style="width:100%;font:12px/1.4 ui-monospace,monospace;word-break:break-all"></textarea>',[{label:'Load',cls:'pri',fn:()=>loadCode($('#lcTxt').value)},{label:'Cancel'}]);setTimeout(()=>{const t=$('#lcTxt');t&&t.focus()},40)},
  restart:()=>modal('Start over?','<p>Your current career will be erased.</p>',[{label:'Erase and restart',cls:'danger',fn:()=>{wipe();newGame()}},{label:'Cancel'}]),
  newgame2:()=>{$('#epi').hidden=true;newGame()},
  retire:k=>{modal(k?`Retire as ${LEG[k]}?`:'Retire now?',`<p>Your career ends here and you’ll see your epilogue. This can’t be undone.</p>`,[{label:'Retire',cls:'pri',fn:()=>{const l=(S.legacies||[]).find(x=>x.k===k);epilogue(k||'retired',l?l.x:{})}},{label:'Not yet'}])},
@@ -1287,8 +1333,8 @@ const ACT={
  finale:f=>{if(!finaleOpen(f)||S.contracts.some(c=>c.fin))return;const c=genFinale(f);S.contracts.push(c);note(`Orders received (step ${c.fin} of 3): ${contractText(c)}.`);render()},
  lastrun:()=>{if(free_()<30||S.contracts.some(c=>c.lastRun))return;addCargo('cores',30);S.reserved.cores=(S.reserved.cores||0)+30;S.contracts.push({id:uid(),giver:'vey',tier:5,kind:'hot',adv:1,type:'deliver',lastRun:1,good:'cores',qty:30,dest:'ves',reward:0,rep:10,deadline:S.day+18});note('The Last Run: 30 rogue AI cores are in your hold. Get them past the Pale Choir at Vesper Cloister.');render()},
  giveup:()=>modal('Sell the ship for scrap?','<p>No fuel, no cargo, no credit. This ends your career.</p>',[{label:'Give up',cls:'danger',fn:()=>epilogue('bankrupt')},{label:'Keep trying'}]),
- newgame:()=>{const s=loadSave();if(s)modal('Start a new career?','<p>This replaces your saved game.</p>',[{label:'New career',cls:'pri',fn:()=>{wipe();newGame()}},{label:'Cancel'}]);else newGame()},
- cont:()=>{const s=loadSave();if(!s)return;S=s;if(S.txp===undefined){S.txp=(S.pts||0)*150;delete S.pts}S.own=S.own||{};S.legacies=S.legacies||[];if(!S.gw)S.gw={state:'pending',start:S.day+rint(40,80),W:0,contrib:{co:0,up:0}};applyOwners();if(!S.known)S.known=['concord','helix','free','vey','red'];for(const k of Object.keys(FACTIONS))if(S.rep[k]===undefined)S.rep[k]=k==='ash'?-10:0;if(!S.seenTier){S.seenTier={};for(const k of Object.keys(FACTIONS))S.seenTier[k]=tierOf(k)}S.scenes=S.scenes||[];S.conflicts=S.conflicts||[];S.dipCD=S.dipCD||{};S.gifts=S.gifts||{};S.lobby=S.lobby||{};initRel();if(S.gw&&!S.gw.join)S.gw.join={};if(S.ship.ammo===undefined)S.ship.ammo=stats().ammoMax;S.board=Object.fromEntries(Object.entries(S.board||{}).filter(([,b])=>b&&b.list&&b.list.every(c=>c.tier&&c.type!=='ace'&&c.type!=='heist')));S.contracts=S.contracts.map(c=>c.type==='ace'?{...c,type:'strike',kind:'ace',boss:c.aceName,need:1,have:0,tier:4}:c.type==='heist'?{...c,type:'strike',kind:'heist',tier:4}:{...c,tier:c.tier||(c.adv?3:1)});S.role=S.role||null;for(const x of SYS)if(!S.fl[x.id]){S.fl[x.id]={};S.pr[x.id]={};for(const g of GOODS)S.fl[x.id][g.id]=.88+R()*.24}if(S.level>MAXLV)S.level=MAXLV;S.sxp=S.sxp||{trade:0,smug:0,pilot:0,gun:0};S.unlocked=S.unlocked||Object.keys(SHIPS).filter(k=>!shipLock(k).length);S.notes=[`Welcome back, captain. Day ${S.day}.`];$('#title').style.display='none';S.fly?resumeFlight():dock()},
+ newgame:()=>{const s=readSave();if(s)modal('Start a new career?','<p>This replaces your saved game.</p>',[{label:'New career',cls:'pri',fn:()=>{wipe();newGame()}},{label:'Cancel'}]);else newGame()},
+ cont:()=>{const r=readSave();if(!r)return;if(r.newer){newerSave();return}if(r.bad){loadFail(r.raw,r.bad);return}loadCareer(r)},
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[a,x,y]=b.dataset.a.split(':');ACT[a]&&ACT[a](x,y)});
 
@@ -1854,7 +1900,7 @@ for(const b of document.querySelectorAll('#touch [data-k]')){const k=b.dataset.k
  for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>K[k]=false)}
 
 /* ---------- BOOT ---------- */
-if(loadSave())$('#contBtn').hidden=false;
+if(readSave())$('#contBtn').hidden=false;
 {let h=[];try{h=JSON.parse(localStorage.getItem('black-ledger-hall')||'[]')}catch(e){}if(h.length){const d=document.createElement('div');d.className='card';d.style.cssText='background:#0f1f25d9;margin-top:18px';d.innerHTML='<h3>Hall of legends</h3>'+h.slice(0,5).map(x=>`<p class="small" style="margin:4px 0"><b class="num">${fmt(x.score)}</b> · ${esc(x.h)} <span class="mut">${esc(x.title)}, day ${x.day}</span></p>`).join('');$('#title .in').appendChild(d)}}
 $('#hud').style.display='none';
 }

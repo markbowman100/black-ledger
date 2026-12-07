@@ -43,7 +43,9 @@ thruster-orange accent (`--acc #ff7a3d`), faction colours layered on top. Fonts:
 `alert`, `confirm` and `prompt` are not allowed; all dialogs go through `modal(title, html, actions)`.
 **TEC-3** The only network dependency is Google Fonts; the game must remain fully playable if fonts fail (system fallbacks).
 **TEC-4** Persistence is `localStorage` only:
-  - `black-ledger-save-v1`: the whole game state `S` as JSON, with `S.v === 1`.
+  - `black-ledger-save-v1`: the whole game state `S` as JSON. `S.v` is the save version (currently 2, `SAVE_V`);
+    the key name stays the same across versions.
+  - `black-ledger-save-backup`: the previous save, written before a save is upgraded or replaced by a save code.
   - `black-ledger-hall`: the top 8 finished careers.
   Storage errors must be swallowed silently (private mode, quota).
 **TEC-5** Saving happens when docking (`dock()`), after each story scene resolves, and in flight: on undocking, on
@@ -54,8 +56,22 @@ Positions, NPC ships, fights and uncollected loot are not saved: a resumed fligh
 customs security still chasing, for `escape`), and the paid course is restored without charging fuel again. A
 customs inspection that found contraband resumes at the same "Contraband found" choice, so closing the tab can't reroll
 it. Saves without `S.fly` load docked as before.
-**TEC-6** Old saves must keep loading. New state fields are initialised lazily (`S.x = S.x || {}`) or in the
-`ACT.cont` migration block. A save is never assumed to have a field newer than `v:1`'s original shape.
+**TEC-6** Old saves must keep loading. Continue (`loadCareer`) runs the numbered upgrades `MIGRATE[n]` (version n → n+1)
+in order, each exactly once per save, then `normalise()`, which runs on every load to fill in content added since the save
+(new factions, systems, the level cap) and reset per-session state. Simple new fields may still be initialised lazily
+(`S.x = S.x || {}`); renames, restructures and changed meanings need a new `MIGRATE` step and a `SAVE_V` bump.
+**TEC-6a** A save that can't be loaded is never deleted or rewritten. `readSave()` sorts the stored save into loadable,
+newer-version ("Saved by a newer version", reload the page), or unusable (damaged, missing parts); an upgrade that throws
+is caught. Each case shows a dialog, leaves the stored save untouched and stays on the title screen; the unusable-save
+dialog offers the save as a code. "New career" warns whenever any save exists, readable or not.
+**TEC-6b Save codes.** "Copy save code" (Captain screen) saves, then shows the save as a code (`BLSAVE1:` + UTF-8 base64
+of the save JSON) and copies it to the clipboard, falling back to "select and copy" if the browser blocks it. "Load save
+code" (title and Captain screens) accepts a pasted code (whitespace ignored), rejects text that isn't a code, decoded
+saves containing `<` or `>`, newer-version and incomplete saves, and asks before replacing an existing career (showing
+day, credits and ship for both); the replaced save goes to the backup key. Loaded codes go through the same upgrades.
+**TEC-6c** Every save-format change is tested with `black-ledger-dev/scripts/saves_test.py` against the fixtures in
+`black-ledger-dev/fixtures/saves/` (fresh, mid-game, faction member at war and mid-flight saves from the current and oldest
+builds). Add a fixture for each new version; keep the old ones.
 **TEC-7** All script lives in one block scope `{ … }`; nothing is exported to `window` (tests use the `__ev` hook from `mktest.py`).
 **TEC-8** Click handling is a single delegated listener: `data-a="action:arg1:arg2"` → `ACT[action](arg1, arg2)`.
 Arguments that contain `:` are encoded as `~`.
@@ -440,7 +456,7 @@ history keeps the record.
 
 | ID | Status | Finding | Fix |
 |---|---|---|---|
-| DEF-6 | Open (risk) | Save format is fixed at `v:1`; migrations are an ad-hoc chain inside `ACT.cont`. Any field rename or new required field needs care (TEC-6). | — |
+| DEF-6 | **Fixed** (2026-12-07, not yet published) | Save format was fixed at `v:1` with an ad-hoc migration chain in `ACT.cont`; the loader rejected any other version, so a version bump would have hidden Continue and let "New career" overwrite the save unwarned. | Numbered migrations, `normalise()`, the backup key and load-failure dialogs (TEC-6, TEC-6a); fixtures and `saves_test.py` (TEC-6c). |
 
 ## 17. Open questions (intent unclear from the code)
 

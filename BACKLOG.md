@@ -8,10 +8,13 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Ideas
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
-- Save versioning and migrations (DEF-6) before larger features change the save format.
 
 ## Done, not yet published
-- (nothing yet)
+- 2026-12-07 · Safer saves (DEF-6): saves now carry a version and upgrade step by step; a save that can't be loaded
+  shows a message and is never deleted; "New career" always warns before replacing a save. Save fixtures and
+  `saves_test.py` added to the skill.
+- 2026-12-07 · Save codes: "Copy save code" on the Captain screen and "Load save code" on the title and Captain
+  screens, to back up a career or move it between devices.
 
 ## Published
 - 2026-12-07 · Version 1796606199-9c75 ("Visual pass, jump sequence, missile defence, mid-flight saves, balance"):

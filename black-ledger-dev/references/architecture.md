@@ -3,7 +3,9 @@
 One `index.html`: CSS, DOM, and one inline `<script>` (~1,450 very long lines, ~180 functions). No build step, no dependencies.
 
 ## State
-- `S`: the saved game (localStorage key `black-ledger-save-v1`; hall of fame `black-ledger-hall`). `save()`, `loadSave()`, `newGame()`.
+- `S`: the saved game (localStorage key `black-ledger-save-v1`, backup `black-ledger-save-backup`; hall of fame `black-ledger-hall`).
+  `save()`, `newGame()`, `readSave()` (inspect without changing), `loadCareer()` (upgrade + load), `MIGRATE`, `SAVE_V`,
+  `normalise()`, save codes `encodeSave()`/`decodeSave()`. See REQUIREMENTS TEC-6 to TEC-6c.
 - `F`: current flight (null when docked). Built in `startFlight(from,to,o)`. `F.p` player body, `F.ships`, `F.bul`, `F.mis`,
   `F.pods`, `F.parts`, `F.pending` (timed callbacks `{t,fn}`), `F.station`, `F.ab` (ability timers), `F.ff` (false flag).
 - UI view state lives in `let` globals: `tab`, `barView`, `hqView`, `dipSel`, `shipView`, `yardCat`, `navSel`, `cvX/cvY/cvT`.
