@@ -12,7 +12,7 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 ## Done, not yet published
 - 2026-12-07 · Five new factions: the Drift Fleet, Kolva Commons, Covenant of the Long Voyage, the Unbound and the
   Lattice, each with 2–3 systems (41 in all, map widened), leaders and liaisons with portraits, voice lines, missions,
-  a finale and a membership perk. Selling cores at Lattice ports frees them; selling them elsewhere angers the Lattice.
+  a finale, a membership perk and a shipyard stocked to suit them. Selling cores at Lattice ports frees them; selling them elsewhere angers the Lattice.
   Also fixes "the The Pale Choir"-style doubled articles everywhere.
 - 2026-12-07 · Faction identity, step 1: the nine factions have new descriptions (origin, government, shared history),
   a people-and-government label and a motto on their Factions "About" card. The Red Sun Corsairs are now the Red Sun

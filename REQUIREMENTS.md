@@ -135,7 +135,9 @@ route details; their laws and the player's standing are hidden.
 **WLD-3** 41 star systems on a 1700×920 map (`SYS`, width `MAPW`). The five newest factions hold two or three systems
 each: Drift Fleet (Ninefold Anchorage, Meltwater), Kolva (Kolva, Deepforge), Covenant (The Long Voyage, Landfall),
 Unbound (Firstlight, Open Hand), Lattice (Quorum, Mirrorhall, Cold Archive; all buy cores at ×2.2–2.6). The Drift remains
-the Syndicate's hidden haven. Each has an owner faction, an economy type, a customs strictness
+the Syndicate's hidden haven. Their yards sell existing hulls and modules suited to them: Drift Fleet scouts and engine
+gear, Kolva haulers and armour, Covenant haulers and defences, Unbound runners and stash gear, Lattice fast hulls and
+electronics (the `where` lists in `SHIPS` and `UPG`). Each has an owner faction, an economy type, a customs strictness
 (0.04–0.95), and optionally goods it produces (`prod`, contraband at ×0.5) or buys at a premium (`buy`).
 **WLD-4** Four hidden systems appear on the map only at a captain level, and some need standing to dock:
 

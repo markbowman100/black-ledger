@@ -215,4 +215,7 @@ Differences from the draft above:
 - **Finales:** Drift Fleet against Mother Cinder; Kolva against Commodore Ines Varga, Helix strikebreaker; Covenant
   against Captain Ivo Strand of the Free Crews; Unbound against Recall Director Maren Holt; Lattice against Dr. Corin
   Vasse, the Vivisector.
+- **Shipyards:** each new faction sells existing hulls and modules that suit it (no new ships): Drift Fleet scouts up to
+  the Swiftblade and engine gear; Kolva haulers, the Bastion and armour; Covenant haulers, the Lancer and defences;
+  Unbound runners, scouts and stash gear; Lattice fast hulls and electronics.
 - **Saves:** no version bump was needed; loading fills in standing, relations and mission tiers for new factions.
