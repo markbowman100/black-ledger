@@ -1,7 +1,8 @@
 # Black Ledger — reverse-engineered requirements
 
 Context file for anyone changing the game (people and agents). It records what the game is required to do, as
-inferred from `index.html` (1,609 lines, reviewed in full on 2026-12-06), so that changes can be checked against
+inferred from `index.html` (1,862 lines; reviewed in full on 2026-12-06 and kept current with each change since;
+published build: artifact version `1796606199-9c75`, 2026-12-07), so that changes can be checked against
 intended behaviour. Numbers are the live values; treat them as the current spec, not as sacred.
 
 - **Spec vs. defect:** sections 1–15 describe intended behaviour. Section 16 lists places where the code
@@ -210,7 +211,7 @@ inspection that misses → smuggled with bonus XP; detection → the "Contraband
 Seizure also fails any delivery contract carrying that good.
 **LAW-5** Six convictions end the career (prison epilogue); the fifth triggers a warning note.
 **LAW-6** Outlaw ports have no customs. If standing there is below −20, dock bosses take a fee of up to ₵400 + ₵100/level.
-**LAW-7** Patrols in flight (`patrolHail`): officer-rank members and Fleet Admirals (unless Wanted) are waved through.
+**LAW-7** Patrols in flight (`patrolHail`): officer-rank members and Fleet Admirals (unless Wanted, ≤ −40) are waved through.
 Wanted (≤ −40) players are ordered to surrender (pay 40% of credits and lose contraband) or fight. Otherwise the player can
 comply with a scan (detection odds shown), "expedite" with a bribe, or run (−6, attack).
 **LAW-8** Standing labels: Hostile ≤ −50 (docking refused, patrols attack), Wanted ≤ −40 (patrols demand surrender,
@@ -234,7 +235,7 @@ J jumps once charged at 100%; jumping under fire gives double Piloting practice.
 hunters, if any bounty exists), plus forced encounters from contracts. Local space rolls an encounter every 22–48 s (max 6 non-allied ships).
 **FLT-4** Encounter table (weights): nothing; skirmish (war fronts nearby); Compact mercs (Compact routes); corsairs (by route
 danger, ×1.8 with "fat target"; Ashfall scavengers instead on Ashfall routes); freighter (type matches the route's factions);
-Syndicate courier; patrol (lawful routes, more with heat); bounty hunter (if Wanted); faction hunters (if bounty).
+Syndicate courier; patrol (lawful routes, more with heat); bounty hunter (if Wanted, ≤ −40, with any lawful faction); faction hunters (if bounty).
 Shadow Brokers can slip patrols; a ghost field halves patrol and hunter encounters.
 **FLT-5** Corsair/scavenger hail: they let the player go if standing ≥ +25, a Red Sun flag (corsairs) or membership. Otherwise:
 fight, sell them your arms at 1.5× base, dump half your cargo, or pay 20% of credits (min ₵300) tribute.
@@ -440,11 +441,11 @@ Verified by running the game headlessly unless marked *(code reading)*.
 |---|---|---|---|---|
 | ID | Status | Finding | Fix |
 |---|---|---|---|
-| DEF-1 | **Fixed** (2026-12-06, not yet published) | Buying then selling back at the same port made money once the trade bonus passed 5%: worst case +₵10,513 per 30 rogue AI cores at Calyx Observatory with Trading 10. Syndicate members and rank-2 Shadow Brokers could also sell contraband back to the haven that sold it at +15–25%. | Tapered trade bonus (ECO-2), fence bonuses only where banned (ECO-2a), buy-back invariant (ECO-2b). Verified: every good × port × Trading 0/3/5/8/10 now loses on a round trip (best case −₵12). |
-| DEF-2 | **Fixed** | Loading a save reset 5 convictions to 4, dodging the prison ending. | Removed the reset from `ACT.cont`. Verified: 5 stays 5 after reload. |
-| DEF-3 | **Fixed** | Finales fail by running out of time, and expiry took the generic tier-V path (−20 and a confrontation) instead of the intended "another chance at −10". The dedicated `c.failed&&c.fin` branch in `dock()` was also unreachable. | Finale expiry in `passDays` and the `dock()` branch both cost −10, keep the finale step and skip the confrontation. Verified on both paths. |
-| DEF-4 | **Fixed** | Continue cleared every mission board, so reloading rerolled today's missions. | Boards are kept; only boards holding pre-migration contract shapes are dropped. Verified. |
-| DEF-5 | **Fixed** | Dead code in `gameOver()` and a no-op in `ACT.sell`. | Removed. Death still ends in the epilogue (verified). |
+| DEF-1 | **Fixed** (published 2026-12-07, `1796606199-9c75`) | Buying then selling back at the same port made money once the trade bonus passed 5%: worst case +₵10,513 per 30 rogue AI cores at Calyx Observatory with Trading 10. Syndicate members and rank-2 Shadow Brokers could also sell contraband back to the haven that sold it at +15–25%. | Tapered trade bonus (ECO-2), fence bonuses only where banned (ECO-2a), buy-back invariant (ECO-2b). Verified: every good × port × Trading 0/3/5/8/10 now loses on a round trip (best case −₵12). |
+| DEF-2 | **Fixed** (published 2026-12-07, `1796606199-9c75`) | Loading a save reset 5 convictions to 4, dodging the prison ending. | Removed the reset from `ACT.cont`. Verified: 5 stays 5 after reload. |
+| DEF-3 | **Fixed** (published 2026-12-07, `1796606199-9c75`) | Finales fail by running out of time, and expiry took the generic tier-V path (−20 and a confrontation) instead of the intended "another chance at −10". The dedicated `c.failed&&c.fin` branch in `dock()` was also unreachable. | Finale expiry in `passDays` and the `dock()` branch both cost −10, keep the finale step and skip the confrontation. Verified on both paths. |
+| DEF-4 | **Fixed** (published 2026-12-07, `1796606199-9c75`) | Continue cleared every mission board, so reloading rerolled today's missions. | Boards are kept; only boards holding pre-migration contract shapes are dropped. Verified. |
+| DEF-5 | **Fixed** (published 2026-12-07, `1796606199-9c75`) | Dead code in `gameOver()` and a no-op in `ACT.sell`. | Removed. Death still ends in the epilogue (verified). |
 | DEF-6 | Open (risk) | Save format is fixed at `v:1`; migrations are an ad-hoc chain inside `ACT.cont`. Any field rename or new required field needs care (TEC-6). | — |
 
 Balance note for DEF-1: high-skill traders now earn less per trade than before (Trading 10 bonus 3.8% each way instead of 12%,
