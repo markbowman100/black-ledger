@@ -455,7 +455,7 @@ Findings: the first month is about 20% slower; late income is 40% (no role) to 6
 Merchant runaway (its bonus reached 21%, past the 10% spread). The Merchant role still roughly doubles a trader's result.
 The main pacing drag is the Mule plateau: Trading reaches 5–8 by day 40 but the 20-unit hold caps income at about ₵450/day
 until the ₵48,000 Bulkhead Hauler. Simulated options: Bulkhead at ₵36,000 leaves the Mule ~20 days sooner and lifts day-150
-results +12% profit / +31% median net worth (no role), +9% / +14% (Merchant). Raising the bonus ceiling to 4.5% changed
+results +12% profit / +35% median net worth (no role), +9% profit / +22% net worth (Merchant). Raising the bonus ceiling to 4.5% changed
 little (+6% profit) and added variance. Trading levels above 7 add only 0.3% to the bonus.
 
 ## 17. Open questions (intent unclear from the code)
