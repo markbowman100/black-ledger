@@ -786,13 +786,13 @@ function arrive(){$('#cargo').hidden=true;
  S.prev=from;S.loc=to;S.stats.trips++;passDays(days);
  if(isR('merchant',2)){const inc=days*2*(250+80*S.skills.trade);S.credits+=inc;note(`Your trade haulers earned ${cr(inc)} while you travelled.`)}
  startFlight(to,null,{arrive:from});if(ff){F.ff=ff;F.ffOut=ffOut}
- const s=SYSM[to],f=s.f,blk=dockBlock(to);
+ const s=SYSM[to],f=s.f,blk=dockBlock(to);F.arrFx={t:0,days,blk:!!blk};
  toast(`Arrived in ${s.name} space after ${days} day${days>1?'s':''} in transit.${blk?'':' Fly to the station and dock (L).'}`);
  if(conv)toast('The convoy freighter peels off toward the station. Escort complete: collect your pay when you dock.');
  if(!blk)return;
  const hostile=S.rep[f]<=-50;if(hostile&&WARSHIP[f]){const n=2+(s.strict>.6?1:0);for(let i=0;i<n;i++){const x=spawnShip(WARSHIP[f],f,R()*6.3,650+R()*200);x.name=`${fs(f)} security`;hostilize(x)}}
  const canGo=vis().some(x=>x.id!==to&&!dockBlock(x.id)&&fuelCost(dist(to,x.id))<=S.fuel),alt=canGo?null:nearestSafe(to,from);
- modal('Docking refused',`<p>${esc(s.name)} traffic control: ${esc(blk)}${hostile?' Security ships are launching to intercept you.':''}</p><p class="mut">${canGo?`Plot a course to another port and jump out.${F.station?' Fly too close to the station and it will open fire.':''}`:`You don’t have the fuel to reach a port that will take you. Your drive can run on reserve fuel as far as ${esc(SYSM[alt].name)}.`}</p>`,
+ F.arrFx.after=()=>modal('Docking refused',`<p>${esc(s.name)} traffic control: ${esc(blk)}${hostile?' Security ships are launching to intercept you.':''}</p><p class="mut">${canGo?`Plot a course to another port and jump out.${F.station?' Fly too close to the station and it will open fire.':''}`:`You don’t have the fuel to reach a port that will take you. Your drive can run on reserve fuel as far as ${esc(SYSM[alt].name)}.`}</p>`,
   [canGo?{label:'Plot a course',cls:'pri',fn:()=>openPlot()}:{label:`Set course for ${SYSM[alt].name} on reserve fuel`,cls:'pri',fn:()=>plotCourse(alt,1)},{label:'Stay in local space'}])}
 function nearestSafe(from,prefer){const ok=x=>x!==from&&!dockBlock(x);
  if(prefer&&ok(prefer))return prefer;const c=vis().filter(x=>ok(x.id)).sort((a,b)=>dist(from,a.id)-dist(from,b.id))[0];if(c)return c.id;
@@ -1428,7 +1428,7 @@ function spawnStrike(c){const t=c.tier,D=TM.d[t-1],an=R()*6.3,left=c.need-c.have
  else if(k==='admiral'){mk('dread','concord',an,800,{target:1,name:c.boss,hostile:1});for(let i=0;i<2;i++)mk('cutter','concord',an+(i?.4:-.4),720,{hostile:1});for(let i=0;i<2;i++)mk('wing','concord',an+(i?.7:-.7),700,{name:'Honour guard',hostile:1});toast(`${c.boss}’s flagship and honour guard. No way back after this.`)}}
 function broadside(){if(!has('broadside')||F.bsCool>0)return;const p=F.p,st=stats();for(let i=0;i<18;i++){const a=i/18*Math.PI*2;F.bul.push({x:p.x+Math.cos(a)*st.size,y:p.y+Math.sin(a)*st.size,vx:Math.cos(a)*620+p.vx,vy:Math.sin(a)*620+p.vy,l:1,d:st.dmg*1.2,o:'d',t:'exp'})}F.bsCool=8;toast('Broadside!')}
 function callPatrol(){if(!isR('admiral',2)||F.called)return;F.called=1;for(let i=0;i<2;i++)spawnAlly('cutter','concord','Concord cutter');toast('A Concord patrol answers the Admiral’s call.')}
-function openCargo(){if(!F||F.dead||(F.paused&&$('#cargo').hidden))return;F.paused=true;for(const k in K)K[k]=false;drawCargo();$('#cargo').hidden=false}
+function openCargo(){if(!F||F.dead||F.warp||(F.paused&&$('#cargo').hidden))return;F.paused=true;for(const k in K)K[k]=false;drawCargo();$('#cargo').hidden=false}
 function closeCargo(){$('#cargo').hidden=true;if(F&&$('#modal').hidden)F.paused=false}
 function drawCargo(){const st=stats(),p=F.p,u=used(),cp=cap();
  const rows=Object.keys(S.cargo).sort((a,b)=>G[b].base-G[a].base).map(g=>{const q=S.cargo[g],res=S.reserved[g]||0,free=q-res,c=S.cost[g];
@@ -1445,7 +1445,7 @@ function jettison(g,n){const res=S.reserved[g]||0,free=(S.cargo[g]||0)-res,q=n==
  removeCargo(g,q);F.pods.push({x:p.x+Math.cos(b)*(stats().size+14),y:p.y+Math.sin(b)*(stats().size+14),vx:p.vx*.6+Math.cos(b)*90,vy:p.vy*.6+Math.sin(b)*90,g,q,t:0,a:R()*6,war:null,own:1});
  toast(`Dumped ${q} × ${G[g].name}.`);drawCargo()}
 function courseSched(from,to){return[{at:.05},...(R()<.5+routeDanger(from,to)*.3?[{at:.5}]:[]),...((S.bounties||[]).length&&R()<.5?[{at:.7,force:'bounty'}]:[])]}
-function openPlot(){if(!F||F.dead||F.escape||(F.paused&&$('#cargo').hidden))return;F.paused=true;for(const k in K)K[k]=false;drawPlot();$('#cargo').hidden=false}
+function openPlot(){if(!F||F.dead||F.escape||F.warp||(F.paused&&$('#cargo').hidden))return;F.paused=true;for(const k in K)K[k]=false;drawPlot();$('#cargo').hidden=false}
 function drawPlot(){$('#cargo').innerHTML=`<div class="panel wide" role="dialog" aria-label="Plot a course"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Navigation</h2><button data-a="cargoClose">Back to the helm · N</button></div>${pNav(true)}</div>`;
  const mw=document.querySelector('#cargo .map .mw');if(mw&&mw.scrollWidth>mw.clientWidth+4){const h=SYSM[navSel&&navSel!==F.from?navSel:F.from];mw.scrollLeft=h.x/1440*mw.scrollWidth-mw.clientWidth/2;mw.scrollTop=h.y/920*mw.scrollHeight-mw.clientHeight/2}}
 function plotCourse(id,forced){if(!F||F.to)return;const fc=fuelCost(dist(F.from,id));if(!forced&&(fc>S.fuel||dockBlock(id)))return;const paid=Math.min(fc,S.fuel);S.fuel-=paid;F.to=id;F.days=travelDays(dist(F.from,id));F.charge=0;F.sched=courseSched(F.from,id);F.paid=paid;navSel=id;contractFlight(F.from,id);closeCargo();toast(`Course set for ${SYSM[id].name}. Jump drive charging.`)}
@@ -1497,7 +1497,7 @@ function updStation(dt){const st=F.station;if(!st||!st.init||st.dead)return;cons
   if(w.k==='msl'){for(let j=0;j<2;j++)F.mis.push({x:m.x,y:m.y,a:Math.atan2(best.y-m.y,best.x-m.x)+(j-.5)*.5,t:0,tg:best.o,d:w.d,own:'n'});st.tc[i]=w.cd*(.85+R()*.3);return}
   const tt=bd/w.v,a=Math.atan2(best.y+best.vy*tt-m.y,best.x+best.vx*tt-m.x)+(R()-.5)*w.sp;F.bul.push({x:m.x,y:m.y,vx:Math.cos(a)*w.v,vy:Math.sin(a)*w.v,l:w.rng/w.v,d:w.d,o:'n',t:w.t,c:w.c,r:w.r||0});st.tc[i]=w.cd*(.85+R()*.3)});
  const W=WARSHIP[st.f];if(W){st.waveCD-=dt;if(st.waveCD<=0){st.waveCD=40;const live=F.ships.filter(x=>x.stDef&&!x.dead).length;for(let i=0;i<Math.min(2,6-live);i++){const x=spawnShip(W,st.f,0,600);{const a=R()*6.3;x.x=st.x+Math.cos(a)*480;x.y=st.y+Math.sin(a)*240}x.stDef=1;x.name=`${fs(st.f)} station defence`;hostilize(x)}if(live<6)toast(`${st.name} launches defence ships.`)}}}
-function tryDock(){if(!F||F.dead||!F.station)return;const p=F.p,st=F.station,d=Math.hypot(p.x-st.x,p.y-st.y);
+function tryDock(){if(!F||F.dead||!F.station||F.warp||(F.arrFx&&F.arrFx.t<WTUN()))return;const p=F.p,st=F.station,d=Math.hypot(p.x-st.x,p.y-st.y);
  if(st.hostile){toast('The station is firing on you. Nobody is giving you a berth.');return}
  if(d>620){toast('Too far from the station to dock. Fly closer.');return}
  if(F.ships.some(x=>x.hostile&&x.mode==='attack'&&Math.hypot(x.x-p.x,x.y-p.y)<600)){toast('Docking clamps won’t engage with hostiles this close.');return}
@@ -1596,7 +1596,30 @@ function useAb(k){if(!F||F.dead||F.paused)return;const ab=F.ab,st=stats();
  if(k==='shr'){if(!has('shregen'))return;if(ab.shr)return toast('Shield regenerator spent for this fight');if(S.ship.sh>=st.maxSh)return toast('Shields are already full');ab.shr=1;ab.shrT=1.5;F.p.shT=9;toast(`Shield regenerator: +${Math.round(st.shrP*100)}% shields`);return}}
 function hurtPlayer(d,t){const st=stats();d*=st.taken;F.p.shT=0;const o={sh:S.ship.sh,hull:S.ship.hull},r=applyDmg(o,d,t,st.res);S.ship.sh=o.sh;S.ship.hull=o.hull;if(r.sh>0)F.p.hitS=.15;if(r.hu>0){F.p.hitH=.2;F.shake=Math.max(F.shake||0,Math.min(8,2+r.hu*.35))}if(t==='emp')F.p.hitS=.4;
  if(S.ship.hull<=0&&!F.dead){F.dead=true;boom(F.p.x,F.p.y,120,'#ff7a3d')}}
-function tryJump(){if(!F.to){toast('No course set. Press N to plot one.');return}if(F.charge>=1&&!F.dead){const hot=F.ships.some(s=>s.hostile&&s.mode==='attack');skillXP('pilot',35+(hot?35:0));if(hot)note('Jumped out under fire. Piloting practice.');arrive()}}
+function tryJump(){if(F.warp)return;if(!F.to){toast('No course set. Press N to plot one.');return}if(F.charge>=1&&!F.dead){const hot=F.ships.some(s=>s.hostile&&s.mode==='attack');skillXP('pilot',35+(hot?35:0));if(hot)note('Jumped out under fire. Piloting practice.');startWarp()}}
+/* JUMP SEQUENCE. Out (at the source, gameplay frozen): a rift tears open ahead, the ship dives in, the screen flashes.
+   Then arrive() switches systems and the arrival plays: a hyperspace tunnel, an exit rift behind the ship, stars
+   slowing from streaks to points, and a title card naming the system and the station's distance.
+   Reduced motion: a short fade out and in, and the title card. */
+const WOUT=()=>RM.matches?.35:1.05,WTUN=()=>RM.matches?0:.7;
+function startWarp(){if(!F||F.warp)return;$('#cargo').hidden=true;const p=F.p;F.warp={t:0,sx:p.x,sy:p.y,a:p.a,rx:p.x+Math.cos(p.a)*200,ry:p.y+Math.sin(p.a)*200};p.vx=p.vy=0;for(const k in K)K[k]=false}
+function warpStep(dt){const w=F.warp,p=F.p;w.t+=dt;if(!RM.matches){const k=clamp((w.t-.38)/.62,0,1),e=k*k*k;p.x=w.sx+Math.cos(w.a)*210*e;p.y=w.sy+Math.sin(w.a)*210*e;p.a=w.a;p.thr=1}
+ if(w.t>=WOUT())arrive()}
+/* A rift: a glowing tear in space, perpendicular to heading a, opening 0..1 */
+function drawRift(c,x,y,a,open,t){if(open<=0)return;const ry=110*open,rx=10+18*open;c.save();c.translate(x,y);c.rotate(a);c.globalCompositeOperation='lighter';
+ glowAt(c,'#5fd0dc',0,0,ry*1.5);glowAt(c,'#9b7bff',0,0,ry*.9);
+ c.beginPath();for(let i=0;i<=40;i++){const q=i/40*Math.PI*2,j=1+.12*Math.sin(q*7+t*18)+.07*Math.sin(q*13-t*25);c.lineTo(Math.cos(q)*rx*j,Math.sin(q)*ry*j)}c.closePath();
+ const g=c.createRadialGradient(0,0,0,0,0,ry);g.addColorStop(0,'#ffffff');g.addColorStop(.25,'#bff4ff');g.addColorStop(.6,'#5fd0dc88');g.addColorStop(1,'#7a4dff00');c.fillStyle=g;c.fill();
+ c.strokeStyle='rgba(235,250,255,.9)';c.lineWidth=2;c.stroke();
+ c.strokeStyle='rgba(155,123,255,.6)';c.lineWidth=1;for(let i=0;i<5;i++){const yy=(i/4-.5)*ry*1.6;c.beginPath();c.moveTo(-rx*.4,yy);c.quadraticCurveTo(rx*1.6,yy+Math.sin(t*9+i)*12,rx*4+i*6,yy*1.15);c.stroke()}
+ c.restore()}
+/* Full-screen hyperspace tunnel: streaks rushing out from the centre */
+function drawTunnel(c,W,H,t,alpha){c.save();c.globalAlpha=alpha;c.fillStyle='#03060d';c.fillRect(0,0,W,H);c.globalCompositeOperation='lighter';
+ const cx0=W/2,cy0=H/2,M=Math.hypot(W,H)*.6,r=rng('tunnel');
+ const cg=c.createRadialGradient(cx0,cy0,0,cx0,cy0,M);cg.addColorStop(0,'#5fd0dc55');cg.addColorStop(.3,'#7a4dff22');cg.addColorStop(1,'#00000000');c.fillStyle=cg;c.fillRect(0,0,W,H);
+ c.lineCap='round';for(let i=0;i<170;i++){const ang=r()*6.283,off=r(),sp=.9+r()*1.4,k=((t*sp+off)%1),d0=k*k*M,d1=Math.min(M,d0+20+k*k*M*.35),col=i%5===0?'155,123,255':i%3===0?'255,255,255':'159,227,255';
+  c.strokeStyle=`rgba(${col},${(.25+.75*k)*alpha})`;c.lineWidth=.6+k*2.4;c.beginPath();c.moveTo(cx0+Math.cos(ang)*d0,cy0+Math.sin(ang)*d0);c.lineTo(cx0+Math.cos(ang)*d1,cy0+Math.sin(ang)*d1);c.stroke()}
+ glowAt(c,'#ffffff',cx0,cy0,60);c.restore()}
 function fire(){const p=F.p,st=stats(),n=st.guns;p.cool=st.rof;if(!n)return;for(let i=0;i<n;i++){const off=(i-(n-1)/2)*.07,a=p.a+off;
  F.bul.push({x:p.x+Math.cos(p.a)*16+Math.cos(p.a+Math.PI/2)*(i-(n-1)/2)*6,y:p.y+Math.sin(p.a)*16+Math.sin(p.a+Math.PI/2)*(i-(n-1)/2)*6,vx:Math.cos(a)*700+p.vx,vy:Math.sin(a)*700+p.vy,l:1.1,d:st.dmg,o:'p',t:'kin'})}p.cool=st.rof}
 function fireEMP(){if(!F||F.dead)return;const st=stats(),p=F.p;if(!st.empD||F.ecool>0)return;F.bul.push({x:p.x+Math.cos(p.a)*st.size,y:p.y+Math.sin(p.a)*st.size,vx:Math.cos(p.a)*480+p.vx,vy:Math.sin(p.a)*480+p.vy,l:1.4,d:st.empD,o:'p',t:'emp',r:14});F.ecool=3}
@@ -1698,7 +1721,9 @@ function bar(x,y,w,h,v,col){cx.fillStyle='rgba(255,255,255,.1)';cx.fillRect(x,y,
 function draw(){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
  const c=cx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);const p=F.p,now=performance.now(),shk=RM.matches?0:Math.min(9,F.shake||0),sx=shk?(R()-.5)*shk:0,sy=shk?(R()-.5)*shk:0,ox=W/2-p.x+sx,oy=H/2-p.y+sy;
  nebLayer(W,H,F.from,-W*.15+clamp(-p.x*.012,-W*.15,W*.15),-H*.15+clamp(-p.y*.012,-H*.15,H*.15));
+ const wo=F.warp&&!RM.matches?clamp(F.warp.t/WOUT(),0,1):0,wi=F.arrFx&&!RM.matches?clamp(1-(F.arrFx.t-WTUN())/.7,0,1)*(F.arrFx.t>=WTUN()?1:0):0,sl=Math.max(wo*wo*420,wi*wi*380),sa=F.warp?F.warp.a:p.a;
  c.globalCompositeOperation='lighter';
+ if(sl>2){c.lineCap='round';for(const s of F.stars){const X=((s.x-p.x*s.z)%2000+2000)%2000*(W/2000+.0001),Y=((s.y-p.y*s.z)%2000+2000)%2000*(H/2000+.0001),L=sl*(.3+s.z);c.strokeStyle=`rgba(207,232,255,${.25+s.z*.6})`;c.lineWidth=s.z>.8?2:1;c.beginPath();c.moveTo(X,Y);c.lineTo(X-Math.cos(sa)*L,Y-Math.sin(sa)*L);c.stroke()}}
  for(const s of F.stars){const X=((s.x-p.x*s.z)%2000+2000)%2000*(W/2000+.0001),Y=((s.y-p.y*s.z)%2000+2000)%2000*(H/2000+.0001);if(s.z>.85){c.globalAlpha=.35+.25*Math.sin(now/600+s.x);glowAt(c,'#cfe8ff',X,Y,5)}c.globalAlpha=1;c.fillStyle=`rgba(230,225,210,${s.z*.85})`;const z=s.z>.8?2:1;c.fillRect(X,Y,z,z)}
  c.globalCompositeOperation='source-over';
  c.save();c.translate(ox,oy);
@@ -1716,11 +1741,16 @@ function draw(){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight
  for(const dr of F.drones)drawShip(dr.x,dr.y,dr.a,7,'kite','#6fc3ff',false,false);
  c.save();c.globalCompositeOperation='lighter';for(const m of F.mis)glowAt(c,'#ff8a3d',m.x-Math.cos(m.a)*8,m.y-Math.sin(m.a)*8,10);c.restore();
  for(const m of F.mis){c.save();c.translate(m.x,m.y);c.rotate(m.a);c.fillStyle=m.own==='n'?'#ff8a9c':'#ffe3c4';c.fillRect(-5,-1.5,10,3);c.fillStyle='#ff7a3d';c.fillRect(-8,-1,3,2);c.restore()}
+ if(F.warp&&!RM.matches){const w=F.warp,o=clamp(w.t/.38,0,1)*(1-clamp((w.t-.95)/.1,0,1)*.4);drawRift(c,w.rx,w.ry,w.a,o*o*(3-2*o),now/1000)}
+ if(F.arrFx&&!RM.matches&&F.arrFx.t>=WTUN()){const k=(F.arrFx.t-WTUN())/.9,o=k<.25?k/.25:1-clamp((k-.25)/.75,0,1);if(o>0)drawRift(c,p.x-Math.cos(p.a)*60,p.y-Math.sin(p.a)*60,p.a,o,now/1000)}
  if(has('tractor')){c.strokeStyle='rgba(255,79,163,.12)';c.setLineDash([4,8]);c.beginPath();c.arc(p.x,p.y,stats().tractor,0,7);c.stroke();c.setLineDash([])}
- if(!F.dead){const st=stats();if(p.boosting){c.save();c.globalCompositeOperation='lighter';glowAt(c,'#6fc3ff',p.x-Math.cos(p.a)*st.size*1.6,p.y-Math.sin(p.a)*st.size*1.6,st.size*1.4);c.restore()}drawShip(p.x,p.y,p.a,st.size,st.shape,'#ff7a3d',p.thr,p.hitH>0);for(let i=0;i<st.turrets;i++){const ta=p.a+i/st.turrets*Math.PI*2;c.fillStyle='#6fc3ff';c.beginPath();c.arc(p.x+Math.cos(ta)*st.size*.55,p.y+Math.sin(ta)*st.size*.55,2.2,0,7);c.fill()}if(p.hitS>0){c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(111,195,255,${Math.min(1,p.hitS*5)})`;c.lineWidth=3;c.beginPath();c.arc(p.x,p.y,st.size+10,0,7);c.stroke();c.globalAlpha=Math.min(1,p.hitS*3);glowAt(c,'#6fc3ff',p.x,p.y,st.size+22);c.restore()}}
+ if(!F.dead&&!(F.warp&&F.warp.t>WOUT()-.08&&!RM.matches)){const st=stats();if(p.boosting){c.save();c.globalCompositeOperation='lighter';glowAt(c,'#6fc3ff',p.x-Math.cos(p.a)*st.size*1.6,p.y-Math.sin(p.a)*st.size*1.6,st.size*1.4);c.restore()}drawShip(p.x,p.y,p.a,st.size,st.shape,'#ff7a3d',p.thr,p.hitH>0);for(let i=0;i<st.turrets;i++){const ta=p.a+i/st.turrets*Math.PI*2;c.fillStyle='#6fc3ff';c.beginPath();c.arc(p.x+Math.cos(ta)*st.size*.55,p.y+Math.sin(ta)*st.size*.55,2.2,0,7);c.fill()}if(p.hitS>0){c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(111,195,255,${Math.min(1,p.hitS*5)})`;c.lineWidth=3;c.beginPath();c.arc(p.x,p.y,st.size+10,0,7);c.stroke();c.globalAlpha=Math.min(1,p.hitS*3);glowAt(c,'#6fc3ff',p.x,p.y,st.size+22);c.restore()}}
  c.restore();
  if(F.p.hitH>0&&!F.dead){const v=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'rgba(255,40,70,0)');v.addColorStop(1,`rgba(255,40,70,${Math.min(.45,F.p.hitH*2.2)})`);c.fillStyle=v;c.fillRect(0,0,W,H)}
  // HUD
+ if(F.warp){const w=F.warp,T=WOUT();if(RM.matches){c.fillStyle=`rgba(3,6,13,${clamp(w.t/T,0,1)})`;c.fillRect(0,0,W,H)}else{const f=clamp((w.t-(T-.25))/.25,0,1);if(f>0){c.fillStyle=`rgba(225,248,255,${f})`;c.fillRect(0,0,W,H)}}return}
+ if(F.arrFx){const a=F.arrFx,T=WTUN();if(RM.matches){if(a.t<.35){c.fillStyle=`rgba(3,6,13,${1-a.t/.35})`;c.fillRect(0,0,W,H)}}else{if(a.t<T){drawTunnel(c,W,H,a.t,1);const f0=clamp(1-a.t/.18,0,1),f1=clamp((a.t-(T-.15))/.15,0,1);if(f0+f1>0){c.fillStyle=`rgba(225,248,255,${Math.max(f0,f1)})`;c.fillRect(0,0,W,H)}return}
+  const f=clamp(1-(a.t-T)/.22,0,1)*.85;if(f>0){c.fillStyle=`rgba(225,248,255,${f})`;c.fillRect(0,0,W,H)}}}
  const st=stats(),small=W<640;hudPanel(c,8,4,small?182:242,72);c.textAlign='left';c.font='700 14px "Chakra Petch",sans-serif';c.fillStyle='#93a9ad';
  c.fillText('SHIELD',16,24);bar(80,14,small?90:150,10,S.ship.sh/st.maxSh,'#6fc3ff');c.fillText('HULL',16,44);bar(80,34,small?90:150,10,S.ship.hull/st.maxHull,S.ship.hull/st.maxHull<.35?'#ff4f6d':'#5fd39a');
  c.font='600 13px Barlow,sans-serif';c.fillStyle='#ece6d8';c.fillText(`${cr(S.credits)} · cargo ${used()}/${cap()}`,16,66);
@@ -1754,19 +1784,30 @@ function draw(){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight
  {let yy=matchMedia('(pointer:coarse)').matches?H-112:H-12;const tw=Math.min(W-24,640),lh=small?17:19;c.font=`600 ${small?13:14}px Barlow,sans-serif`;
   F.toasts.slice(-(small?3:5)).reverse().forEach((t,i)=>{const a=clamp(7-t.t,0,1)*clamp(t.t*5,0,1)*(1-i*.14);if(a<=0)return;const ls=wrapLines(c,t.m,tw-24),h=ls.length*lh+10;yy-=h;c.globalAlpha=a;hudPanel(c,12,yy,Math.max(...ls.map(l=>c.measureText(l).width))+24,h);c.fillStyle='#ece6d8';ls.forEach((l,j)=>c.fillText(l,24,yy+lh-2+j*lh));yy-=6});c.globalAlpha=1}
  if(!F.dead){let best=null,bd=520;for(const s of F.ships){if(s.hostile||s.ally||!s.T.passive||s.robbed)continue;const d=Math.hypot(s.x-p.x,s.y-p.y);if(d<bd){bd=d;best=s}}
-  if(best){c.textAlign='center';c.fillStyle='#f2c14e';c.font='700 15px "Chakra Petch",sans-serif';c.fillText(`H / HAIL — demand cargo from ${best.name}`,W/2,H/2+60)}}}
+  if(best){c.textAlign='center';c.fillStyle='#f2c14e';c.font='700 15px "Chakra Petch",sans-serif';c.fillText(`H / HAIL — demand cargo from ${best.name}`,W/2,H/2+60)}}
+ if(F.arrFx&&F.arrFx.t>=WTUN()){const a=F.arrFx,k=a.t-WTUN()-.15,al=clamp(k/.45,0,1)*clamp((3.9-k)/.7,0,1);if(al>0){const sy0=H*(small?.4:.28),rise=(1-clamp(k/.6,0,1))*10,st0=F.station,km=st0?Math.round(Math.hypot(p.x-st0.x,p.y-st0.y)/10):0,tc=matchMedia('(pointer:coarse)').matches;
+  c.save();c.globalAlpha=al;c.textAlign='center';const nm=SYSM[F.from].name,big=small?32:48;c.font=`700 ${big}px "Chakra Petch",sans-serif`;const nw=c.measureText(nm).width;
+  const g=c.createLinearGradient(0,sy0-big-40,0,sy0+56);g.addColorStop(0,'rgba(2,7,10,0)');g.addColorStop(.35,'rgba(2,7,10,.55)');g.addColorStop(.75,'rgba(2,7,10,.55)');g.addColorStop(1,'rgba(2,7,10,0)');c.fillStyle=g;c.fillRect(0,sy0-big-40,W,big+96);
+  c.font='600 12px Barlow,sans-serif';c.fillStyle='#5fd0dc';const lab=`ARRIVED · ${a.days} DAY${a.days>1?'S':''} IN TRANSIT`.split('').join(String.fromCharCode(8202));c.fillText(lab,W/2,sy0-big-8+rise);
+  const lw=Math.min(W*.3,nw*.6);c.strokeStyle='rgba(95,208,220,.5)';c.lineWidth=1;c.beginPath();c.moveTo(W/2-lw-c.measureText(lab).width/2-12,sy0-big-12+rise);c.lineTo(W/2-c.measureText(lab).width/2-12,sy0-big-12+rise);c.moveTo(W/2+c.measureText(lab).width/2+12,sy0-big-12+rise);c.lineTo(W/2+lw+c.measureText(lab).width/2+12,sy0-big-12+rise);c.stroke();
+  c.font=`700 ${big}px "Chakra Petch",sans-serif`;c.fillStyle='#ece6d8';c.shadowColor='rgba(95,208,220,.6)';c.shadowBlur=18;c.fillText(nm,W/2,sy0+rise);c.shadowBlur=0;
+  c.font=`600 ${small?14:16}px Barlow,sans-serif`;c.fillStyle=a.blk?'#ff4f6d':'#d9d1c1';c.fillText(a.blk?'Traffic control is refusing you a berth':`${nm} station ${km} km ahead · fly in and dock (${tc?'tap DOCK':'L'})`,W/2,sy0+30+rise,W-32);
+  c.restore()}}}
 let last=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!F)return;
  if(F&&F.shake)F.shake=Math.max(0,F.shake-dt*28);
- if(F.dead){F.deadT+=dt;updParts(dt);if(F.deadT>1.8&&!F.over){F.over=1;gameOver()}}else if(!F.paused)update(dt);if(F)draw()}
+ if(F.dead){F.deadT+=dt;updParts(dt);if(F.deadT>1.8&&!F.over){F.over=1;gameOver()}}else if(F.warp)warpStep(dt);else if(!F.paused&&!(F.arrFx&&F.arrFx.t<WTUN()))update(dt);
+ if(F&&F.arrFx)arrStep(dt);if(F)draw()}
+function arrStep(dt){const a=F.arrFx,was=a.t;a.t+=dt;if(was<WTUN()&&a.t>=WTUN()&&!RM.matches)F.shake=Math.max(F.shake||0,5);
+ if(a.after&&a.t>=WTUN()+.9){const f=a.after;a.after=null;f()}if(a.t>WTUN()+4.2)F.arrFx=null}
 requestAnimationFrame(loop);
 function gameOver(){const hunted=F.ships.some(x=>x.hostile&&Object.values(HUNTN).includes(x.name));epilogue(hunted?'hunted':'lost',{from:SYSM[F.from].name,to:F.to?SYSM[F.to].name:'the open space around it'});}
 const KM={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'fire',KeyJ:'jump',KeyH:'hail',KeyB:'broad',KeyC:'call',KeyF:'msl',KeyE:'emp',ShiftLeft:'boost',ShiftRight:'boost',KeyR:'nano',KeyQ:'shr'};
 addEventListener('keydown',e=>{if(F&&!F.dead&&$('#modal').hidden&&(e.code==='KeyI'||e.code==='KeyN'||(e.code==='Escape'&&!$('#cargo').hidden))){e.preventDefault();if(e.repeat)return;if(!$('#cargo').hidden)closeCargo();else if(e.code==='KeyN')openPlot();else if(e.code==='KeyI')openCargo();return}
- if(F&&!F.dead&&!F.paused&&$('#modal').hidden&&e.code==='KeyL'){e.preventDefault();if(!e.repeat)tryDock();return}const k=KM[e.code];if(!k||!F||F.paused||!$('#modal').hidden)return;e.preventDefault();if(e.repeat&&['hail','jump','broad','call','msl','emp','boost','nano','shr'].includes(k))return;K[k]=true;if(['boost','nano','shr'].includes(k))useAb(k);if(k==='hail')demand();if(k==='jump')tryJump();if(k==='broad')broadside();if(k==='call')callPatrol();if(k==='msl')fireMissiles();if(k==='emp')fireEMP()});
+ if(F&&!F.dead&&!F.paused&&$('#modal').hidden&&e.code==='KeyL'){e.preventDefault();if(!e.repeat)tryDock();return}const k=KM[e.code];if(!k||!F||F.paused||F.warp||!$('#modal').hidden)return;e.preventDefault();if(e.repeat&&['hail','jump','broad','call','msl','emp','boost','nano','shr'].includes(k))return;K[k]=true;if(['boost','nano','shr'].includes(k))useAb(k);if(k==='hail')demand();if(k==='jump')tryJump();if(k==='broad')broadside();if(k==='call')callPatrol();if(k==='msl')fireMissiles();if(k==='emp')fireEMP()});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)K[k]=false});addEventListener('blur',()=>{for(const k in K)K[k]=false});
 if(matchMedia('(pointer:coarse)').matches)$('#touch').style.display='flex';
 for(const b of document.querySelectorAll('#touch [data-k]')){const k=b.dataset.k;
- b.addEventListener('pointerdown',e=>{e.preventDefault();if(!F||F.paused)return;K[k]=true;if(k==='hail')demand();if(k==='jump')tryJump();if(k==='broad')broadside();if(k==='call')callPatrol();if(k==='msl')fireMissiles();if(k==='emp')fireEMP();if(['boost','nano','shr'].includes(k))useAb(k)});
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(!F||F.paused||F.warp)return;K[k]=true;if(k==='hail')demand();if(k==='jump')tryJump();if(k==='broad')broadside();if(k==='call')callPatrol();if(k==='msl')fireMissiles();if(k==='emp')fireEMP();if(['boost','nano','shr'].includes(k))useAb(k)});
  for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>K[k]=false)}
 
 /* ---------- BOOT ---------- */

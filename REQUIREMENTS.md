@@ -165,6 +165,13 @@ facing the station. They fly in and dock manually (L / DOCK, within 62 km, no at
 not on arrival. Local encounters can find a player who lingers (first roll after 20–35 s). The HUD shows the distance to the
 station, and an edge arrow points to it while it is off-screen. Escort contracts are judged at the jump (convoy alive →
 done, paid on docking). Allies jump with the player; a false transponder stays active until the next dock.
+**TRV-4b Jump sequence** (`startWarp`, `warpStep`, `arrStep`): pressing J with a charged drive starts a 1.05 s warp-out
+at the source with gameplay frozen: a rift tears open 200 units ahead, stars streak, the ship dives in and the screen
+flashes; then `arrive()` runs. The arrival plays a 0.7 s hyperspace tunnel (no control, no docking), an exit rift behind
+the ship, stars slowing from streaks to points, and a title card for about 4 s: "Arrived · N days in transit", the
+system name, and the station's distance with the dock key (or "Traffic control is refusing you a berth"). A refused-berth
+dialog waits until 0.9 s after the tunnel. During the warp-out, jumping, docking, the cargo and course panels and flight
+controls are ignored. Reduced motion: a 0.35 s fade out, a 0.35 s fade in and the title card; no streaks or rifts.
 **TRV-5** Docking can be refused (`dockBlock`): the station is razed or being refitted after capture; the player is Hostile
 (≤ −50); or the port has a standing requirement. A refused berth is announced on arrival in a modal: plot a course elsewhere,
 or stay in local space (getting within 150 km starts the station's 15 s "leave or we fire" countdown). Hostile players also
@@ -397,7 +404,7 @@ letter-spacing; numbers use Chakra Petch. Disabled buttons are transparent with 
   docked banner.
 - Icons: line icons for the 12 goods (market, cargo panel) and the 9 factions (banner tag, route card, Factions strip,
   Captain standings).
-**UX-10** Motion: screen shake on hull hits and nearby explosions, credits counting to their new value, dialogs and
+**UX-10** Motion: the jump sequence (TRV-4b), screen shake on hull hits, nearby explosions and jump exits, credits counting to their new value, dialogs and
 the cargo panel easing in, the panel fading on tab change, the radar sweep. Players who set reduced motion get none
 of these (values change instantly).
 

@@ -27,6 +27,9 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
   each of the 12 economy types has its own station silhouette (in flight and on the docked banner); line icons for
   goods and factions; credits count up or down; dialogs and tabs ease in; new title emblem. Drawing cost per frame is
   unchanged (about 0.8 ms in the test browser). Reduced-motion players get no shake or animation.
+- 2026-12-06 · Jump sequence (TRV-4b): a rift opens ahead and the ship dives in, stars streak, a hyperspace tunnel,
+  you exit through a rift at the destination, and a title card announces the system and the station's distance.
+  A refused berth is announced after the title instead of over the tunnel.
 
 ## Published
 - (nothing yet)
