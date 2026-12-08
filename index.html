@@ -533,9 +533,11 @@ function dockEvents(){const f=SYSM[S.loc].f;S.seenTier=S.seenTier||{};
 
 /* ---------- FACTION CONFLICTS ---------- */
 const RIVALRIES=[['concord','red',.9,'feud'],['concord','vey',.6,'trade'],['helix','vey',.5,'trade'],['helix','free',.5,'trade'],['concord','free',.4,'trade'],['red','iron',.6,'feud'],['ash','iron',.7,'feud'],['ash','helix',.5,'feud'],['orr','choir',.5,'trade'],['choir','vey',.6,'feud'],['orr','helix',.5,'trade'],['red','free',.4,'feud'],['vey','red',.3,'feud'],['iron','concord',.3,'trade'],['choir','free',.3,'trade'],['kolva','helix',.6,'trade'],['unb','helix',.8,'feud'],['lat','orr',.6,'feud'],['lat','helix',.6,'trade'],['lat','vey',.5,'feud'],['cov','free',.5,'trade'],['drift','ash',.5,'feud'],['unb','vey',.2,'trade']];
-const CTYPE={trade:{n:'Trade war',d:'Embargoes and tariffs. Customs tighten and some goods get scarce.'},feud:{n:'Blood feud',d:'Raids and reprisals. Routes turn dangerous; medicine, arms, stims and food get pricey.'},war:{n:'Open war',d:'Fleets clash in the lanes. Everything near the front costs more and every route is a battlefield.'}};
+const CTYPE={trade:{n:'Trade war',d:'Embargoes and tariffs. Customs tighten and some goods get scarce.'},feud:{n:'Blood feud',d:'Raids and reprisals. Routes turn dangerous; medicine, arms, stims and food get pricey.'},war:{n:'Open war',d:'Fleets clash in the lanes. Every good near the front costs more, water, food, medicine and arms most of all, and every route is a battlefield.'}};
 const WARSHIP={concord:'cutter',helix:'cutter',free:'cutter',orr:'cutter',choir:'cutter',iron:'merc',red:'raider',vey:'raider',ash:'scav',drift:'cutter',kolva:'cutter',cov:'cutter',unb:'cutter',lat:'cutter'};
 const FEUDGOODS=['meds','arms','stims','food'];
+/* In open war and the Great War every good costs more: these core goods take the full rise, everything else WAR_REST of it. */
+const WARCORE=['water','food','meds','arms','stims'],WAR_REST=.5;
 /* Relations between factions (−100…100). Low relations breed conflicts; high relations make allies. */
 const ALLIES=[['concord','helix',55],['helix','iron',20],['free','orr',20],['concord','choir',20],['red','ash',15],['vey','orr',-5],['unb','free',30],['unb','lat',40],['cov','choir',25],['drift','vey',20],['kolva','red',15],['drift','free',15]];
 const pkey=(a,b)=>a<b?a+'|'+b:b+'|'+a;
@@ -547,7 +549,7 @@ const allies=f=>Object.keys(FACTIONS).filter(o=>o!==f&&relOf(f,o)>=40);
 const relLabel=v=>v>=40?['Allied','var(--good)']:v>=15?['Friendly','#9ee6b8']:v>-15?['Neutral','var(--mut)']:v>-60?['Tense','var(--warn)']:['Hostile','var(--bad)'];
 function relDrift(){if(!S.rel)return;for(const k in S.rel){const [a,b]=k.split('|'),base=baseRel(a,b),v=S.rel[k];if(v!==base)S.rel[k]=v+(base>v?Math.min(.5,base-v):-Math.min(.5,v-base))}}
 function startConflict(a,b,type){const int=type==='war'?2:1;
- const goods=type==='trade'?[...GOODS.filter(g=>!g.c)].sort(()=>R()-.5).slice(0,rint(2,3)).map(g=>g.id):type==='feud'?FEUDGOODS:[...FEUDGOODS,...GOODS.filter(g=>!g.c&&!FEUDGOODS.includes(g.id)).sort(()=>R()-.5).slice(0,2).map(g=>g.id)];
+ const goods=type==='trade'?[...GOODS.filter(g=>!g.c)].sort(()=>R()-.5).slice(0,rint(2,3)).map(g=>g.id):type==='feud'?FEUDGOODS:WARCORE.slice();
  const dur=type==='war'?rint(18,30):type==='feud'?rint(5,10):rint(8,16);
  const c={id:uid(),a,b,type,int,goods,mult:type==='trade'?1.4:type==='feud'?1.55:1.75,start:S.day,until:S.day+dur};S.conflicts.push(c);addRel(a,b,-10);
  note(`${CTYPE[type].n}: ${fn(a)} and ${fn(b)}. ${CTYPE[type].d} Expected to last until about day ${c.until}.`);return c}
@@ -574,7 +576,13 @@ function conflictsNear(sid){return (S.conflicts||[]).filter(c=>zoneOf(c).near.ha
 /* War prices start at 25% strength and build to full strength ~70% of the way through (30 days for the Great War). */
 function warK(c){const len=c.gw?30:Math.max(4,(c.until-c.start)*.7);return clamp(.25+.75*(S.day-c.start)/len,.25,1)}
 const warMult=c=>1+(c.mult-1)*warK(c);
-function conflictMult(sid,gid){let m=1;for(const c of conflictsAt(sid))if(c.goods.includes(gid))m*=warMult(c);for(const c of conflictsNear(sid))if(c.goods.includes(gid))m*=1+(warMult(c)-1)*NEAR_K;return m}
+const goodK=(c,gid)=>c.type==='war'?(WARCORE.includes(gid)?1:WAR_REST):(c.goods.includes(gid)?1:0);
+function conflictMult(sid,gid){let m=1;for(const c of conflictsAt(sid))m*=1+(warMult(c)-1)*goodK(c,gid);for(const c of conflictsNear(sid))m*=1+(warMult(c)-1)*goodK(c,gid)*NEAR_K;return m}
+/* Sentence for the conflicts card: which goods cost more and how far prices are still climbing. */
+function warGoodsText(c){const v=warMult(c)-1,top=c.mult-1,peak=warK(c)>=1;
+ if(c.type==='war')return `Prices up ${pct(v)} on water, food rations, medicine, military arms and combat stims${peak?'':` (climbing toward ${pct(top)})`}, and ${pct(v*WAR_REST)} on every other good${peak?'':` (toward ${pct(top*WAR_REST)})`}`;
+ const L=c.goods.map(g=>G[g].name.toLowerCase());
+ return `Prices up ${pct(v)} on ${L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0]}${peak?' (at their peak)':`, climbing toward ${pct(top)}`}`}
 const czDanger=sid=>Math.max(0,...conflictsAt(sid).map(c=>c.type==='trade'?.08:.22*c.int),...conflictsNear(sid).map(c=>c.type==='trade'?.03:.09*c.int));
 const enemyOf=(c,f)=>c.a===f?c.b:c.a;
 function conflictText(c){return `${CTYPE[c.type].n}: ${fs(c.a)} vs ${fs(c.b)}`}
@@ -615,7 +623,7 @@ function applyOwners(){for(const x of SYS)x.f=x.f0;for(const[k,f]of Object.entri
 function gwDay(){const g=S.gw;if(!g)return;
  if(g.state==='pending'){if(!g.warned&&S.day>=g.start-20){g.warned=1;note('Comm relay: the blocs are arming. Concord, Helix and the Pale Choir are drawing up a Coalition; the Free Crews, the Syndicate and Ashfall answer with an Uprising. Analysts give it three weeks before the shooting starts.')}
   if(S.day>=g.start){g.state='active';g.end=S.day+60;S.conflicts=(S.conflicts||[]).filter(c=>!FRONTS.some(([a,b])=>[c.a,c.b].includes(a)&&[c.a,c.b].includes(b)));
-   for(const[a,b]of FRONTS)S.conflicts.push({id:'gw-'+a,a,b,type:'war',int:2,goods:['meds','arms','stims','food','mach','elec'],mult:1.8,start:S.day,until:99999,gw:1});for(const[jf,jb]of Object.entries(g.join||{}))addFront(jf,jb);
+   for(const[a,b]of FRONTS)S.conflicts.push({id:'gw-'+a,a,b,type:'war',int:2,goods:WARCORE.slice(),mult:1.8,start:S.day,until:99999,gw:1});for(const[jf,jb]of Object.entries(g.join||{}))addFront(jf,jb);
    note(`THE GREAT WAR has begun: ${BLOCN.co} against ${BLOCN.up}. Every front is a battlefield. Your kills, war contracts and supply runs to either side will decide who wins.`)}return}
  if(g.state!=='active')return;if(Math.abs(g.W)<99)g.W=clamp(g.W+(R()-.5)*4,-99,99);
  for(const b of['co','up'])FLIPS[b].forEach(([sid,f],i)=>{const th=i?85:50,hit=b==='co'?g.W>=th:g.W<=-th;if(hit&&!S.own[sid]){S.own[sid]=f;SYSM[sid].f=f;delete S.board[sid];note(`${SYSM[sid].name} has fallen to ${BLOCN[b]}. It now flies ${the_(FACTIONS[f].name)} flag.`)}});
@@ -1168,7 +1176,7 @@ function pCovert(){spyInit();const P=SYSM[S.loc].f,here=SYSM[S.loc].name,b=covBo
  return `<p class="mut small">Nobody here asks who you work for. Everything in this room is deniable: it never needs a commission, and done right, nobody knows it was you.</p><div class="grid" style="margin-top:12px">${hereOps}${intel}${contacts}${susp}</div>${board}`}
 
 function pBar(){const s=SYSM[S.loc],fb=S.fboard[S.loc].list,tip=TIPS[(S.day*7+s.id.charCodeAt(0))%TIPS.length];
- const conflicts=(S.conflicts||[]).length?`<div class="card" style="border-color:#ff4f6d66"><h3>Conflicts across the Expanse</h3>${S.conflicts.map(c=>`<p class="small"><b class="bad">${conflictText(c)}</b> <span class="mut">(${c.gw?`since day ${c.start}, until the Great War ends`:`day ${c.start}–${c.until}`})</span><br>${CTYPE[c.type].d} Prices up ${pct(warMult(c)-1)} on ${c.goods.map(g=>G[g].name.toLowerCase()).join(', ')}${warK(c)<1?` and climbing toward ${pct(c.mult-1)}`:' (at their peak)'} at the front (${[...zoneOf(c).front].filter(id=>vis().some(x=>x.id===id)).map(id=>SYSM[id].name).join(', ')}), about a third as much nearby. ${warE(c)<1?'The fighting is still spreading.':'The war zone has reached its full extent.'}${c.type!=='trade'?' Their ships fight on sight; each one you destroy earns standing with the other side.':' Customs at their ports are tighter.'}</p>`).join('')}</div>`:'';
+ const conflicts=(S.conflicts||[]).length?`<div class="card" style="border-color:#ff4f6d66"><h3>Conflicts across the Expanse</h3>${S.conflicts.map(c=>`<p class="small"><b class="bad">${conflictText(c)}</b> <span class="mut">(${c.gw?`since day ${c.start}, until the Great War ends`:`day ${c.start}–${c.until}`})</span><br>${CTYPE[c.type].d} ${warGoodsText(c)} at the front (${[...zoneOf(c).front].filter(id=>vis().some(x=>x.id===id)).map(id=>SYSM[id].name).join(', ')}), about a third as much nearby. ${warE(c)<1?'The fighting is still spreading.':'The war zone has reached its full extent.'}${c.type!=='trade'?' Their ships fight on sight; each one you destroy earns standing with the other side.':' Customs at their ports are tighter.'}</p>`).join('')}</div>`:'';
  const views=[['free','Freelance work',fb.length],['covert','Covert ops',(S.spyAct||[]).length],['news','News & intel',S.events.length+(S.conflicts||[]).length,S.gw&&S.gw.state==='active']],bv=views.some(v=>v[0]===barView)?barView:'free';
  const chips=`<div class="row chips" role="tablist" style="margin:0 0 14px">${views.map(([k,l,n,al])=>`<button class="sm ${bv===k?'pri':''}" data-a="bview:${k}" aria-pressed="${bv===k}">${l}${n?` <span>${n}</span>`:''}${al&&bv!==k?' <b class="dot"></b>':''}</button>`).join('')}</div>`;
  if(bv==='covert')return chips+pCovert();
@@ -1184,7 +1192,7 @@ const dipReady=f=>(S.dipCD[f]||0)<=S.day;
 function odds(f,diff){const c=channel(f),lead=contact(f)==='leader';return clamp(.4+S.rep[f]/200+S.level*.02+(c==='face'?.15:c==='holo'?0:-.15)+(memOf(f)?.1:0)+(S.role==='broker'||S.role==='merchant'?.05:0)-diff-(lead?.05:0),.05,.95)}
 function addFront(f,b){const opp=Object.keys(FACTIONS).filter(o=>blocOf(o)&&blocOf(o)!==b);if(!opp.length)return;
  const md=o=>Math.min(...SYS.filter(x=>x.f===f).flatMap(x=>SYS.filter(y=>y.f===o).map(y=>Math.hypot(x.x-y.x,x.y-y.y))),9e9),o=opp.sort((a,c)=>md(a)-md(c))[0];
- if(!S.conflicts.some(c=>c.gw&&[c.a,c.b].includes(f)))S.conflicts.push({id:'gw-'+f,a:f,b:o,type:'war',int:2,goods:['meds','arms','stims','food','mach','elec'],mult:1.8,start:S.day,until:99999,gw:1})}
+ if(!S.conflicts.some(c=>c.gw&&[c.a,c.b].includes(f)))S.conflicts.push({id:'gw-'+f,a:f,b:o,type:'war',int:2,goods:WARCORE.slice(),mult:1.8,start:S.day,until:99999,gw:1})}
 const FIXK=['warrant','bounty','unblack'],fixCost=(f,c)=>Math.round(c*(1+(1-trustF(f))));
 /* Trust: gifts, bribes and favors barely move a faction that doesn't know you. 25% effect at standing 0 or below, full effect at +50. */
 const trustF=f=>clamp(.25+.75*Math.max(0,S.rep[f])/50,.25,1),tdays=(f,d)=>Math.max(3,Math.round(d*trustF(f))),tamt=(f,v)=>Math.max(1,Math.round(v*trustF(f)));

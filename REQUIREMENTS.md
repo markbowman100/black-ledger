@@ -414,8 +414,11 @@ play on docking.
 
 **DIP-1 Inter-faction relations** (−100…100) start from base values (alliances such as Concord–Helix +55; rivalries −20 to −74)
 and drift back 0.5/day. Labels: Allied ≥ 40, Friendly ≥ 15, Neutral, Tense, Hostile ≤ −60. Allies send help and resent harm to friends.
-**DIP-2 Conflicts** (max 3 at once, ~7% chance a day, among pairs below −25): trade war (8–16 days, ×1.4 prices, tighter customs),
-blood feud (5–10 days, ×1.55 on medicine/arms/stims/food, fighting on routes), open war (18–30 days, ×1.75). War prices build from 25%
+**DIP-2 Conflicts** (max 3 at once, ~7% chance a day, among pairs below −25): trade war (8–16 days, ×1.4 on 2–3 random legal
+goods, tighter customs), blood feud (5–10 days, ×1.55 on medicine/arms/stims/food, fighting on routes), open war (18–30 days,
+×1.75). In open war and the Great War (×1.8) every good costs more: water, food, medicine, arms and stims (`WARCORE`) take the full
+rise and every other good half of it (`WAR_REST`), so open war gives ×1.75 / ×1.375. Fuel at the front costs +10% (trade war),
++20% (feud) or +40% (open and Great War), and 40% of that nearby. War prices build from 25%
 to full strength over ~70% of the conflict. The war zone grows from one front system per side to 3–4, with a "near the front"
 ring (about a third of the effect). The map marks fronts (red dashes) and nearby systems (yellow dots). Ceasefire +5 relations.
 **DIP-3 Diplomacy** (Factions › Diplomacy) per known faction, through a channel: in person (at their port), hologram (relay fee

@@ -10,7 +10,9 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet published
-- Nothing yet.
+- 2026-12-08 · War prices: open wars and the Great War now raise every good near the front. Water, food, medicine, arms
+  and stims take the full rise (×1.75 open war, ×1.8 Great War) and everything else half of it. Before, only six goods
+  rose (machinery and electronics fully in the Great War; they now rise ×1.4). Trade wars and blood feuds unchanged.
 
 ## Published
 - 2026-12-08 · Version 1796695143-be93 ("Faction speciality modules"):
