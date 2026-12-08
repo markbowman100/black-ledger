@@ -10,13 +10,15 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet published
-- 2026-12-07 · Faction speciality modules: ten factions make a unique module sold only at their ports (Helix smart
-  warheads, Kolva deep-rock plating, Drift Fleet vector thrusters, Lattice co-pilot, Unbound Exodus compartment, Orrery
-  jump calculus, Choir hymnal shield, Syndicate smuggler's lining, Red Sun raider's cycler, Compact war turret). Badged
-  and listed first in the Shipyard, with a Specialities filter. Tuned by combat sim so each beats any single standard
-  module but not two (numbers in REQUIREMENTS SHP-5a).
+- Nothing yet.
 
 ## Published
+- 2026-12-08 · Version 1796695143-be93 ("Faction speciality modules"):
+  - 2026-12-07 · Faction speciality modules: ten factions make a unique module sold only at their ports (Helix smart
+    warheads, Kolva deep-rock plating, Drift Fleet vector thrusters, Lattice co-pilot, Unbound Exodus compartment, Orrery
+    jump calculus, Choir hymnal shield, Syndicate smuggler's lining, Red Sun raider's cycler, Compact war turret). Badged
+    and listed first in the Shipyard, with a Specialities filter. Tuned by combat sim so each beats any single standard
+    module but not two (numbers in REQUIREMENTS SHP-5a).
 - 2026-12-07 · Version 1796670773-2973 ("Faction overhaul, five new factions, safer saves, save codes"):
   - 2026-12-07 · Five new factions: the Drift Fleet, Kolva Commons, Covenant of the Long Voyage, the Unbound and the
     Lattice, each with 2–3 systems (41 in all, map widened), leaders and liaisons with portraits, voice lines, missions,
