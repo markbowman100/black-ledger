@@ -39,4 +39,8 @@ Put test copies, snippets and screenshots in the session scratchpad, not in the 
 - GitHub: `origin` is https://github.com/markbowman100/black-ledger (private; history begins with two early uploads of
   an older build). Commit locally freely, but **push only when the owner asks**. Never force-push or rewrite pushed history.
   The token lives in Windows Credential Manager; never ask for it in chat or write it to a file.
+- The game is also served from a GitHub Pages site built from `main`, so **every push goes live**. Treat a push as a
+  release: push only tested builds. When reporting, say separately whether a change is pushed (live on Pages) and
+  published (live on the artifact).
 - When work finishes, move it in `BACKLOG.md` to "Done, not yet published", and to "Published" after a publish.
+  "Published" there means the artifact.
