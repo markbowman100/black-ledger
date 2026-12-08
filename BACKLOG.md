@@ -4,12 +4,15 @@ Add ideas anywhere in "Ideas" in plain words; no format needed. Then say "let's 
 Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Next up
-- (nothing queued)
+- Flying in space should consume food, fuel, and water. The ship should have a storage for it, much like fuel is currently stored, but it should account for all 3. I'd also like to add fuel to the list of goods that can be traded. If your ship runs out of the stockpile, you can take from the cargo if you happen to be carrying it as cargo, but if you run out of any of the 3 during a voyage your game should end. Any scenario in which you might embark with insufficient resources, there should be a warning given to the player. This includes if you're at a port and they find contraband. If you cannot safely make the journey back to the original port, you should navigate to the nearest one. If you don't have supplies for that even, it should give a warning that fleeing would be catastrophic.
 
 ## Ideas
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet published
+- 2026-12-08 · Fixed: docking to complete a tier 2+ delivery mission crashed the game before it saved, so the career was
+  stuck arriving at the destination and crashed again on every reload (found at Ninefold Anchorage). Stuck saves recover:
+  the next dock completes the delivery. The bug dated from the first build.
 - 2026-12-08 · War prices: open wars and the Great War now raise every good near the front. Water, food, medicine, arms
   and stims take the full rise (×1.75 open war, ×1.8 Great War) and everything else half of it. Before, only six goods
   rose (machinery and electronics fully in the Great War; they now rise ×1.4). Trade wars and blood feuds unchanged.
