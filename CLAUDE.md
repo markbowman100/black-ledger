@@ -4,7 +4,9 @@ A single-file browser space trading, smuggling and combat game (`index.html`), p
 (slug `63bf0a05-6170-44a4-9012-b363dd314828`, title "Black Ledger").
 
 ## Files
-- `index.html`: the whole game (CSS, DOM, one inline script). The only file that ships.
+- `index.html`: the whole game (CSS, DOM, one inline script). The only file the claude.ai artifact needs.
+- `manifest.webmanifest`, `sw.js`, `icons/`: make the Pages site installable and playable offline (REQUIREMENTS TEC-11).
+  Pages serves them with the game; keep them in step with `index.html`.
 - `REQUIREMENTS.md`: how the game works, as numbered requirements (e.g. `TRV-4a`), plus known defects and open questions.
   Read the section for a system before changing it, and update that section in the same change.
 - `BACKLOG.md`: what the owner wants next, ideas, and changes not yet published.

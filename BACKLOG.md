@@ -18,6 +18,10 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet published
+- 2026-12-08 · Installable app (Pages site): add Black Ledger to the iPhone home screen (Share › Add to Home Screen)
+  or install it from Chrome/Edge. It opens full screen with its own icon, plays offline, and on iPhone its storage is
+  exempt from Safari's 7-day clearing. Updates still show on the next open. The installed iPhone app keeps separate
+  saves from Safari: move careers with Export career / Import save file. (REQUIREMENTS TEC-11)
 - 2026-12-08 · Save files: Export career saves the career as a small text file (share sheet on phones for Save to
   Files / iCloud Drive, a download elsewhere); Import save file loads one into a chosen slot. The file holds a save
   code, so files and codes are interchangeable. A station note reminds you to back up every 30 days without one, and

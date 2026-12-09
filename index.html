@@ -1,6 +1,9 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Black Ledger</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#060d11">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Black Ledger"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -35,12 +38,12 @@ button.sm{min-height:34px;padding:4px 10px;font-size:14px}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
 .card{background:var(--surf);border:1px solid var(--edge);border-radius:12px;padding:16px;box-shadow:var(--lift)}
 .bar{height:6px;background:#ffffff10;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%}
-#hud{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 26px;align-items:flex-start;padding:9px max(3vw,14px);background:#060d11e0;backdrop-filter:blur(10px);border-bottom:1px solid var(--edge)}
+#hud{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 26px;align-items:flex-start;padding:calc(9px + env(safe-area-inset-top)) max(3vw,14px,env(safe-area-inset-right)) 9px max(3vw,14px,env(safe-area-inset-left));background:#060d11e0;backdrop-filter:blur(10px);border-bottom:1px solid var(--edge)}
 .st{display:grid;grid-auto-flow:row;gap:1px;white-space:nowrap;align-content:center}.st span{color:var(--mut)}.st b{font-family:'Chakra Petch';font-size:17px;line-height:1.15}
 .st .bar{width:72px;margin-top:3px}.st.al span,.st.al b{color:var(--bad)}.st .sub{font-size:12px;font-weight:600;line-height:1.2;font-family:Barlow;letter-spacing:0;text-transform:none}
 .st.g b small{font-size:12px;color:var(--mut);font-family:Barlow;font-weight:600}
 #hud .more{display:none;min-height:34px;width:34px;padding:0;margin-left:auto;color:var(--mut);align-self:center}
-@media(max-width:600px){#hud{gap:6px 12px;padding:8px 14px;flex-wrap:wrap}#hud .st.x{display:none}#hud.open .st.x{display:grid}#hud .more{display:block}.st b{font-size:15px}.st .bar{width:100%;min-width:46px}}
+@media(max-width:600px){#hud{gap:6px 12px;padding:calc(8px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));flex-wrap:wrap}#hud .st.x{display:none}#hud.open .st.x{display:grid}#hud .more{display:block}.st b{font-size:15px}.st .bar{width:100%;min-width:46px}}
 #banner{position:relative;height:clamp(170px,24vw,250px);overflow:hidden}
 #banner canvas{position:absolute;inset:0;width:100%;height:100%}
 #banner .lbl{position:absolute;left:max(3vw,14px);bottom:16px;right:14px}
@@ -79,7 +82,9 @@ button.sm{min-height:34px;padding:4px 10px;font-size:14px}
 .map svg{display:block;width:100%;height:auto}
 .map g[data-a]{cursor:pointer}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}.kv dt{color:var(--mut)}.kv dd{margin:0}
-#flight{position:fixed;inset:0;display:none;background:#02070a;z-index:10}
+#flight{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:none;background:#02070a;z-index:10}
+html{background:#02070a}
+#dock{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #flight canvas{width:100%;height:100%;display:block;touch-action:none}
 #flight #neb{position:absolute;left:0;top:0;width:auto;height:auto;z-index:-1;pointer-events:none;will-change:transform}
 #touch{position:absolute;left:0;right:0;bottom:0;display:none;justify-content:space-between;align-items:flex-end;padding:14px max(14px,env(safe-area-inset-left));pointer-events:none}
@@ -95,7 +100,7 @@ button.sm{min-height:34px;padding:4px 10px;font-size:14px}
 #cargoBtn{position:absolute;left:16px;top:180px;min-height:40px;background:#0f1f25cc;font-size:14px}
 @media(pointer:coarse){#cargoBtn{left:auto;right:14px;top:122px}}
 #touch button.big{width:78px;height:78px;background:#ff7a3d33;border-color:var(--acc)}
-#modal{position:fixed;inset:0;background:#02070acc;backdrop-filter:blur(3px);display:grid;place-items:center;z-index:30;padding:16px}
+#modal{position:fixed;inset:0;background:#02070acc;backdrop-filter:blur(3px);display:grid;place-items:center;z-index:30;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #modal[hidden]{display:none}
 .slot{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--edge)}
 .slot:first-child{border-top:0}.slot .who{min-width:0}.slot .row{flex-wrap:nowrap;gap:6px;margin:0;flex:none}
@@ -123,7 +128,7 @@ button.sm{min-height:34px;padding:4px 10px;font-size:14px}
 #modal .acts button{white-space:normal;text-align:left;line-height:1.3}
 #modal .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 #title{position:fixed;inset:0;z-index:25;overflow:auto;background:radial-gradient(ellipse at 70% 120%,#3a1d12 0,#0b1418 55%,#050a0c 100%)}
-#epi{position:fixed;inset:0;z-index:28;overflow:auto;background:#e9e2cf;color:#1d1a14;padding:clamp(16px,4vw,48px) 14px}
+#epi{position:fixed;inset:0;z-index:28;overflow:auto;background:#e9e2cf;color:#1d1a14;padding:calc(clamp(16px,4vw,48px) + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(clamp(16px,4vw,48px) + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 #epi .paper{max-width:900px;margin:0 auto;background:#f4efe0;padding:clamp(18px,4vw,40px);box-shadow:0 2px 30px #0004;font-family:Georgia,'Times New Roman',serif}
 #epi .mast{display:flex;justify-content:space-between;align-items:end;border-bottom:4px double #1d1a14;padding-bottom:8px;font-size:13px}
 #epi .mast b{font-size:clamp(26px,5vw,44px);font-family:Georgia,serif;letter-spacing:.02em}
@@ -134,7 +139,7 @@ button.sm{min-height:34px;padding:4px 10px;font-size:14px}
 #epi .kv dt{color:#5a5040}#epi .hall{padding-left:20px}#epi .hall span{color:#5a5040;font-size:14px}
 #epi button{font-family:Barlow,sans-serif}
 #title canvas{position:fixed;inset:0;width:100%;height:100%}
-#title .in{position:relative;max-width:980px;margin:0 auto;padding:clamp(40px,9vh,110px) 20px 40px}
+#title .in{position:relative;max-width:980px;margin:0 auto;padding:calc(clamp(40px,9vh,110px) + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 #title h1{font-size:clamp(52px,11vw,112px);margin:0;letter-spacing:-.01em}
 #title .lede{font-size:clamp(17px,2.2vw,21px);max-width:620px;color:#d9d1c1}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px;margin:26px 0}
@@ -2016,6 +2021,10 @@ for(const b of document.querySelectorAll('#touch [data-k]')){const k=b.dataset.k
  for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>K[k]=false)}
 
 /* ---------- BOOT ---------- */
+/* Installable app (TEC-11): the service worker runs only on the Pages site (or a local test server), never inside the
+   claude.ai artifact frame. Installed copies also ask the browser to keep their storage. */
+if('serviceWorker'in navigator&&window.top===window&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if((matchMedia('(display-mode: standalone)').matches||navigator.standalone)&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 titleButtons();
 {let h=[];try{h=JSON.parse(localStorage.getItem('black-ledger-hall')||'[]')}catch(e){}if(h.length){const d=document.createElement('div');d.className='card';d.style.cssText='background:#0f1f25d9;margin-top:18px';d.innerHTML='<h3>Hall of legends</h3>'+h.slice(0,5).map(x=>`<p class="small" style="margin:4px 0"><b class="num">${fmt(x.score)}</b> · ${esc(x.h)} <span class="mut">${esc(x.title)}, day ${x.day}</span></p>`).join('');$('#title .in').appendChild(d)}}
 $('#hud').style.display='none';

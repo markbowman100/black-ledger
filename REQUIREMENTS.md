@@ -97,6 +97,15 @@ Arguments that contain `:` are encoded as `~`.
 steppable headlessly with no rendering (combat sims and tests rely on this).
 **TEC-10** Must work with mouse and keyboard, and on touch screens (coarse pointer shows on-screen flight buttons).
 Layout must hold from 390 px to desktop widths (breakpoints at 460/560/640/760/900 px). Respects `prefers-reduced-motion`.
+**TEC-11 Installable app.** On the Pages site the game can be installed (iPhone: Share › Add to Home Screen; Android and
+desktop Chrome/Edge: Install). `manifest.webmanifest` (name, colours, standalone display, icons in `icons/`, the 512 px
+icon also maskable) and the iOS meta tags in the head describe it. `sw.js` is network first: online, every request goes
+to the server (the page itself past Pages' 10-minute cache), so a push shows on the next open; the cached copy, including
+Google Fonts, is used only offline. The service worker registers only on `*.github.io` or `localhost` and never inside a
+frame, so the claude.ai artifact and file:// test copies are unaffected. Installed copies call
+`navigator.storage.persist()`. Full-screen layout pads for the notch and home bar with `env(safe-area-inset-*)` (HUD, flight
+view, dialogs, title, epilogue, docked screen); in a normal browser tab these are 0. On iPhone the installed app has
+its own storage, separate from Safari's: careers move across with Export career / Import save file (TEC-6e).
 
 ## 3. Game structure and screens
 

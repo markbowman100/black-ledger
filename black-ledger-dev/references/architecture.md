@@ -1,6 +1,8 @@
 # Black Ledger architecture map
 
-One `index.html`: CSS, DOM, and one inline `<script>` (~1,450 very long lines, ~180 functions). No build step, no dependencies.
+One `index.html`: CSS, DOM, and one inline `<script>` (~1,830 very long lines). No build step, no dependencies. The Pages site
+also serves `manifest.webmanifest`, `sw.js` (network-first service worker, registered only on github.io/localhost) and
+`icons/` so it can be installed (REQUIREMENTS TEC-11). Fixed and full-screen elements pad with `env(safe-area-inset-*)`.
 
 ## State
 - `S`: the saved game, in one of nine slots (`slotKey(n)`: slot 1 is `black-ledger-save-v1`, slots 2–9 add `-s<n>`;
