@@ -82,7 +82,9 @@ save (storage full), a dialog says so once per session and offers a save code.
 **TEC-6e Save files.** "Export career" (Captain screen, and Export per slot in Careers) saves a text file
 `black-ledger-slot<n>-day<d>.txt`: a readable line (slot, level, day, credits, ship), how to load it, then the save code.
 Touch devices use the share sheet (Save to Files, iCloud Drive) when the browser can share files; otherwise the file
-downloads; cancelling the share sheet does nothing. "Import save file" (Careers, and the Load save code dialog) reads a
+downloads; cancelling the share sheet does nothing. Inside the claude.ai artifact, where pages can't download by
+themselves, the file goes through the artifact's `downloads` capability (declared on the artifact): the viewer confirms,
+declining does nothing, and any other refusal (an app that can't save, a prompt already open) offers the save code. "Import save file" (Careers, and the Load save code dialog) reads a
 file of up to 2 MB and loads it like a pasted code (TEC-6b): the decoder ignores whitespace and anything before
 `BLSAVE1:`. Exporting the current career or copying its code records `S.backedUp` (day). On docking from day 15, if 30 days
 have passed since the last backup (or since day 0) and since the last reminder (`S.bkNote`), a station note suggests

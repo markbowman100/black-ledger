@@ -4,8 +4,6 @@ Add ideas anywhere in "Ideas" in plain words; no format needed. Then say "let's 
 Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Next up
-- Artifact: make Export career save a file on claude.ai (the artifact viewer blocks plain downloads; use the `downloads`
-  capability there). Until then the export dialog's Copy save code works.
 - Flying in space should consume food, fuel, and water. The ship should have a storage for it, much like fuel is currently stored, but it should account for all 3. I'd also like to add fuel to the list of goods that can be traded. If your ship runs out of the stockpile, you can take from the cargo if you happen to be carrying it as cargo, but if you run out of any of the 3 during a voyage your game should end. Any scenario in which you might embark with insufficient resources, there should be a warning given to the player. This includes if you're at a port and they find contraband. If you cannot safely make the journey back to the original port, you should navigate to the nearest one. If you don't have supplies for that even, it should give a warning that fleeing would be catastrophic.
 
 ## Later: when brainstorming and prototyping wind down
@@ -20,7 +18,9 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet published
-- Nothing yet.
+- 2026-12-09 · Export career works on the claude.ai artifact: the file goes through claude.ai's download prompt
+  (needs the `downloads` capability declared on the artifact before publishing). Declining does nothing; if the app
+  can't save files, the dialog offers the save code. The Pages site is unchanged.
 
 ## Published
 - 2026-12-09 · Version 1796776325-faff ("War prices, delivery crash fix, save slots, save files"). The installable app

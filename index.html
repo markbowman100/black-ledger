@@ -791,12 +791,20 @@ function exportCareer(raw,n){let s;try{s=JSON.parse(raw)}catch(e){s=null}
  const day=s&&s.day?`-day${s.day}`:'',name=`black-ledger-slot${n}${day}.txt`;
  const head=s&&s.ship&&SHIPS[s.ship.type]?`Black Ledger career, slot ${n}: level ${s.level}, ${careerLine(s)}.`:`Black Ledger career, slot ${n}.`;
  const text=`${head}\nTo load it: Careers › Import save file, or paste everything below as a save code.\n\n${encodeSave(raw)}\n`;
- const done=()=>{if(n===SLOT&&playing()){S.backedUp=S.day;save()}
-  modal('Career exported',`<p>Your browser is saving <b>${esc(name)}</b>.</p><p class="mut small">Keep it somewhere outside this browser, such as iCloud Drive, Google Drive or an email to yourself. If nothing was saved, copy the save code instead.</p>`,[{label:'OK',cls:'pri'},{label:'Copy save code',fn:()=>showCode(encodeSave(raw))}])};
+ const done=(sure)=>{if(n===SLOT&&playing()){S.backedUp=S.day;save()}
+  modal('Career exported',`<p>${sure?'Saved':'Your browser is saving'} <b>${esc(name)}</b>.</p><p class="mut small">Keep it somewhere outside this browser, such as iCloud Drive, Google Drive or an email to yourself. If nothing was saved, copy the save code instead.</p>`,[{label:'OK',cls:'pri'},{label:'Copy save code',fn:()=>showCode(encodeSave(raw))}])};
  const download=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);done()};
+ const codeOnly=why=>modal('Copy the save code instead',`<p>${why}</p><p class="mut small">The save code holds the whole career. Paste it into a note or an email to yourself, and load it with Load save code.</p>`,[{label:'Copy save code',cls:'pri',fn:()=>showCode(encodeSave(raw))},{label:'Cancel'}]);
+ // Inside the claude.ai artifact a page can't download by itself: claude.ai's downloads capability saves the file after
+ // the viewer confirms. Declining does nothing; any other refusal falls back to the save code.
+ if(DLS){DLS.save({filename:name,data:text}).then(()=>done(true),e=>{const c=e&&e.code;if(c==='declined')return;
+   codeOnly(c==='host_unavailable'?'This app can’t save files. Open the game in a browser or on a computer to export a file, or keep the save code.':c==='rate_limited'?'A save is already waiting for your answer. Try again in a moment, or keep the save code.':'Files can’t be saved here right now.')});return}
+ if(window.top!==window){codeOnly('This view of the game can’t save files.');return}
  let f=null;try{f=new File([text],name,{type:'text/plain'})}catch(e){}
  if(f&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).then(done,e=>{if(!e||e.name!=='AbortError')download()});return}
  download()}
+/* claude.ai's downloads capability (artifact only; null elsewhere). Requested at boot, used by exportCareer. */
+let DLS=null;
 function importFile(){const inp=document.createElement('input');inp.type='file';inp.style.display='none';document.body.appendChild(inp);
  inp.addEventListener('change',()=>{const f=inp.files&&inp.files[0];inp.remove();if(!f)return;
   if(f.size>2e6){modal('Not a save file','<p>That file is far too large to be a Black Ledger save.</p>',[{label:'OK',cls:'pri'}]);return}
@@ -2024,6 +2032,7 @@ for(const b of document.querySelectorAll('#touch [data-k]')){const k=b.dataset.k
 /* Installable app (TEC-11): the service worker runs only on the Pages site (or a local test server), never inside the
    claude.ai artifact frame. Installed copies also ask the browser to keep their storage. */
 if('serviceWorker'in navigator&&window.top===window&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{DLS=d||null},()=>{});
 if((matchMedia('(display-mode: standalone)').matches||navigator.standalone)&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 titleButtons();
 {let h=[];try{h=JSON.parse(localStorage.getItem('black-ledger-hall')||'[]')}catch(e){}if(h.length){const d=document.createElement('div');d.className='card';d.style.cssText='background:#0f1f25d9;margin-top:18px';d.innerHTML='<h3>Hall of legends</h3>'+h.slice(0,5).map(x=>`<p class="small" style="margin:4px 0"><b class="num">${fmt(x.score)}</b> · ${esc(x.h)} <span class="mut">${esc(x.title)}, day ${x.day}</span></p>`).join('');$('#title .in').appendChild(d)}}
