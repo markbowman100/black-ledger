@@ -43,9 +43,13 @@ python3 scripts/run.py /tmp/test.html snippet.js [--shot out.png --live --full]
 - Combat or durability changes: run `scripts/combat_sim.py` on the old and new test copies and compare.
 - Any change to saved state or loading: run `scripts/saves_test.py index.html` (loads every fixture save; must exit 0).
 - Economy changes: run `scripts/trader_bot.js` (a trader campaign bot; see its header) on the old and new test copies and compare.
+- **Regression suite** (`tests/` in the repo, `tests/README.md`): `python tests/run_all.py` must end with `ALL PASSED` before any push.
+  In the same change as a new or changed requirement, add a check tagged `T.req('ID')`, or a line in `tests/manual.txt`
+  with the reason and the manual check; the run fails on uncovered or unknown IDs. Every bug fix gets a check that fails on
+  the old build (`--build old.html`). Known open defects use `T.known('DEF-n', ...)` with an `Open` row in REQUIREMENTS §16.
 
 ## 4. Release
-1. Commit the tested change with a message saying what changed for the player.
+1. Run `python tests/run_all.py` (must end `ALL PASSED`), then commit the tested change with a message saying what changed for the player.
 2. Push only when the person asks: `git push` deploys `main` to GitHub Pages, so every push goes live. Never force-push.
 3. Tell the person what changed, what you tested, and any trade-offs. Saves carry over automatically, so mention it
    if one won't (it shouldn't). Don't publish to the retired claude.ai artifact.

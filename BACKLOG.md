@@ -4,21 +4,22 @@ Add ideas anywhere in "Ideas" in plain words; no format needed. Then say "let's 
 Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Next up
-- Nothing queued.
+- Touch targets on phones (REQUIREMENTS DEF-7): about 98 buttons are under 40 px tall (market quantity buttons
+  32 px, small buttons 34 px, chips 36 px). Raise them on touch screens; the suite's DEF-7 check then says to close it.
 
 ## Later: when brainstorming and prototyping wind down
-- Full regression test suite. One command that runs everything with a pass/fail summary, run before every push (pushes
-  go live on Pages). Move the session test snippets into the project as self-checking tests; cover the main player
-  flows end to end (new career, trading, customs, every mission type completed and failed, docking at every station,
-  jumps, combat, enlisting and leaving, the Great War, save and reload at each stage); add a randomised long-play run
-  that fails on any error; add a rule to CLAUDE.md and the skill that every bug fix gets a test. Today only `check.js`
-  and `saves_test.py` pass or fail on their own (see the 2026-12-08 Ninefold delivery crash, which no test covered).
+- Nothing queued.
 
 ## Ideas
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet pushed
-- Nothing yet.
+- 2026-12-08 · Full regression suite (`tests/`). `python tests/run_all.py` runs about 590 checks in 100 s: syntax and
+  static checks, 16 browser test files covering every system (careers, trading, supplies, difficulty, customs, flight
+  and docking, combat, ranks and ships, every mission type, factions and the Great War, endings, saves, phone layout,
+  reduced motion), a long seeded play-through with reloads, and the save fixtures. Every requirement is tagged by a
+  check or listed in `tests/manual.txt` (2: writing voice, hosting); the run fails if a requirement has neither.
+  CLAUDE.md and the skill now require a test for each new requirement and bug fix. Found DEF-7 (small touch targets).
 
 ## Live on Pages
 Pushing to `main` deploys the game to GitHub Pages. Entries up to 2026-12-09 also name the claude.ai artifact version

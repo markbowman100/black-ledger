@@ -1,0 +1,6 @@
+# Requirements the suite can't check automatically, with how to check them by hand.
+# Format: one per line, "<ID> <reason / manual check>". Every other requirement in REQUIREMENTS.md must be tagged by a
+# passing test (T.req('ID') in tests/*.test.js); run_all.py fails if one is neither tested nor listed here.
+# Keep this list short: if part of a requirement can be tested, test that part and keep the ID out of this file.
+PRD-5 Writing voice (grounded, dry, noir) is a judgement call: read new player-facing text before committing. Its "odds before commitment" half is tested under UX-1 and UX-2.
+TEC-2 Hosting: after a push, open the GitHub Pages site and check the new build loaded (the service worker is network first, so one reload is enough).

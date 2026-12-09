@@ -22,6 +22,14 @@ owner no longer uses that copy: it stays frozen at the 2026-12-09 build and is n
   message saying what changed for the player. Old `index.bak*.html` files are ignored by git.
 - Test every change by running the game, not by reading code. Compare against the previous build when behaviour changes.
 - Keep player-facing text accurate. If a number in a description changes, update the description.
+- **Regression suite:** `tests/` holds the full suite; see `tests/README.md`. Run it before every push: it must end with
+  `ALL PASSED`. Keep it in step with REQUIREMENTS.md in the same change:
+  - every new or changed requirement gets a check tagged with its ID (`T.req('ID')` in a `tests/*.test.js` file), or a line
+    in `tests/manual.txt` saying why it can't be automated and how to check it by hand; the run fails on any requirement
+    that has neither, and on tags naming IDs that don't exist;
+  - every bug fix gets a check that fails on the old build (`--build <old file>` runs the suite against it);
+  - a known defect the build still has is checked with `T.known('DEF-n', ...)` and listed as `Open` in REQUIREMENTS §16;
+    the run reports it without failing, and says so once it is fixed and can be closed.
 
 ## Testing on this machine (Windows, Git Bash)
 Python is installed but not on PATH, and the console isn't UTF-8 by default:
@@ -31,6 +39,7 @@ PY=/c/Users/Mark/AppData/Local/Programs/Python/Python312/python.exe
 node black-ledger-dev/scripts/check.js index.html                 # syntax
 "$PY" black-ledger-dev/scripts/mktest.py index.html <scratch>/test.html
 "$PY" black-ledger-dev/scripts/run.py <scratch>/test.html snippet.js [--shot out.png --live --vw 390 --vh 844]
+"$PY" tests/run_all.py                    # full regression suite (~100 s); --quick skips slow files, --only 06 runs one
 ```
 Put test copies, snippets and screenshots in the session scratchpad, not in the project. Check UI changes at
 1300×900 and 390×844.

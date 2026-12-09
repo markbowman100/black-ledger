@@ -94,7 +94,9 @@ exporting; the Captain screen shows the last backup day.
 **TEC-6c** Every save-format change is tested with `black-ledger-dev/scripts/saves_test.py` against the fixtures in
 `black-ledger-dev/fixtures/saves/` (fresh, mid-game, faction member at war and mid-flight saves from the current and oldest
 builds). Add a fixture for each new version; keep the old ones.
-**TEC-7** All script lives in one block scope `{ … }`; nothing is exported to `window` (tests use the `__ev` hook from `mktest.py`).
+**TEC-7** All script lives in one block scope `{ … }`: game state, data tables and actions (`let`/`const`, e.g. `S`, `F`, `ACT`, `SYS`)
+are not on `window` (tests use the `__ev` hook from `mktest.py`). Function declarations do appear on `window`, because browsers
+hoist block-level functions in non-strict scripts; nothing relies on that.
 **TEC-8** Click handling is a single delegated listener: `data-a="action:arg1:arg2"` → `ACT[action](arg1, arg2)`.
 Arguments that contain `:` are encoded as `~`.
 **TEC-9** The flight loop runs on `requestAnimationFrame` with `dt` capped at 0.05 s. The simulation (`update(dt)`) must be
@@ -183,7 +185,7 @@ electronics (the `where` lists in `SHIPS` and `UPG`). Each has an owner faction,
 **WLD-6** 12 economy types, each with a price multiplier per legal good (e.g. agricultural food ×0.55, mining ore ×0.5,
 frontier medicine ×1.6, cloister medicine ×1.75).
 
-**WLD-7** New career start: ₵3,000; day 1; New Ithaca; a Mule (hull 100, shield 40); fuel 16/16; level 1; 150 training XP;
+**WLD-7** New career start (Moderate; DIF-2 changes the credits and stores): ₵3,000; day 1; New Ithaca; a Mule (hull 100, shield 40); fuel 16/16; level 1; 150 training XP;
 standing 0 everywhere except Free Worlds +10, Free Crews −10, Ashfall −10. Three random events, faction relations at base
 values, and a Great War scheduled for day 110–160.
 
@@ -570,7 +572,9 @@ of these (values change instantly).
 Verified by running the game headlessly unless marked *(code reading)*. Fixed items are deleted once pushed; git
 history keeps the record.
 
-None open. New findings go in a table: | ID | Status | Finding | Fix |.
+| ID | Status | Finding | Fix |
+|---|---|---|---|
+| DEF-7 | Open | UX-5: on phones about 100 buttons are under 40 px tall: the market's Buy/Sell groups (32 px), `.sm` buttons (34 px) in the Shipyard, Ships, Launch and Captain tabs, and filter chips (36 px). Found by `tests/14_phone_ui.test.js`. | Raise `.seg button`, `.sm` and chip heights to 40 px on coarse pointers, then check the market rows still fit at 390 px. |
 
 ## 17. Open questions (intent unclear from the code)
 

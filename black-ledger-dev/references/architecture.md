@@ -40,6 +40,16 @@ also serves `manifest.webmanifest`, `sw.js` (network-first service worker, regis
 - UI: `render()` (docked screen), tab renderers `pMarket pShips pYard pNav pBar pHQ pLog pCap`, `modal(title,html,acts)`
   (pauses flight), `toast`, `note`, `hud`.
 
+## Tests (`tests/`)
+- `run_all.py` runs, in order: syntax check, static checks, every `NN_name.test.js` in a fresh Playwright page against a
+  mktest copy, the save fixtures, then requirement coverage against REQUIREMENTS.md and `manual.txt`.
+- `lib.js` is evaluated inside the game's scope before each test file and defines `T` (req, ok, eq, near, range, known,
+  match, safe, done) and helpers (`fresh(diff)`, `travel`, `jump`, `tick`, `step`, `toStation`, `press`, `closeAll`,
+  `withRandom`...). A test file is one async body that ends `return T.done()`.
+- Headers on a test file: `// @viewport 390x844`, `// @slow` (skipped by `--quick`), `// @live`, `// @reduced-motion`.
+- Pitfalls: warp and arrival run in the frame loop, so use `tick()` not `update()`; `fresh()` hides any open dialog so
+  stale callbacks don't fire into a new career; `decodeSave` throws on bad input; roles need level 5.
+
 ## Conventions and pitfalls
 - **Clicks:** `data-a="action:arg1:arg2"` is split on `:` into at most 3 parts and calls `ACT[action](arg1,arg2)`.
   An argument that contains `:` must encode it as `~` and the handler converts it back.
