@@ -5,7 +5,6 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Next up
 - Flying in space should consume food, fuel, and water. The ship should have a storage for it, much like fuel is currently stored, but it should account for all 3. I'd also like to add fuel to the list of goods that can be traded. If your ship runs out of the stockpile, you can take from the cargo if you happen to be carrying it as cargo, but if you run out of any of the 3 during a voyage your game should end. Any scenario in which you might embark with insufficient resources, there should be a warning given to the player. This includes if you're at a port and they find contraband. If you cannot safely make the journey back to the original port, you should navigate to the nearest one. If you don't have supplies for that even, it should give a warning that fleeing would be catastrophic.
-- Multiple save game files. Lets limmit it to a single digit number.
 
 ## Later: when brainstorming and prototyping wind down
 - Full regression test suite. One command that runs everything with a pass/fail summary, run before every push (pushes
@@ -19,6 +18,11 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet published
+- 2026-12-08 · Save slots: nine careers per browser. Careers (title screen, Captain screen and after an epilogue) lists
+  each slot with level, location, day, credits, ship and save time, to load, start, delete or copy a code. Continue
+  opens the last slot played. New careers and save codes ask which slot to use, confirming before replacing one
+  (the replaced career goes to the backup). Existing saves appear as slot 1. A full-storage warning replaces silent
+  save failures. (REQUIREMENTS TEC-6d)
 - 2026-12-08 · Fixed: docking to complete a tier 2+ delivery mission crashed the game before it saved, so the career was
   stuck arriving at the destination and crashed again on every reload (found at Ninefold Anchorage). Stuck saves recover:
   the next dock completes the delivery. The bug dated from the first build.

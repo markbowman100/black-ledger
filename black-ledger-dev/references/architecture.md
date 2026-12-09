@@ -3,7 +3,9 @@
 One `index.html`: CSS, DOM, and one inline `<script>` (~1,450 very long lines, ~180 functions). No build step, no dependencies.
 
 ## State
-- `S`: the saved game (localStorage key `black-ledger-save-v1`, backup `black-ledger-save-backup`; hall of fame `black-ledger-hall`).
+- `S`: the saved game, in one of nine slots (`slotKey(n)`: slot 1 is `black-ledger-save-v1`, slots 2–9 add `-s<n>`;
+  current slot `SLOT`, last played `black-ledger-slot`; backup `black-ledger-save-backup`; hall of fame `black-ledger-hall`).
+  `readSave()` with no argument reads the current slot; use `readSlot(n)` for others. Careers dialog: `careers(mode)`.
   `save()`, `newGame()`, `readSave()` (inspect without changing), `loadCareer()` (upgrade + load), `MIGRATE`, `SAVE_V`,
   `normalise()`, save codes `encodeSave()`/`decodeSave()`. See REQUIREMENTS TEC-6 to TEC-6c.
 - `F`: current flight (null when docked). Built in `startFlight(from,to,o)`. `F.p` player body, `F.ships`, `F.bul`, `F.mis`,

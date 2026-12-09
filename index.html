@@ -97,6 +97,9 @@ button.sm{min-height:34px;padding:4px 10px;font-size:14px}
 #touch button.big{width:78px;height:78px;background:#ff7a3d33;border-color:var(--acc)}
 #modal{position:fixed;inset:0;background:#02070acc;backdrop-filter:blur(3px);display:grid;place-items:center;z-index:30;padding:16px}
 #modal[hidden]{display:none}
+.slot{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--edge)}
+.slot:first-child{border-top:0}.slot .who{min-width:0}.slot .row{flex-wrap:nowrap;gap:6px;margin:0;flex:none}
+@media (max-width:520px){.slot{flex-direction:column;align-items:stretch;gap:8px}.slot .row{justify-content:flex-start}}.slot.cur{background:linear-gradient(90deg,#4fd1c512,transparent)}
 #modal .box{max-width:560px;width:100%;background:var(--surf);border:1px solid var(--edge);border-top:2px solid var(--ui);box-shadow:0 30px 80px -20px #000;border-radius:14px;padding:22px;max-height:90vh;overflow:auto}
 #modal .scene{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:start}#modal .scene svg{display:block;border-radius:10px}@media(max-width:460px){#modal .scene{grid-template-columns:1fr}}
 #modal .box:has(.scene){max-width:640px}
@@ -160,7 +163,7 @@ kbd{font:600 13px 'Chakra Petch';border:1px solid #ffffff1c;border-bottom-width:
   <p class="disp" style="color:var(--acc);font-size:18px;margin:0 0 8px">A smuggling &amp; trading career in the Vey Expanse</p>
   <h1 class="disp">Black Ledger</h1>
   <p class="lede">Buy low, fly hard, sell high. Haul honest freight for the Concord and the corporations, or hide Dreamdust and rogue AI cores in your false bulkheads and run them past customs. Every port inspects. Every faction remembers.</p>
-  <div class="row" style="margin-top:22px"><button class="pri" data-a="newgame" style="min-height:52px;font-size:18px;padding:8px 26px">New career</button><button data-a="cont" id="contBtn" hidden style="min-height:52px;font-size:18px">Continue</button><button data-a="loadcode" style="min-height:52px">Load save code</button></div>
+  <div class="row" style="margin-top:22px"><button class="pri" data-a="newgame" style="min-height:52px;font-size:18px;padding:8px 26px">New career</button><button data-a="cont" id="contBtn" hidden style="min-height:52px;font-size:18px">Continue</button><button data-a="careers" id="carBtn" hidden style="min-height:52px">Careers</button><button data-a="loadcode" style="min-height:52px">Load save code</button></div>
   <div class="cols">
    <div class="card"><h3>Trade</h3><p class="mut">Each station prices goods by its economy. Farms sell food cheap, frontier colonies pay double for medicine. Contraband is cheap in Syndicate and Red Sun havens and worth a fortune where it's banned.</p></div>
    <div class="card"><h3>Smuggle</h3><p class="mut">Customs inspect you when you dock. Contraband goes into your hidden stash first; what doesn't fit sits in the open hold. Better concealment, a bigger stash and Smuggling skill keep you out of trouble. Bribe, pay, or run.</p></div>
@@ -664,7 +667,7 @@ function epilogue(kind,x={}){if(S.ended)return;S.ended=1;wipe();F=null;$('#fligh
   <p>${S.known.filter(k=>FACTIONS[k]).map(memLine).join(' ')}</p><p>${gwl}</p></div>
   <dl class="kv"><dt>Net worth</dt><dd class="num">${cr(netWorth())}</dd><dt>Days in the lanes</dt><dd>${S.day}</dd><dt>Trade profit</dt><dd class="num">${cr(S.stats.profit)}</dd><dt>Contraband smuggled</dt><dd>${S.stats.smuggled}</dd><dt>Times caught</dt><dd>${S.stats.caught}</dd><dt>Ships destroyed</dt><dd>${S.stats.kills}</dd><dt>Ships robbed</dt><dd>${S.stats.robbed}</dd><dt>Legacy score</dt><dd class="num"><b>${fmt(sc)}</b></dd></dl></div>
   <h3>Hall of legends</h3><ol class="hall">${hall.map(h=>`<li><b>${fmt(h.score)}</b> · ${esc(h.h)} <span>${esc(h.title)}, day ${h.day}</span></li>`).join('')}</ol>
-  <div class="row" style="justify-content:center;margin-top:18px"><button class="pri" data-a="newgame2" style="min-height:52px;font-size:18px;padding:8px 26px">Start a new career</button></div></div>`;
+  <div class="row" style="justify-content:center;margin-top:18px"><button class="pri" data-a="newgame2" style="min-height:52px;font-size:18px;padding:8px 26px">Start a new career</button>${usedSlots().length?'<button data-a="careers" style="min-height:52px">Careers</button>':''}</div></div>`;
  $('#epi').hidden=false;$('#dock').style.display='none';$('#hud').style.display='none';window.scrollTo(0,0)}
 
 /* ---------- STATE ---------- */
@@ -735,7 +738,14 @@ function resumeFlight(){const y=S.fly;if(!y||!SYSM[y.sid]){delete S.fly;dock();r
  else{startFlight(y.sid,null,{});if(y.ff){F.ff=y.ff;F.ffOut=y.ffOut}}
  if(y.k!=='escape'&&y.to&&!F.to){F.to=y.to;F.days=travelDays(dist(F.from,y.to));F.charge=0;F.sched=courseSched(F.from,y.to);F.paid=y.paid||0;navSel=y.to;contractFlight(F.from,y.to)}
  toast(`Game resumed in ${SYSM[y.sid].name} space.${F.to?` Course set for ${SYSM[F.to].name}.`:''}`)}
-function save(){try{localStorage.setItem(SAVEKEY,JSON.stringify(S))}catch(e){}}
+/* Save slots (TEC-6d): nine careers per browser. Slot 1 uses the original SAVEKEY, so saves from before slots
+   existed appear there. LASTKEY remembers the slot played most recently; Continue opens it. */
+const SLOTS=9,LASTKEY='black-ledger-slot',slotKey=n=>n===1?SAVEKEY:SAVEKEY+'-s'+n;
+let SLOT=(()=>{try{const n=+localStorage.getItem(LASTKEY);return n>=1&&n<=SLOTS?n:1}catch(e){return 1}})(),saveWarned=0,PENDING=null;
+function setSlot(n){SLOT=n;try{localStorage.setItem(LASTKEY,String(n))}catch(e){}}
+function readSlot(n){let raw;try{raw=localStorage.getItem(slotKey(n))}catch(e){return null}return raw?readSave(raw):null}
+function save(){try{S.saved=Date.now();localStorage.setItem(slotKey(SLOT),JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=1;
+ modal('Your game couldn’t be saved','<p>The browser refused to store this career, most likely because its storage for this site is full.</p><p class="mut small">Delete careers you no longer need in <b>Careers</b>, or copy a save code to keep this one safe. The game keeps trying each time it saves.</p>',[{label:'Copy save code',cls:'pri',fn:()=>showCode(encodeSave(JSON.stringify(S)))},{label:'Close'}])}}}
 /* ---------- SAVE FORMAT (TEC-6) ----------
    S.v is the save version; SAVE_V is the version this build writes. MIGRATE[n] upgrades a version-n save to n+1 and runs
    exactly once per save, in order. To change the save format: bump SAVE_V, add MIGRATE[old SAVE_V], and add a fixture
@@ -750,7 +760,7 @@ function normalise(){applyOwners();S.seenTier=S.seenTier||{};for(const k of Obje
  S.notes=[`Welcome back, captain. Day ${S.day}.`]}
 /* readSave(raw?) reads the stored save (or the given JSON) without changing anything: null if there is none,
    {s,raw} if loadable, {newer,raw} if a newer build wrote it, {bad,raw} if it can't be used. */
-function readSave(raw){if(raw==null){try{raw=localStorage.getItem(SAVEKEY)}catch(e){return null}}if(!raw)return null;
+function readSave(raw){if(raw==null){try{raw=localStorage.getItem(slotKey(SLOT))}catch(e){return null}}if(!raw)return null;
  let s;try{s=JSON.parse(raw)}catch(e){return{bad:'the save data is damaged',raw}}
  if(!s||typeof s!=='object'||!Number.isInteger(s.v)||s.v<1)return{bad:'the save has no version number',raw};
  if(s.v>SAVE_V)return{newer:s.v,raw};
@@ -777,11 +787,29 @@ const careerLine=s=>`day ${s.day}, ${cr(Math.round(s.credits))}, flying a ${SHIP
 function loadCode(code){let json;try{json=decodeSave(code)}catch(e){modal('Not a save code','<p>That isn’t a Black Ledger save code. A code starts with <b>BLSAVE1:</b> and is one long line; copy all of it.</p>',[{label:'Try again',cls:'pri',fn:()=>ACT.loadcode()},{label:'Cancel'}]);return}
  const r=/[<>]/.test(json)?{bad:'it contains data a save never holds',raw:json}:readSave(json);
  if(r.newer){newerSave();return}if(r.bad){modal('Save code can’t be loaded',`<p>This looks like a save code, but it can’t be used: ${esc(r.bad)}.</p>`,[{label:'OK',cls:'pri'}]);return}
- const cur=readSave(),go=()=>{if(cur&&cur.raw){try{localStorage.setItem(BAKKEY,cur.raw)}catch(e){}}if(loadCareer(r)){save();note('Career loaded from a save code.');render()}};
- if(!cur&&!S){go();return}
- modal('Replace your current career?',`<p>Loading this code replaces the career saved in this browser${cur&&cur.s?` (${esc(careerLine(cur.s))})`:''}.</p><p>The code holds a career on ${esc(careerLine(r.s))}.</p><p class="mut small">The replaced career is kept as a backup in this browser until the next time a save is replaced.</p>`,
-  [{label:'Load it',cls:'danger',fn:go},{label:'Cancel'}])}
-function wipe(){try{localStorage.removeItem(SAVEKEY)}catch(e){}}
+ PENDING=r;careers('code')}
+const usedSlots=()=>{const o=[];for(let n=1;n<=SLOTS;n++){try{if(localStorage.getItem(slotKey(n)))o.push(n)}catch(e){}}return o};
+/* Continue opens the last slot played, else the most recently saved career. */
+function contSlot(){const u=usedSlots();if(!u.length)return 0;if(u.includes(SLOT))return SLOT;let best=u[0],t=-1;for(const n of u){const r=readSlot(n),v=r&&r.s&&r.s.saved||0;if(v>t){t=v;best=n}}return best}
+function titleButtons(){const n=contSlot(),b=$('#contBtn');b.hidden=!n;if(n){const r=readSlot(n);b.textContent=r&&r.s?`Continue (slot ${n})`:'Continue'}$('#carBtn').hidden=!usedSlots().length}
+function wipe(){try{localStorage.removeItem(slotKey(SLOT))}catch(e){}}
+/* The Careers dialog. mode: load (play or delete careers), new (choose a slot for a new career), code (choose a slot
+   for the career in PENDING, from a save code). The career being played can't be loaded over or deleted from here. */
+const playing=()=>!!(S&&!S.ended&&$('#title').style.display==='none');
+const whenSaved=t=>t?new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+function slotInfo(r){if(!r)return'<span class="mut">Empty</span>';if(r.newer)return'<span class="warn">Saved by a newer version of the game</span>';if(r.bad)return`<span class="bad">Can’t be loaded: ${esc(r.bad)}</span>`;
+ const s=r.s;return`Level ${s.level} · ${esc(SYSM[s.loc].name)}<br><span class="mut small">${esc(careerLine(s))}${s.saved?` · saved ${esc(whenSaved(s.saved))}`:''}</span>`}
+function careers(mode){mode=mode||'load';const cur=playing()?SLOT:0;let rows='';
+ for(let n=1;n<=SLOTS;n++){const r=readSlot(n),ok=r&&r.s,b=[];
+  if(mode==='load'){if(n===cur)b.push('<span class="small mut">Playing</span>');else{if(ok)b.push(`<button class="pri" data-a="slotload:${n}">Load</button>`);else if(r)b.push(`<button data-a="slotcopy:${n}">Copy code</button>`);else b.push(`<button data-a="slotnew:${n}">New career</button>`);if(r)b.push(`<button class="danger" data-a="slotdel:${n}" aria-label="Delete slot ${n}">Delete</button>`)}}
+  else{const verb=mode==='new'?'Start here':'Load here';if(n===cur)b.push(`<button class="danger" data-a="${mode==='new'?'slotnew':'slotcode'}:${n}">Replace</button>`);else b.push(`<button class="${r?'danger':'pri'}" data-a="${mode==='new'?'slotnew':'slotcode'}:${n}">${r?'Replace':verb}</button>`)}
+  rows+=`<div class="slot${n===cur?' cur':''}"><div class="who"><b>Slot ${n}</b>${n===cur?' <span class="tag">current</span>':''}<br>${slotInfo(r)}</div><div class="row">${b.join('')}</div></div>`}
+ const intro={load:'Each slot holds one career, saved in this browser as you play.',new:'Choose a slot for the new career. Starting in a used slot erases the career there.',code:`Choose a slot for the career in the save code (${esc(PENDING?careerLine(PENDING.s):'')}).`}[mode];
+ modal(mode==='load'?'Careers':mode==='new'?'Start a new career':'Load save code',`<p class="small mut">${intro}</p><div>${rows}</div>`,mode==='load'?[{label:'Close'}]:[{label:'Cancel'}]);
+ setTimeout(()=>{const b=$('#mb .slot button');if(b)b.focus({preventScroll:true});const bx=$('#mb').closest('.box');if(bx)bx.scrollTop=0},40)}
+/* Back up a slot's career before it is replaced, so a mistaken replace can be recovered by hand. */
+function backupSlot(n){try{const raw=localStorage.getItem(slotKey(n));if(raw)localStorage.setItem(BAKKEY,raw)}catch(e){}}
+function switchTo(n,then){if(playing())save();const prev=SLOT;setSlot(n);if(then()===false)setSlot(prev)}
 
 /* ---------- TIME, EVENTS, CONTRACTS ---------- */
 function newEvent(){if(S.events.length>=5)return;const s=pick(vis()),t=pick(['crackdown','shortage','glut','pirates','shortage']);
@@ -1314,7 +1342,7 @@ function pCap(){const st=stats();
  <div class="card"><h3>Faction standing</h3>${Object.entries(FACTIONS).filter(([k])=>known(k)).map(([k,v])=>{const r=S.rep[k],[l,c]=standing(r);return `<div class="fac"><div class="row" style="justify-content:space-between"><b style="color:${v.col}">${ico(k)}${v.name}</b><span style="color:${c}">${l} <span class="num mut small">${r>0?'+':''}${r}</span></span></div><div class="small mut">${v.kind} · ${tierOf(k)?'mission tier '+TN[tierOf(k)-1]:'no missions offered'}</div><div class="repbar"><b></b><i style="background:${v.col};${r>=0?`left:50%;width:${r/2}%`:`left:${50+r/2}%;width:${-r/2}%`}"></i></div></div>`}).join('')}
  ${Object.keys(FACTIONS).filter(k=>!known(k)).length?`<p class="small mut" style="margin-top:10px">${Object.keys(FACTIONS).filter(k=>!known(k)).length} more factions are out there. Dock at their ports or cross paths with their ships to meet them.</p>`:''}<p class="small mut" style="margin-top:10px">Suspect (−20): customs search you more often, no contracts, outlaw dock bosses charge fees. Wanted (−40): patrols order you to surrender and bounty hunters come after you. Hostile (−50): docking refused, patrols attack on sight.</p></div>
  <div class="card"><h3>Career</h3><dl class="kv"><dt>Service</dt><dd>${S.member?`${RANKN[S.member.rank-1]}, ${fn(S.member.f)} (since day ${S.member.day})`:'Independent'}</dd><dt>Covert salvage</dt><dd>${S.stats.covert||0} units</dd><dt>Jumps</dt><dd>${S.stats.trips}</dd><dt>Trade profit</dt><dd class="num">${cr(S.stats.profit)}</dd><dt>Contraband smuggled</dt><dd>${S.stats.smuggled} units</dd><dt>Times caught</dt><dd>${S.stats.caught}</dd><dt>Ships destroyed</dt><dd>${S.stats.kills}</dd><dt>Ships robbed</dt><dd>${S.stats.robbed}</dd><dt>Ship</dt><dd>${st.name}</dd></dl>
- <h3 style="margin-top:16px">Retirement</h3>${(S.legacies||[]).length?`<p class="small">Legacies earned: ${S.legacies.map(l=>LEG[l.k]).join(', ')}.</p><div class="row">${S.legacies.map(l=>`<button class="pri" data-a="retire:${l.k}">Retire as ${LEG[l.k]}</button>`).join('')}</div>`:'<p class="small mut">No legacy yet. Paths: a Helix board seat, a faction finale as Commander with standing +80, the Last Run for the Syndicate, or tipping the Great War.</p>'}<div class="row" style="margin-top:10px"><button data-a="retire:">Retire now</button><button class="danger" data-a="restart">Start a new career</button></div><p class="small mut">Progress saves in this browser as you play. A save code backs up your career or moves it to another device.</p><div class="row"><button data-a="savecode">Copy save code</button><button data-a="loadcode">Load save code</button></div></div></div>
+ <h3 style="margin-top:16px">Retirement</h3>${(S.legacies||[]).length?`<p class="small">Legacies earned: ${S.legacies.map(l=>LEG[l.k]).join(', ')}.</p><div class="row">${S.legacies.map(l=>`<button class="pri" data-a="retire:${l.k}">Retire as ${LEG[l.k]}</button>`).join('')}</div>`:'<p class="small mut">No legacy yet. Paths: a Helix board seat, a faction finale as Commander with standing +80, the Last Run for the Syndicate, or tipping the Great War.</p>'}<div class="row" style="margin-top:10px"><button data-a="retire:">Retire now</button><button class="danger" data-a="restart">Start a new career</button></div><p class="small mut">This career saves to <b>slot ${SLOT}</b> in this browser as you play. A save code backs up your career or moves it to another device.</p><div class="row"><button data-a="careers">Careers</button><button data-a="savecode">Copy save code</button><button data-a="loadcode">Load save code</button></div></div></div>
  <h2 style="margin-top:28px">Captain milestones</h2><div class="card"><div class="grid" style="gap:6px 18px">${Object.entries(MILESTONES).map(([l,t])=>`<div class="small ${S.level>=+l?'good':'mut'}">${S.level>=+l?'✓':'○'} <b>Level ${l}</b> · ${t}</div>`).join('')}</div></div>
  <h2 style="margin-top:28px">Role</h2>${pRoles()}
  <p class="mut" style="margin-top:22px">Every ship line, what unlocks it and where it’s sold: <button class="sm" data-a="tab:ships">Ships tab</button></p>`}
@@ -1380,15 +1408,24 @@ const ACT={
  beg:()=>{const n=minFuel()-S.fuel;S.fuel+=n;addRep(SYSM[S.loc].f,-2);note(`The dockmaster grudgingly pumps ${n} fuel into your tanks. Don’t make it a habit.`);render()},
  savecode:()=>{save();showCode(encodeSave(JSON.stringify(S)))},
  loadcode:()=>{modal('Load save code','<p>Paste a save code. It starts with <b>BLSAVE1:</b>.</p><textarea id="lcTxt" rows="5" spellcheck="false" autocomplete="off" style="width:100%;font:12px/1.4 ui-monospace,monospace;word-break:break-all"></textarea>',[{label:'Load',cls:'pri',fn:()=>loadCode($('#lcTxt').value)},{label:'Cancel'}]);setTimeout(()=>{const t=$('#lcTxt');t&&t.focus()},40)},
- restart:()=>modal('Start over?','<p>Your current career will be erased.</p>',[{label:'Erase and restart',cls:'danger',fn:()=>{wipe();newGame()}},{label:'Cancel'}]),
+ restart:()=>modal('Start over?',`<p>Your career in slot ${SLOT} will be erased.</p><p class="mut small">To keep it, start the new career in another slot instead.</p>`,[{label:'Erase and restart',cls:'danger',fn:()=>{S.ended=1;wipe();newGame()}},{label:'Use another slot',fn:()=>careers('new')},{label:'Cancel'}]),
  newgame2:()=>{$('#epi').hidden=true;newGame()},
+ careers:()=>careers('load'),
+ slotload:n=>{n=+n;const r=readSlot(n);if(!r)return;if(r.newer){newerSave();return}if(r.bad){loadFail(r.raw,r.bad);return}$('#modal').hidden=true;switchTo(n,()=>loadCareer(r))},
+ slotnew:n=>{n=+n;const r=readSlot(n),go=()=>{$('#modal').hidden=true;if(n===SLOT&&playing())S.ended=1;backupSlot(n);switchTo(n,()=>{try{localStorage.removeItem(slotKey(n))}catch(e){}$('#epi').hidden=true;newGame()})};
+  if(!r){go();return}modal(`Replace slot ${n}?`,`<p>Starting a new career here erases the career in slot ${n}${r.s?` (${esc(careerLine(r.s))})`:''}.</p><p class="mut small">It is kept as a backup in this browser until the next time a career is replaced. To keep it, choose an empty slot.</p>`,[{label:'Erase and start',cls:'danger',fn:go},{label:'Choose another slot',fn:()=>careers('new')}])},
+ slotcode:n=>{n=+n;const r=PENDING;if(!r)return;const old=readSlot(n),go=()=>{$('#modal').hidden=true;backupSlot(n);if(n===SLOT&&playing())S.ended=1;switchTo(n,()=>{const ok=loadCareer(r);if(ok){save();note(`Career loaded from a save code into slot ${n}.`);render()}return ok});PENDING=null};
+  if(!old){go();return}modal(`Replace slot ${n}?`,`<p>Loading the code here replaces the career in slot ${n}${old.s?` (${esc(careerLine(old.s))})`:''}.</p><p class="mut small">The replaced career is kept as a backup in this browser until the next time a career is replaced.</p>`,[{label:'Replace it',cls:'danger',fn:go},{label:'Choose another slot',fn:()=>careers('code')}])},
+ slotdel:n=>{n=+n;const r=readSlot(n);if(!r||(n===SLOT&&playing()))return;modal(`Delete slot ${n}?`,`<p>This permanently deletes the career in slot ${n}${r.s?` (${esc(careerLine(r.s))})`:''}.</p><p class="mut small">Copy its save code first if you might want it back.</p>`,
+  [{label:'Delete',cls:'danger',fn:()=>{try{localStorage.removeItem(slotKey(n))}catch(e){}if(!playing())titleButtons();careers('load')}},{label:'Copy save code',fn:()=>showCode(encodeSave(r.raw))},{label:'Cancel',fn:()=>careers('load')}])},
+ slotcopy:n=>{const r=readSlot(+n);if(r&&r.raw)showCode(encodeSave(r.raw))},
  retire:k=>{modal(k?`Retire as ${LEG[k]}?`:'Retire now?',`<p>Your career ends here and you’ll see your epilogue. This can’t be undone.</p>`,[{label:'Retire',cls:'pri',fn:()=>{const l=(S.legacies||[]).find(x=>x.k===k);epilogue(k||'retired',l?l.x:{})}},{label:'Not yet'}])},
  buyboard:()=>{if(S.credits<1500000||S.rep.helix<40)return;S.credits-=1500000;offerLegacy('dynasty',{});render();setTimeout(runScene,80)},
  finale:f=>{if(!finaleOpen(f)||S.contracts.some(c=>c.fin))return;const c=genFinale(f);S.contracts.push(c);note(`Orders received (step ${c.fin} of 3): ${contractText(c)}.`);render()},
  lastrun:()=>{if(free_()<30||S.contracts.some(c=>c.lastRun))return;addCargo('cores',30);S.reserved.cores=(S.reserved.cores||0)+30;S.contracts.push({id:uid(),giver:'vey',tier:5,kind:'hot',adv:1,type:'deliver',lastRun:1,good:'cores',qty:30,dest:'ves',reward:0,rep:10,deadline:S.day+18});note('The Last Run: 30 rogue AI cores are in your hold. Get them past the Pale Choir at Vesper Cloister.');render()},
  giveup:()=>modal('Sell the ship for scrap?','<p>No fuel, no cargo, no credit. This ends your career.</p>',[{label:'Give up',cls:'danger',fn:()=>epilogue('bankrupt')},{label:'Keep trying'}]),
- newgame:()=>{const s=readSave();if(s)modal('Start a new career?','<p>This replaces your saved game.</p>',[{label:'New career',cls:'pri',fn:()=>{wipe();newGame()}},{label:'Cancel'}]);else newGame()},
- cont:()=>{const r=readSave();if(!r)return;if(r.newer){newerSave();return}if(r.bad){loadFail(r.raw,r.bad);return}loadCareer(r)},
+ newgame:()=>{if(!usedSlots().length){setSlot(1);newGame()}else careers('new')},
+ cont:()=>{const n=contSlot();if(n)ACT.slotload(n)},
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[a,x,y]=b.dataset.a.split(':');ACT[a]&&ACT[a](x,y)});
 
@@ -1959,7 +1996,7 @@ for(const b of document.querySelectorAll('#touch [data-k]')){const k=b.dataset.k
  for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>K[k]=false)}
 
 /* ---------- BOOT ---------- */
-if(readSave())$('#contBtn').hidden=false;
+titleButtons();
 {let h=[];try{h=JSON.parse(localStorage.getItem('black-ledger-hall')||'[]')}catch(e){}if(h.length){const d=document.createElement('div');d.className='card';d.style.cssText='background:#0f1f25d9;margin-top:18px';d.innerHTML='<h3>Hall of legends</h3>'+h.slice(0,5).map(x=>`<p class="small" style="margin:4px 0"><b class="num">${fmt(x.score)}</b> · ${esc(x.h)} <span class="mut">${esc(x.title)}, day ${x.day}</span></p>`).join('');$('#title .in').appendChild(d)}}
 $('#hud').style.display='none';
 }

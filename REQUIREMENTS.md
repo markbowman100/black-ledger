@@ -64,12 +64,21 @@ seeded by `normalise()`; renames, restructures and changed meanings need a new `
 **TEC-6a** A save that can't be loaded is never deleted or rewritten. `readSave()` sorts the stored save into loadable,
 newer-version ("Saved by a newer version", reload the page), or unusable (damaged, missing parts); an upgrade that throws
 is caught. Each case shows a dialog, leaves the stored save untouched and stays on the title screen; the unusable-save
-dialog offers the save as a code. "New career" warns whenever any save exists, readable or not.
+dialog offers the save as a code. Starting a new career in a used slot, readable or not, asks first.
 **TEC-6b Save codes.** "Copy save code" (Captain screen) saves, then shows the save as a code (`BLSAVE1:` + UTF-8 base64
 of the save JSON) and copies it to the clipboard, falling back to "select and copy" if the browser blocks it. "Load save
 code" (title and Captain screens) accepts a pasted code (whitespace ignored), rejects text that isn't a code, decoded
-saves containing `<` or `>`, newer-version and incomplete saves, and asks before replacing an existing career (showing
-day, credits and ship for both); the replaced save goes to the backup key. Loaded codes go through the same upgrades.
+saves containing `<` or `>`, newer-version and incomplete saves, then asks which slot to load it into (TEC-6d), confirming
+before replacing a career there; the replaced save goes to the backup key. Loaded codes go through the same upgrades.
+**TEC-6d Save slots.** Nine careers per browser. Slot 1 is the original key `black-ledger-save-v1`, so saves from before
+slots load there; slots 2–9 add `-s2`…`-s9`. `black-ledger-slot` remembers the last slot played, and each save stores
+`saved` (time). Title screen: Continue opens the last slot played (else the most recently saved), labelled with its slot;
+Careers lists all nine with level, location, day, credits, ship and save time, and offers Load, New career, Delete (with
+confirmation and a save-code option), or Copy code for a slot that can't be loaded. New career picks a slot when any
+exist. The career being played is saved before switching and can't be deleted from the list; replacing a career copies
+it to the backup key. The Captain screen names the current slot and opens Careers; "Start a new career" restarts in the
+same slot or offers another. Retiring or a career-ending epilogue erases only its own slot. If the browser refuses to
+save (storage full), a dialog says so once per session and offers a save code.
 **TEC-6c** Every save-format change is tested with `black-ledger-dev/scripts/saves_test.py` against the fixtures in
 `black-ledger-dev/fixtures/saves/` (fresh, mid-game, faction member at war and mid-flight saves from the current and oldest
 builds). Add a fixture for each new version; keep the old ones.
