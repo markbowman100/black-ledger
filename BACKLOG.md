@@ -18,15 +18,17 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet pushed
-- 2026-12-08 · Difficulty levels (REQUIREMENTS DIF-1 to DIF-4). New careers choose Relaxed, Moderate, Hard or Ironclad,
-  fixed for the career. It changes starting credits, market margins, store days, fuel/repair/ration prices, rescues
-  (3 / 1 / 1 / none), customs odds and fines, damage taken, pirate and hunter encounters, and mission pay. Score is
-  multiplied ×0.6 / 1 / 1.3 / 1.6, and the level shows on the Captain tab, Careers list, epilogue and hall of legends.
-  Existing careers are Moderate, which plays as before.
+- Nothing yet.
 
 ## Live on Pages
 Pushing to `main` deploys the game to GitHub Pages. Entries up to 2026-12-09 also name the claude.ai artifact version
 they were published as; the artifact is retired and stays at version 1796776325-faff.
+- 2026-12-08 · Pushed (febc661):
+  - 2026-12-08 · Difficulty levels (REQUIREMENTS DIF-1 to DIF-4). New careers choose Relaxed, Moderate, Hard or Ironclad,
+    fixed for the career. It changes starting credits, market margins, store days, fuel/repair/ration prices, rescues
+    (3 / 1 / 1 / none), customs odds and fines, damage taken, pirate and hunter encounters, and mission pay. Score is
+    multiplied ×0.6 / 1 / 1.3 / 1.6, and the level shows on the Captain tab, Careers list, epilogue and hall of legends.
+    Existing careers are Moderate, which plays as before.
 - 2026-12-08 · Pushed (7b57fa7):
   - 2026-12-08 · Ship supplies (REQUIREMENTS SUP-1 to SUP-7). Your crew (1–5, from hull size; the Mule has 2) eats food
     and drinks water every day, in jumps and in local space. Stores hold 9 days; Provision lockers add 3 days a level.
