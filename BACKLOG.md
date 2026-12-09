@@ -4,6 +4,8 @@ Add ideas anywhere in "Ideas" in plain words; no format needed. Then say "let's 
 Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Next up
+- Artifact: make Export career save a file on claude.ai (the artifact viewer blocks plain downloads; use the `downloads`
+  capability there). Until then the export dialog's Copy save code works.
 - Flying in space should consume food, fuel, and water. The ship should have a storage for it, much like fuel is currently stored, but it should account for all 3. I'd also like to add fuel to the list of goods that can be traded. If your ship runs out of the stockpile, you can take from the cargo if you happen to be carrying it as cargo, but if you run out of any of the 3 during a voyage your game should end. Any scenario in which you might embark with insufficient resources, there should be a warning given to the player. This includes if you're at a port and they find contraband. If you cannot safely make the journey back to the original port, you should navigate to the nearest one. If you don't have supplies for that even, it should give a warning that fleeing would be catastrophic.
 
 ## Later: when brainstorming and prototyping wind down
@@ -18,28 +20,31 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet published
-- 2026-12-08 · Installable app (Pages site): add Black Ledger to the iPhone home screen (Share › Add to Home Screen)
-  or install it from Chrome/Edge. It opens full screen with its own icon, plays offline, and on iPhone its storage is
-  exempt from Safari's 7-day clearing. Updates still show on the next open. The installed iPhone app keeps separate
-  saves from Safari: move careers with Export career / Import save file. (REQUIREMENTS TEC-11)
-- 2026-12-08 · Save files: Export career saves the career as a small text file (share sheet on phones for Save to
-  Files / iCloud Drive, a download elsewhere); Import save file loads one into a chosen slot. The file holds a save
-  code, so files and codes are interchangeable. A station note reminds you to back up every 30 days without one, and
-  the Captain screen shows the last backup day. (REQUIREMENTS TEC-6e)
-- 2026-12-08 · Save slots: nine careers per browser. Careers (title screen, Captain screen and after an epilogue) lists
-  each slot with level, location, day, credits, ship and save time, to load, start, delete or copy a code. Continue
-  opens the last slot played. New careers and save codes ask which slot to use, confirming before replacing one
-  (the replaced career goes to the backup). Existing saves appear as slot 1. A full-storage warning replaces silent
-  save failures. (REQUIREMENTS TEC-6d)
-- 2026-12-08 · Fixed: docking to complete a tier 2+ delivery mission crashed the game before it saved, so the career was
-  stuck arriving at the destination and crashed again on every reload (found at Ninefold Anchorage). Stuck saves recover:
-  the next dock completes the delivery. The bug dated from the first build.
-- 2026-12-08 · Fixed: the Cantina's conflict summary said a trade war's "fighting is still spreading"; it now says the embargo is.
-- 2026-12-08 · War prices: open wars and the Great War now raise every good near the front. Water, food, medicine, arms
-  and stims take the full rise (×1.75 open war, ×1.8 Great War) and everything else half of it. Before, only six goods
-  rose (machinery and electronics fully in the Great War; they now rise ×1.4). Trade wars and blood feuds unchanged.
+- Nothing yet.
 
 ## Published
+- 2026-12-09 · Version 1796776325-faff ("War prices, delivery crash fix, save slots, save files"). The installable app
+  applies to the Pages site only. On the artifact, Export career can't download a file yet (see Next up).
+  - 2026-12-08 · Installable app (Pages site): add Black Ledger to the iPhone home screen (Share › Add to Home Screen)
+    or install it from Chrome/Edge. It opens full screen with its own icon, plays offline, and on iPhone its storage is
+    exempt from Safari's 7-day clearing. Updates still show on the next open. The installed iPhone app keeps separate
+    saves from Safari: move careers with Export career / Import save file. (REQUIREMENTS TEC-11)
+  - 2026-12-08 · Save files: Export career saves the career as a small text file (share sheet on phones for Save to
+    Files / iCloud Drive, a download elsewhere); Import save file loads one into a chosen slot. The file holds a save
+    code, so files and codes are interchangeable. A station note reminds you to back up every 30 days without one, and
+    the Captain screen shows the last backup day. (REQUIREMENTS TEC-6e)
+  - 2026-12-08 · Save slots: nine careers per browser. Careers (title screen, Captain screen and after an epilogue) lists
+    each slot with level, location, day, credits, ship and save time, to load, start, delete or copy a code. Continue
+    opens the last slot played. New careers and save codes ask which slot to use, confirming before replacing one
+    (the replaced career goes to the backup). Existing saves appear as slot 1. A full-storage warning replaces silent
+    save failures. (REQUIREMENTS TEC-6d)
+  - 2026-12-08 · Fixed: docking to complete a tier 2+ delivery mission crashed the game before it saved, so the career was
+    stuck arriving at the destination and crashed again on every reload (found at Ninefold Anchorage). Stuck saves recover:
+    the next dock completes the delivery. The bug dated from the first build.
+  - 2026-12-08 · Fixed: the Cantina's conflict summary said a trade war's "fighting is still spreading"; it now says the embargo is.
+  - 2026-12-08 · War prices: open wars and the Great War now raise every good near the front. Water, food, medicine, arms
+    and stims take the full rise (×1.75 open war, ×1.8 Great War) and everything else half of it. Before, only six goods
+    rose (machinery and electronics fully in the Great War; they now rise ×1.4). Trade wars and blood feuds unchanged.
 - 2026-12-08 · Version 1796695143-be93 ("Faction speciality modules"):
   - 2026-12-07 · Faction speciality modules: ten factions make a unique module sold only at their ports (Helix smart
     warheads, Kolva deep-rock plating, Drift Fleet vector thrusters, Lattice co-pilot, Unbound Exodus compartment, Orrery

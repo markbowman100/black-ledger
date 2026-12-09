@@ -2,7 +2,7 @@
 
 Context file for anyone changing the game (people and agents). It records what the game is required to do, as
 inferred from `index.html` (1,948 lines; reviewed in full on 2026-12-06 and kept current with each change since;
-published build: artifact version `1796695143-be93`, 2026-12-08), so that changes can be checked against
+published build: artifact version `1796776325-faff`, 2026-12-09), so that changes can be checked against
 intended behaviour. Numbers are the live values; treat them as the current spec, not as sacred.
 
 - **Spec vs. defect:** sections 1–15 describe intended behaviour. Section 16 lists places where the code
