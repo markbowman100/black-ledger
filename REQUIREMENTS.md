@@ -79,6 +79,14 @@ exist. The career being played is saved before switching and can't be deleted fr
 it to the backup key. The Captain screen names the current slot and opens Careers; "Start a new career" restarts in the
 same slot or offers another. Retiring or a career-ending epilogue erases only its own slot. If the browser refuses to
 save (storage full), a dialog says so once per session and offers a save code.
+**TEC-6e Save files.** "Export career" (Captain screen, and Export per slot in Careers) saves a text file
+`black-ledger-slot<n>-day<d>.txt`: a readable line (slot, level, day, credits, ship), how to load it, then the save code.
+Touch devices use the share sheet (Save to Files, iCloud Drive) when the browser can share files; otherwise the file
+downloads; cancelling the share sheet does nothing. "Import save file" (Careers, and the Load save code dialog) reads a
+file of up to 2 MB and loads it like a pasted code (TEC-6b): the decoder ignores whitespace and anything before
+`BLSAVE1:`. Exporting the current career or copying its code records `S.backedUp` (day). On docking from day 15, if 30 days
+have passed since the last backup (or since day 0) and since the last reminder (`S.bkNote`), a station note suggests
+exporting; the Captain screen shows the last backup day.
 **TEC-6c** Every save-format change is tested with `black-ledger-dev/scripts/saves_test.py` against the fixtures in
 `black-ledger-dev/fixtures/saves/` (fresh, mid-game, faction member at war and mid-flight saves from the current and oldest
 builds). Add a fixture for each new version; keep the old ones.

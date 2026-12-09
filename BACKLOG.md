@@ -18,6 +18,10 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet published
+- 2026-12-08 · Save files: Export career saves the career as a small text file (share sheet on phones for Save to
+  Files / iCloud Drive, a download elsewhere); Import save file loads one into a chosen slot. The file holds a save
+  code, so files and codes are interchangeable. A station note reminds you to back up every 30 days without one, and
+  the Captain screen shows the last backup day. (REQUIREMENTS TEC-6e)
 - 2026-12-08 · Save slots: nine careers per browser. Careers (title screen, Captain screen and after an epilogue) lists
   each slot with level, location, day, credits, ship and save time, to load, start, delete or copy a code. Continue
   opens the last slot played. New careers and save codes ask which slot to use, confirming before replacing one
