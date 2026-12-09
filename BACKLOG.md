@@ -14,16 +14,18 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet pushed
-- 2026-12-08 · Full regression suite (`tests/`). `python tests/run_all.py` runs about 590 checks in 100 s: syntax and
-  static checks, 16 browser test files covering every system (careers, trading, supplies, difficulty, customs, flight
-  and docking, combat, ranks and ships, every mission type, factions and the Great War, endings, saves, phone layout,
-  reduced motion), a long seeded play-through with reloads, and the save fixtures. Every requirement is tagged by a
-  check or listed in `tests/manual.txt` (2: writing voice, hosting); the run fails if a requirement has neither.
-  CLAUDE.md and the skill now require a test for each new requirement and bug fix. Found DEF-7 (small touch targets).
+- Nothing yet.
 
 ## Live on Pages
 Pushing to `main` deploys the game to GitHub Pages. Entries up to 2026-12-09 also name the claude.ai artifact version
 they were published as; the artifact is retired and stays at version 1796776325-faff.
+- 2026-12-08 · Pushed (079c4b5):
+  - 2026-12-08 · Full regression suite (`tests/`). `python tests/run_all.py` runs about 590 checks in 100 s: syntax and
+    static checks, 16 browser test files covering every system (careers, trading, supplies, difficulty, customs, flight
+    and docking, combat, ranks and ships, every mission type, factions and the Great War, endings, saves, phone layout,
+    reduced motion), a long seeded play-through with reloads, and the save fixtures. Every requirement is tagged by a
+    check or listed in `tests/manual.txt` (2: writing voice, hosting); the run fails if a requirement has neither.
+    CLAUDE.md and the skill now require a test for each new requirement and bug fix. Found DEF-7 (small touch targets).
 - 2026-12-08 · Pushed (febc661):
   - 2026-12-08 · Difficulty levels (REQUIREMENTS DIF-1 to DIF-4). New careers choose Relaxed, Moderate, Hard or Ironclad,
     fixed for the career. It changes starting credits, market margins, store days, fuel/repair/ration prices, rescues
