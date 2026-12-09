@@ -542,7 +542,7 @@ restarting; fees on every button.
 **UX-3** Disabled buttons explain why (inline reason text or the button label, e.g. "No free slot", "Cargo won't fit").
 **UX-4** Important events go to notes (persist until the next tab switch) as well as flight toasts; toasts alone are for
 transient flight feedback.
-**UX-5** Touch targets ≥ 40 px (44 px for primary), visible focus rings, `aria-pressed` on toggle chips, dialog roles on modals.
+**UX-5** Touch targets ≥ 40 px on touch screens (44 px for primary; desktop may be more compact), visible focus rings, `aria-pressed` on toggle chips, dialog roles on modals.
 **UX-6** Unknown information stays unknown (WLD-2); the UI never leaks hidden factions or systems.
 **UX-7** Faction colour is used consistently for that faction's name, map ring, ships and tags.
 **UX-8** Visual system: orange (`--acc`) marks the main action on a screen and alerts only; instrument cyan (`--ui`) marks
@@ -574,7 +574,7 @@ history keeps the record.
 
 | ID | Status | Finding | Fix |
 |---|---|---|---|
-| DEF-7 | Open | UX-5: on phones about 100 buttons are under 40 px tall: the market's Buy/Sell groups (32 px), `.sm` buttons (34 px) in the Shipyard, Ships, Launch and Captain tabs, and filter chips (36 px). Found by `tests/14_phone_ui.test.js`. | Raise `.seg button`, `.sm` and chip heights to 40 px on coarse pointers, then check the market rows still fit at 390 px. |
+| DEF-7 | Fixed, not pushed | UX-5: on phones about 120 controls were under 40 px tall: the market's Buy/Sell groups (32 px), `.sm` buttons and the HUD ▾ (34 px), tab rows and filter chips (36 px), the Shipyard's 18 px "Class bonus only" checkbox. | On touch screens (`pointer:coarse`) all of them are now at least 40 px; desktop keeps the compact sizes. `tests/14_phone_ui.test.js` checks every tab. |
 
 ## 17. Open questions (intent unclear from the code)
 

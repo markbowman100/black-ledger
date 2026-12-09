@@ -160,6 +160,8 @@ kbd{font:600 13px 'Chakra Petch';border:1px solid #ffffff1c;border-bottom-width:
 #cargo:not([hidden]) .panel{animation:bl-pop .2s cubic-bezier(.2,.8,.2,1)}
 #panel.fade{animation:bl-fade .22s ease-out}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Touch screens: every button at least 40 px tall (UX-5). Desktop keeps the compact sizes. */
+@media(pointer:coarse){.seg button,button.sm,.row[role=tablist] button,.chips button{min-height:40px}#hud .more{min-height:40px;width:40px}}
 </style></head><body>
 
 <div id="title">
@@ -1187,7 +1189,7 @@ function pYard(){const st=stats(),f=SYSM[S.loc].f,need_=st.fuelMax-S.fuel,fp=fue
  const catOk=(u,c)=>c==='All'||(c==='Specialities'?!!u.uniq:u.cat===c);
  const hereMods=UPG.filter(u=>u.where.includes(f)&&catOk(u,pickC)&&(!yardSpec||specOf(u.id,st.arch)>1)).sort((a,b)=>(b.uniq?1:0)-(a.uniq?1:0));
  const elsewhere=UPG.filter(u=>!u.where.includes(f)&&catOk(u,pickC)&&(!yardSpec||specOf(u.id,st.arch)>1)).sort((a,b)=>(b.uniq?1:0)-(a.uniq?1:0));
- const chips=`<div class="row chips">${['All','Specialities',...cats].map(c=>{const n=UPG.filter(u=>u.where.includes(f)&&catOk(u,c)).length;return `<button class="sm ${pickC===c?'pri':''}" data-a="ycat:${c}" aria-pressed="${pickC===c}">${c} <span class="mut">${n}</span></button>`}).join('')}<label class="small row" style="gap:6px;margin-left:auto;cursor:pointer"><input type="checkbox" data-a="yspec" ${yardSpec?'checked':''} style="width:18px;height:18px"> Class bonus only</label></div>`;
+ const chips=`<div class="row chips">${['All','Specialities',...cats].map(c=>{const n=UPG.filter(u=>u.where.includes(f)&&catOk(u,c)).length;return `<button class="sm ${pickC===c?'pri':''}" data-a="ycat:${c}" aria-pressed="${pickC===c}">${c} <span class="mut">${n}</span></button>`}).join('')}<label class="small row" style="gap:6px;margin-left:auto;cursor:pointer;min-height:40px"><input type="checkbox" data-a="yspec" ${yardSpec?'checked':''} style="width:18px;height:18px"> Class bonus only</label></div>`;
  const outfit=`<h2 style="margin-top:26px">Outfitting</h2><p class="mut small">Any module fits any ship; each level takes one slot. ${st.arch==='balanced'?'This multirole hull gets +15% from every module.':`As a ${ARCH[st.arch][0].toLowerCase()}, this ship gets +50% from ${sp.map(id=>UPG.find(u=>u.id===id).name).join(', ')}.`} Removing a module refunds 40% of its last level. Speciality modules are made by one faction and sold only at its ports.</p>
   ${bl?`<div class="card" style="border-color:#ff4f6d;margin-bottom:12px"><p class="bad" style="margin:0">The ${fs(f)} has blacklisted you: no modules from this yard until day ${S.black[f]}. Services still work.</p></div>`:''}
   ${chips}<div class="grid" style="margin-top:12px">${hereMods.map(ucard).join('')||`<p class="mut">This yard sells nothing in that category${yardSpec?' with a class bonus':''}.</p>`}</div>

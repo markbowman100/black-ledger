@@ -38,6 +38,7 @@ python3 scripts/run.py /tmp/test.html snippet.js [--shot out.png --live --full]
   state, exercises the feature and `return`s a JSON object of observations. The game loop is frozen by default; step
   flight with `update(1/60)` in a loop. Use `--live` for flight screenshots.
 - Look at screenshots with the Read tool for any UI change. Check desktop (1300×900) and narrow (390×844) widths.
+  Below 600 px wide `run.py` emulates a touch screen, so `(pointer:coarse)` phone styles apply.
 - Exercise success, failure, edge cases (zero credits, unknown factions, old saves without the new fields) and confirm
   `run.py` reports no page errors.
 - Combat or durability changes: run `scripts/combat_sim.py` on the old and new test copies and compare.

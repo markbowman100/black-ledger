@@ -20,8 +20,8 @@ T.ok([...document.querySelectorAll('#flight button, #touch button, [data-k]')].s
 
 T.req('UX-5');
 fresh();const small=[];
-for(const t of ['market','yard','nav','cap']){tab=t;render();for(const b of document.querySelectorAll('#dock button, #tabs button')){if(b.offsetParent===null)continue;const r=b.getBoundingClientRect();if(r.height<40-.5)small.push(`${t}: "${b.textContent.trim().slice(0,24)}" ${Math.round(r.height)}px`)}}
-T.known('DEF-7',small.length===0,'touch targets are at least 40 px tall',`${small.length} small, e.g. ${small.slice(0,4).join('; ')}`);
+for(const t of ['market','ships','yard','nav','bar','hq','log','cap']){tab=t;render();for(const b of [...document.querySelectorAll('#dock button, #tabs button, #hud button')].concat([...document.querySelectorAll('#dock label input')].map(i=>i.closest('label')))){if(b.offsetParent===null)continue;const r=b.getBoundingClientRect();if(r.height<40-.5)small.push(`${t}: "${b.textContent.trim().slice(0,24)}" ${Math.round(r.height)}px`)}}
+T.ok(small.length===0,'touch targets are at least 40 px tall (DEF-7)',`${small.length} small, e.g. ${small.slice(0,4).join('; ')}`);
 const css=[...document.styleSheets].map(s=>{try{return [...s.cssRules].map(r=>r.cssText).join('\n')}catch(e){return ''}}).join('\n');
 T.match(css,/:focus-visible\s*\{[^}]*outline/,'visible focus rings');
 T.eq($('#modal').querySelector('[role="dialog"]')?'dialog':($('#modal').getAttribute('role')||document.querySelector('#modal [role=dialog],[role=dialog]#modal')?'dialog':null),'dialog','dialogs have the dialog role');

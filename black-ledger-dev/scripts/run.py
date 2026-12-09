@@ -18,7 +18,9 @@ code = open(a.snippet, encoding='utf-8').read()
 if not a.live:
     code = "(window.requestAnimationFrame=()=>0,0)," + code
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={'width': a.vw, 'height': a.vh}); errs = []
+    b = p.chromium.launch()
+    # Narrow viewports are phones: emulate touch so (pointer:coarse) styles apply, as tests/run_all.py does.
+    pg = b.new_page(viewport={'width': a.vw, 'height': a.vh}, has_touch=a.vw < 600); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto('file://' + __import__('os').path.abspath(a.html)); pg.wait_for_timeout(300)
     try:

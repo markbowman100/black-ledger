@@ -4,8 +4,7 @@ Add ideas anywhere in "Ideas" in plain words; no format needed. Then say "let's 
 Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Next up
-- Touch targets on phones (REQUIREMENTS DEF-7): about 98 buttons are under 40 px tall (market quantity buttons
-  32 px, small buttons 34 px, chips 36 px). Raise them on touch screens; the suite's DEF-7 check then says to close it.
+- Nothing queued.
 
 ## Later: when brainstorming and prototyping wind down
 - Nothing queued.
@@ -14,7 +13,10 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet pushed
-- Nothing yet.
+- 2026-12-08 · Bigger touch targets on phones (REQUIREMENTS UX-5, DEF-7). On touch screens every button, chip, tab
+  and the Shipyard's "Class bonus only" checkbox is at least 40 px tall (market Buy/Sell buttons were 32 px). Desktop
+  is unchanged. The market tab gets about 100 px longer on a phone. Screenshots via `run.py` now emulate touch below
+  600 px wide, so they show the phone layout players get.
 
 ## Live on Pages
 Pushing to `main` deploys the game to GitHub Pages. Entries up to 2026-12-09 also name the claude.ai artifact version
