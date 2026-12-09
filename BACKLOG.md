@@ -19,19 +19,21 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet pushed
-- 2026-12-08 · Ship supplies (REQUIREMENTS SUP-1 to SUP-7). Your crew (1–5, from hull size; the Mule has 2) eats food
-  and drinks water every day, in jumps and in local space. Stores hold 9 days; Provision lockers add 3 days a level.
-  Fill them at Shipyard › Services or with Restock all on the Launch tab, or carry food, water and fuel as cargo, which
-  the stores and tank draw on. Fuel is now a market good (cheap at industrial and mining worlds, dear on the frontier)
-  and costs more in wars. Launching without enough supplies asks first; customs' "Gun the engines" says where you'd run
-  and warns when no port is in reach. Running out once brings a distress rescue for 60% of credits and 75% of cargo;
-  the second time the career ends ("Lost in the void"). Old saves start with full stores.
-- 2026-12-08 · Fix: a port's Cantina or faction board could crash if the screen opened before the day's board was made
-  (seen about once in 600 scripted mission runs).
+- Nothing yet.
 
 ## Live on Pages
 Pushing to `main` deploys the game to GitHub Pages. Entries up to 2026-12-09 also name the claude.ai artifact version
 they were published as; the artifact is retired and stays at version 1796776325-faff.
+- 2026-12-08 · Pushed (7b57fa7):
+  - 2026-12-08 · Ship supplies (REQUIREMENTS SUP-1 to SUP-7). Your crew (1–5, from hull size; the Mule has 2) eats food
+    and drinks water every day, in jumps and in local space. Stores hold 9 days; Provision lockers add 3 days a level.
+    Fill them at Shipyard › Services or with Restock all on the Launch tab, or carry food, water and fuel as cargo, which
+    the stores and tank draw on. Fuel is now a market good (cheap at industrial and mining worlds, dear on the frontier)
+    and costs more in wars. Launching without enough supplies asks first; customs' "Gun the engines" says where you'd run
+    and warns when no port is in reach. Running out once brings a distress rescue for 60% of credits and 75% of cargo;
+    the second time the career ends ("Lost in the void"). Old saves start with full stores.
+  - 2026-12-08 · Fix: a port's Cantina or faction board could crash if the screen opened before the day's board was made
+    (seen about once in 600 scripted mission runs).
 - 2026-12-09 · Pushed:
   - 2026-12-09 · Export career works on the claude.ai artifact: the file goes through claude.ai's download prompt
     (needs the `downloads` capability declared on the artifact before publishing). Declining does nothing; if the app
