@@ -6,6 +6,14 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 ## Next up
 - Flying in space should consume food, fuel, and water. The ship should have a storage for it, much like fuel is currently stored, but it should account for all 3. I'd also like to add fuel to the list of goods that can be traded. If your ship runs out of the stockpile, you can take from the cargo if you happen to be carrying it as cargo, but if you run out of any of the 3 during a voyage your game should end. Any scenario in which you might embark with insufficient resources, there should be a warning given to the player. This includes if you're at a port and they find contraband. If you cannot safely make the journey back to the original port, you should navigate to the nearest one. If you don't have supplies for that even, it should give a warning that fleeing would be catastrophic.
 
+## Later: when brainstorming and prototyping wind down
+- Full regression test suite. One command that runs everything with a pass/fail summary, run before every push (pushes
+  go live on Pages). Move the session test snippets into the project as self-checking tests; cover the main player
+  flows end to end (new career, trading, customs, every mission type completed and failed, docking at every station,
+  jumps, combat, enlisting and leaving, the Great War, save and reload at each stage); add a randomised long-play run
+  that fails on any error; add a rule to CLAUDE.md and the skill that every bug fix gets a test. Today only `check.js`
+  and `saves_test.py` pass or fail on their own (see the 2026-12-08 Ninefold delivery crash, which no test covered).
+
 ## Ideas
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
