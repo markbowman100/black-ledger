@@ -16,12 +16,14 @@ also serves `manifest.webmanifest`, `sw.js` (network-first service worker, regis
 - **These `let`s are block-scoped, not on `window`.** Tests reach them through the `window.__ev` hook (`scripts/mktest.py`).
 
 ## Data tables (top of script)
-`FACTIONS` (9; `lawful` flag, illegal goods), `SYS`/`SYSM` (30 systems; `f` owner, `strict`), `GOODS`/`G` (12), `ECON`,
+`FACTIONS` (9; `lawful` flag, illegal goods), `SYS`/`SYSM` (30 systems; `f` owner, `strict`), `GOODS`/`G` (13, fuel included), `ECON`,
 `SHIPS` (24; `arch`, `line`, `size`, `hull`, `sh`, optional `res`), `UPG` (29 modules; `cat`, `where`), `SPEC` (class bonuses),
 `ARCH`, `NPC` (18 enemy/traffic types), `DT` (damage types kin/eng/exp/emp), `SKILLS` (trade, smug, pilot, gun), `ROLES`,
 `CHARS` (leaders/liaisons), `CTYPE` (conflict types), `ALLIES`, `BLOC`/`FLIPS` (Great War), `LEG` (legacies), `INTK`/`CJK` (espionage).
 
 ## Systems → key functions
+- Supplies: `crewOf`, `eatDay` (called from `passDays(n,from,to)`), `payFuel`/`fuelAvail` (tank then cargo fuel), `supShort`,
+  `supConfirm`, `fleeTarget`, `starve`/`showRescue`, `ACT.restock`. Stores are `S.food`/`S.water` in rations. See REQUIREMENTS SUP-1 to SUP-7.
 - Economy: `priceAt`, `passDays`, events (`newEvent`, `evText`), conflicts (`startConflict`, `zoneOf`, `warE`, `warK`, `conflictMult`).
 - Customs: `inspectChance`, `detectChance`, `strictOf`, `customs`, `caught`, `confiscate`.
 - Reputation and relations: `addRep`, `standing`, `relOf`/`addRel`/`baseRel`/`relDrift`, `allies`, `dockBlock`.

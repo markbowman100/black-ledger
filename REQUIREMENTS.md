@@ -178,7 +178,7 @@ electronics (the `where` lists in `SHIPS` and `UPG`). Each has an owner faction,
 | Blackstar Keep | red | level 8 | Free Crews ≥ 0 | sells Black Sun |
 | Spire Zero | helix | level 10 | Helix ≥ 0 | sells Argosy and Colossus |
 
-**WLD-5** 12 goods: 7 legal (water 22, food 48, ore 65, machinery 190, electronics 270, medicine 230, luxury 430) and
+**WLD-5** 13 goods: 8 legal (water 22, food 48, fuel 15, ore 65, machinery 190, electronics 270, medicine 230, luxury 430) and
 5 contraband (stims 210, Dreamdust 320, arms 470, stolen data 390, rogue AI cores 950). Numbers are base prices.
 **WLD-6** 12 economy types, each with a price multiplier per legal good (e.g. agricultural food ×0.55, mining ore ×0.5,
 frontier medicine ×1.6, cloister medicine ×1.75).
@@ -225,7 +225,7 @@ selected port, using recorded prices, or live prices for a Merchant Prince or an
 
 ## 6. Travel
 
-**TRV-1** Fuel cost = ceil(distance/32), at least 1. Travel time = round(distance/110) days, at least 1. Fuel capacity 16 (+6 per tank).
+**TRV-1** Fuel cost = ceil(distance/32), at least 1, paid from the tank and then from fuel carried as cargo (`payFuel`; reach uses `fuelAvail()`). Travel time = round(distance/110) days, at least 1. Fuel capacity 16 (+6 per tank).
 **TRV-2** Launch from the Launch tab: pick a system on the map (lines show reachable ones), review the route card (economy,
 fuel, days, route danger, banned goods, inspection and detection odds, war-front warnings, escort warnings, trade intel),
 then launch. Fuel is spent at launch.
@@ -251,11 +251,33 @@ controls are ignored. Reduced motion: a 0.35 s fade out, a 0.35 s fade in and th
 or stay in local space (getting within 150 km starts the station's 15 s "leave or we fire" countdown). Hostile players also
 face 2–3 security ships. If no port that will accept them is within fuel range, the modal offers a course to the nearest
 such port on reserve fuel. If every port refuses, the least hostile grants a one-time emergency berth (`S.amnesty`).
-**TRV-6** Stranded: if no system is in fuel range, the player can beg the dockmaster for exactly enough fuel (−2 standing).
+**TRV-6** Stranded: if no system is in fuel or supply range, the player can beg the dockmaster for exactly enough fuel, food and water (−2 standing; SUP-7).
 With <₵200 and an empty hold they may also "Give up" (bankrupt ending).
 **TRV-7** Docked services: refuel (₵12–22 per unit by faction, +war surcharges, −20% for members, free for Free Worlds members
 at Free Worlds ports), repair (₵4/hull point at Helix and Compact ports, ₵6 elsewhere, −20% members, free for Choir members at
-Choir ports), restock missiles (₵80 each), and "Service everything".
+Choir ports), restock missiles (₵80 each), fill food and water stores (SUP-4), and "Service everything" (all of them).
+
+### Supplies (food, water and fuel)
+**SUP-1 Crew** comes from hull size (`crewOf`): size ≤13 → 1, ≤20 → 2 (the Mule), ≤30 → 3, ≤45 → 4, larger → 5. A hull may
+set `crew` to override. Ship cards show crew; the Shipyard's own-ship panel shows crew and store days.
+**SUP-2 Stores.** `S.food` and `S.water` hold rations; one ration feeds one crew member for one day, and one cargo unit of
+food or water is 4 rations (`RATION`). Capacity per good = crew × (9 days (`SUPDAYS`) + 3 per level of Provision lockers
+(`larder`, ₵2,000 base, sold everywhere)). Buying a smaller ship or removing lockers trims stores to fit (`clampStores`).
+**SUP-3 Use.** Every day that passes (jumps, re-docking from local space) eats `crew` rations of each, from the stores first,
+then from food or water carried as cargo (unreserved units only), 4 rations per unit (`eatDay`). The HUD shows "Supplies N days"
+(the lower of food and water, counting cargo); the flight HUD and the course panel show it too.
+**SUP-4 Restocking.** Shipyard › Services has Food and Water rows (days, crew, cost a day, Fill). A ration costs the local
+buy price of the good ÷ 4, rounded up (`rationP`), so farm worlds feed you cheaply. The Launch tab offers "Restock all"
+(food, water and fuel). Food, water and fuel can also be bought in the market as cargo, which the stores and tank draw on.
+**SUP-5 Warnings.** Launching or plotting a course that outlasts food or water opens "Not enough supplies" (Go anyway / Cancel),
+saying how long each lasts and whether the one rescue is used. Undocking with no port in reach also warns. Customs' "Gun the
+engines" option names where the run goes: back to the previous port if supplies reach it, else the nearest port they reach;
+if none, it warns that fleeing would be catastrophic (`fleeTarget`).
+**SUP-6 Running out** (`starve`): the first time food, water or fuel runs out mid-voyage, a passing ship answers the distress
+call: it takes 60% of credits and 75% (rounded up) of every cargo stack, leaves 3 days of food and water, and the
+"Distress call answered" dialog appears (`S.distress` = that day). The second time ends the career ("Lost in the void", END-2).
+**SUP-7 Begging and old saves.** Begging the dockmaster (TRV-6) also gives enough food and water to reach the nearest port.
+New careers and saves from before supplies start with full stores (`normalise`).
 
 ## 7. Customs, patrols and the law
 
@@ -386,7 +408,7 @@ EMP cannon, broadside).
 must fit the current cargo. Discounts from scenes (15%) or officer rank (10%) apply. Blacklisted yards refuse sales.
 **SHP-4** Ships tab: "Sold here" (sorted unlocked-first) and "All ships" (every line, with requirements and where sold), plus a
 side-by-side Compare modal.
-**SHP-5 Upgrades:** 41 modules in 7 categories, each up to level 3; every level uses one slot (4–12 slots per hull).
+**SHP-5 Upgrades:** 42 modules in 7 categories, each up to level 3; every level uses one slot (4–12 slots per hull).
 Price = base × (level + 1)^1.6, rounded to ₵100. Removing refunds 40% of the last level. Modules are sold only at listed
 factions' ports. Class bonus: ×1.5 effect for the archetype's specialities, ×1.15 for everything on a balanced hull.
 **SHP-5a Speciality modules** (`uniq` in `UPG`): ten factions each make one, sold only at their ports. Per level:
@@ -447,7 +469,7 @@ and drift back 0.5/day. Labels: Allied ≥ 40, Friendly ≥ 15, Neutral, Tense, 
 **DIP-2 Conflicts** (max 3 at once, ~7% chance a day, among pairs below −25): trade war (8–16 days, ×1.4 on 2–3 random legal
 goods, tighter customs), blood feud (5–10 days, ×1.55 on medicine/arms/stims/food, fighting on routes), open war (18–30 days,
 ×1.75). In open war and the Great War (×1.8) every good costs more: water, food, medicine, arms and stims (`WARCORE`) take the full
-rise and every other good half of it (`WAR_REST`), so open war gives ×1.75 / ×1.375. Fuel at the front costs +10% (trade war),
+rise and every other good half of it (fuel is in `WARCORE` too) (`WAR_REST`), so open war gives ×1.75 / ×1.375. Fuel at the front costs +10% (trade war),
 +20% (feud) or +40% (open and Great War), and 40% of that nearby. War prices build from 25%
 to full strength over ~70% of the conflict. The war zone grows from one front system per side to 3–4, with a "near the front"
 ring (about a third of the effect). The map marks fronts (red dashes) and nearby systems (yellow dots). Ceasefire +5 relations.
@@ -482,7 +504,7 @@ extract a defector), max 3 active. Suspicion per faction (0–100, −1/day) abo
   (coup for the Free Crews, Syndicate, Ashfall).
 - The Last Run: Smuggling 8, 250 units smuggled, Syndicate +40; land 30 rogue AI cores at Vesper Cloister within 18 days.
 - Kingmaker: put 60+ war points into the winning side of the Great War.
-**END-2 Other endings:** retire any time (Captain tab); lost with all hands; hunted down; life in prison (6 convictions); bankrupt.
+**END-2 Other endings:** retire any time (Captain tab); lost with all hands; lost in the void (out of supplies a second time, SUP-6); hunted down; life in prison (6 convictions); bankrupt.
 **END-3 Score** = net worth/500 + 150 × level + 6 × kills + 3 × units smuggled + 4 × total positive standing + 1,500 per legacy
 + ending bonus (legacies 3,500–4,500, retired 500, bad endings 0).
 **END-4** Epilogue newspaper: headline per ending, career title, how each known faction remembers the captain, Great War outcome,
@@ -514,7 +536,7 @@ letter-spacing; numbers use Chakra Petch. Disabled buttons are transparent with 
   for capitals and farms, armour plates and a dish for military, an asteroid for mining, hulks for salvage, a steeple
   for cloisters, dishes for research, spikes for pirates, and so on. The same art draws the flight station and the
   docked banner.
-- Icons: line icons for the 12 goods (market, cargo panel) and the 9 factions (banner tag, route card, Factions strip,
+- Icons: line icons for the 13 goods (market, cargo panel) and the 9 factions (banner tag, route card, Factions strip,
   Captain standings).
 **UX-10** Motion: the jump sequence (TRV-4b), screen shake on hull hits, nearby explosions and jump exits, credits counting to their new value, dialogs and
 the cargo panel easing in, the panel fading on tab change, the radar sweep. Players who set reduced motion get none

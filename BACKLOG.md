@@ -4,7 +4,7 @@ Add ideas anywhere in "Ideas" in plain words; no format needed. Then say "let's 
 Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Next up
-- Flying in space should consume food, fuel, and water. The ship should have a storage for it, much like fuel is currently stored, but it should account for all 3. I'd also like to add fuel to the list of goods that can be traded. If your ship runs out of the stockpile, you can take from the cargo if you happen to be carrying it as cargo, but if you run out of any of the 3 during a voyage your game should end. Any scenario in which you might embark with insufficient resources, there should be a warning given to the player. This includes if you're at a port and they find contraband. If you cannot safely make the journey back to the original port, you should navigate to the nearest one. If you don't have supplies for that even, it should give a warning that fleeing would be catastrophic.
+- Nothing queued.
 
 ## Later: when brainstorming and prototyping wind down
 - Full regression test suite. One command that runs everything with a pass/fail summary, run before every push (pushes
@@ -19,7 +19,15 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet pushed
-- Nothing yet.
+- 2026-12-08 · Ship supplies (REQUIREMENTS SUP-1 to SUP-7). Your crew (1–5, from hull size; the Mule has 2) eats food
+  and drinks water every day, in jumps and in local space. Stores hold 9 days; Provision lockers add 3 days a level.
+  Fill them at Shipyard › Services or with Restock all on the Launch tab, or carry food, water and fuel as cargo, which
+  the stores and tank draw on. Fuel is now a market good (cheap at industrial and mining worlds, dear on the frontier)
+  and costs more in wars. Launching without enough supplies asks first; customs' "Gun the engines" says where you'd run
+  and warns when no port is in reach. Running out once brings a distress rescue for 60% of credits and 75% of cargo;
+  the second time the career ends ("Lost in the void"). Old saves start with full stores.
+- 2026-12-08 · Fix: a port's Cantina or faction board could crash if the screen opened before the day's board was made
+  (seen about once in 600 scripted mission runs).
 
 ## Live on Pages
 Pushing to `main` deploys the game to GitHub Pages. Entries up to 2026-12-09 also name the claude.ai artifact version
