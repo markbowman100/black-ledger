@@ -15,6 +15,7 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
   and `saves_test.py` pass or fail on their own (see the 2026-12-08 Ninefold delivery crash, which no test covered).
 
 ## Ideas
+- Difficulty settings, starting with how tight ship supplies are (food, water, fuel). Supplies launch at Moderate.
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet pushed
