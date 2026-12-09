@@ -197,7 +197,7 @@ values, and a Great War scheduled for day 110–160.
 - pressure `S.pr` moves 1.2% per unit traded (buys up, sells down), clamped to ×0.55–1.9, and decays 15% a day
   (30% for a Merchant Prince).
 
-**ECO-2 Spread.** Buy = price × (1.05 − tb); sell = price × (0.95 + tb). The raw bonus `tbRaw` sums:
+**ECO-2 Spread.** Buy = price × (1.05 + d − tb); sell = price × (0.95 − d + tb), where d is the difficulty's spread (DIF-2: −0.02 Relaxed, 0 Moderate, +0.02 Hard, +0.04 Ironclad). The raw bonus `tbRaw` sums:
 Trading skill ×0.012/level, Broker office ability +0.05, Broker uplink module +0.02/level (×class bonus),
 Merchant Prince +0.004 × Trading, Helix membership +0.05 at Helix ports. The effective bonus is softened:
 `tb = 0.04 × (1 − e^(−tbRaw/0.04))`, about 1% per Trading level at first and approaching 4% each way
@@ -261,28 +261,30 @@ Choir ports), restock missiles (₵80 each), fill food and water stores (SUP-4),
 **SUP-1 Crew** comes from hull size (`crewOf`): size ≤13 → 1, ≤20 → 2 (the Mule), ≤30 → 3, ≤45 → 4, larger → 5. A hull may
 set `crew` to override. Ship cards show crew; the Shipyard's own-ship panel shows crew and store days.
 **SUP-2 Stores.** `S.food` and `S.water` hold rations; one ration feeds one crew member for one day, and one cargo unit of
-food or water is 4 rations (`RATION`). Capacity per good = crew × (9 days (`SUPDAYS`) + 3 per level of Provision lockers
+food or water is 4 rations (`RATION`). Capacity per good = crew × (store days by difficulty (14 / 9 / 6 / 5, DIF-2) + 3 per level of Provision lockers
 (`larder`, ₵2,000 base, sold everywhere)). Buying a smaller ship or removing lockers trims stores to fit (`clampStores`).
 **SUP-3 Use.** Every day that passes (jumps, re-docking from local space) eats `crew` rations of each, from the stores first,
 then from food or water carried as cargo (unreserved units only), 4 rations per unit (`eatDay`). The HUD shows "Supplies N days"
 (the lower of food and water, counting cargo); the flight HUD and the course panel show it too.
 **SUP-4 Restocking.** Shipyard › Services has Food and Water rows (days, crew, cost a day, Fill). A ration costs the local
-buy price of the good ÷ 4, rounded up (`rationP`), so farm worlds feed you cheaply. The Launch tab offers "Restock all"
+buy price of the good × the difficulty's service price ÷ 4, rounded up (`rationP`), so farm worlds feed you cheaply. The Launch tab offers "Restock all"
 (food, water and fuel). Food, water and fuel can also be bought in the market as cargo, which the stores and tank draw on.
 **SUP-5 Warnings.** Launching or plotting a course that outlasts food or water opens "Not enough supplies" (Go anyway / Cancel),
-saying how long each lasts and whether the one rescue is used. Undocking with no port in reach also warns. Customs' "Gun the
+saying how long each lasts and how many rescues are left (or that running out ends the career). Undocking with no port in reach also warns. Customs' "Gun the
 engines" option names where the run goes: back to the previous port if supplies reach it, else the nearest port they reach;
 if none, it warns that fleeing would be catastrophic (`fleeTarget`).
-**SUP-6 Running out** (`starve`): the first time food, water or fuel runs out mid-voyage, a passing ship answers the distress
-call: it takes 60% of credits and 75% (rounded up) of every cargo stack, leaves 3 days of food and water, and the
-"Distress call answered" dialog appears (`S.distress` = that day). The second time ends the career ("Lost in the void", END-2).
+**SUP-6 Running out** (`starve`): when food, water or fuel runs out mid-voyage and the career has a rescue left (DIF-2:
+3 on Relaxed, 1 on Moderate and Hard, none on Ironclad), a passing ship answers the distress call: it takes 60% of credits
+and 75% (rounded up) of every cargo stack (30% and 40% on Relaxed), leaves 3 days of food and water, and the "Distress call
+answered" dialog says how many rescues remain (`S.resN` counts them; `S.distress` = the last one's day; older saves count
+`S.distress` as one used). With none left the career ends ("Lost in the void", END-2).
 **SUP-7 Begging and old saves.** Begging the dockmaster (TRV-6) also gives enough food and water to reach the nearest port.
 New careers and saves from before supplies start with full stores (`normalise`).
 
 ## 7. Customs, patrols and the law
 
 **LAW-1 Inspection chance** at a lawful port = strictness × (1 − standing/250) + 0.2 if Suspect or worse (≤ −20), then ×0.5 for each of:
-ghost field, lobbied "ease customs", stolen patrol codes; ×(1 − 0.02 × Smuggling) for a Shadow Broker; clamped 3%–98%.
+ghost field, lobbied "ease customs", stolen patrol codes; ×(1 − 0.02 × Smuggling) for a Shadow Broker; × difficulty (DIF-2); clamped 3%–98%.
 Concord and Choir members are never inspected at their own ports. Strictness gains +0.25 under a crackdown event,
 +0.25 under a lobbied crackdown, and +0.15 at lawful ports in a non-feud conflict (cap 0.97).
 **LAW-2 Detection chance** for n banned units: the first `stash` units are hidden (4% each to find), the rest exposed
@@ -504,11 +506,30 @@ extract a defector), max 3 active. Suspicion per faction (0–100, −1/day) abo
   (coup for the Free Crews, Syndicate, Ashfall).
 - The Last Run: Smuggling 8, 250 units smuggled, Syndicate +40; land 30 rogue AI cores at Vesper Cloister within 18 days.
 - Kingmaker: put 60+ war points into the winning side of the Great War.
-**END-2 Other endings:** retire any time (Captain tab); lost with all hands; lost in the void (out of supplies a second time, SUP-6); hunted down; life in prison (6 convictions); bankrupt.
+**END-2 Other endings:** retire any time (Captain tab); lost with all hands; lost in the void (out of supplies with no rescue left, SUP-6); hunted down; life in prison (6 convictions); bankrupt.
 **END-3 Score** = net worth/500 + 150 × level + 6 × kills + 3 × units smuggled + 4 × total positive standing + 1,500 per legacy
-+ ending bonus (legacies 3,500–4,500, retired 500, bad endings 0).
++ ending bonus (legacies 3,500–4,500, retired 500, bad endings 0), all × the difficulty's score multiplier (DIF-3).
 **END-4** Epilogue newspaper: headline per ending, career title, how each known faction remembers the captain, Great War outcome,
-stats, score, hall of legends (top 8 kept, top 5 on title).
+stats, difficulty, score (with its multiplier), hall of legends (top 8 kept, top 5 on title; entries name the difficulty).
+
+### Difficulty
+**DIF-1** Every new career starts with "Choose a difficulty" (Relaxed, Moderate, Hard, Ironclad), listing each level's score
+multiplier, a one-line summary, starting credits, store days and rescues. The level (`S.diff`, table `DIFF`, accessor `DF()`)
+is fixed for the career. Saves from before difficulty load as Moderate. Moderate is the game as designed.
+**DIF-2 What changes** (Relaxed / Moderate / Hard / Ironclad):
+- starting credits ₵5,000 / 3,000 / 2,000 / 1,500;
+- market spread each way −2% / 0 / +2% / +4% (ECO-2);
+- food and water store days 14 / 9 / 6 / 5 (SUP-2);
+- fuel, repair and ration prices ×0.7 / 1 / 1.25 / 1.5 (TRV-7, SUP-4);
+- distress rescues 3 (taking 30% of credits, 40% of cargo) / 1 / 1 / none (SUP-6);
+- customs inspection odds ×0.75 / 1 / 1.15 / 1.25 before the 3–98% clamp (LAW-1);
+- customs fines and bribes ×0.7 / 1 / 1.25 / 1.5;
+- damage the player takes ×0.75 / 1 / 1.2 / 1.35 (after resistances and modules);
+- weight of pirate (corsair), bounty-hunter and war-zone encounters ×0.7 / 1 / 1.35 / 1.7;
+- mission and freelance rewards on new boards ×1.15 / 1 / 0.9 / 0.85.
+**DIF-3** Score multiplier ×0.6 / 1 / 1.3 / 1.6 (END-3).
+**DIF-4** The level shows on the Captain tab (with rescues left), in the Careers slot list, in the epilogue and in the hall of legends.
+Exports and save codes work at every level.
 
 ## 15. UX requirements (cross-cutting)
 

@@ -649,7 +649,7 @@ function genFinale(f){const st=(S.fin&&S.fin.f===f?S.fin.step:1),FN=FINALE[f],V=
  c.fin=st;c.reward=Math.round(c.reward*1.3/10)*10;c.deadline=S.day+20;S.fin={f,step:st};return c}
 function netWorth(){return S.credits+tradeIn()+Object.entries(S.cargo).reduce((a,[g,q])=>a+G[g].base*q,0)}
 function score(kind){const pos=Object.values(S.rep).reduce((a,v)=>a+Math.max(0,v),0),bonus={dynasty:4000,champion:4000,lord:4000,legend:3500,kingmaker:4500,retired:500}[kind]||0;
- return Math.round(netWorth()/500+S.level*150+S.stats.kills*6+S.stats.smuggled*3+pos*4+(S.legacies||[]).length*1500+bonus)}
+ return Math.round(DF().sc*(netWorth()/500+S.level*150+S.stats.kills*6+S.stats.smuggled*3+pos*4+(S.legacies||[]).length*1500+bonus))}
 function memLine(f){const r=S.rep[f],n=FACTIONS[f].name.replace(/^The /,'');return r>=50?`The ${n} still raise a glass to your name.`:r>=20?`The ${n} remember you fondly.`:r>-20?`The ${n} barely remember you.`:r>-50?`The ${n} still curse your name.`:`Your face is still on the ${n}’s most-wanted list.`}
 function epilogue(kind,x={}){if(S.ended)return;S.ended=1;wipe();F=null;$('#flight').style.display='none';$('#modal').hidden=true;
  const f=x.f,FN=f?FACTIONS[f].name:'',role=S.role?ROLES[S.role].name:'',g=S.gw;
@@ -667,13 +667,13 @@ function epilogue(kind,x={}){if(S.ended)return;S.ended=1;wipe();F=null;$('#fligh
  const good=['dynasty','champion','lord','legend','kingmaker','retired'].includes(kind),sc=score(kind);
  const gwl=!g?'':g.state==='over'?(g.winner==='none'?'The Great War ended in armistice.':`The Great War ended in victory for ${BLOCN[g.winner]}${(g.contrib.co||0)+(g.contrib.up||0)>0?`; the captain’s part is in the history books (${Math.round(Math.max(g.contrib.co||0,g.contrib.up||0))} war points)`:''}.`):g.state==='active'?`The Great War still rages; ${g.W>0?BLOCN.co:BLOCN.up} has the upper hand.`:'Whispers of a coming war were still only whispers.';
  const title=[S.member?`${RANKN[S.member.rank-1]} of the ${FACTIONS[S.member.f].short}`:'',role].filter(Boolean).join(' · ')||'Independent captain';
- const hall=(()=>{try{const h=JSON.parse(localStorage.getItem('black-ledger-hall')||'[]');h.push({h:H[0],score:sc,day:S.day,title,good});h.sort((a,b)=>b.score-a.score);localStorage.setItem('black-ledger-hall',JSON.stringify(h.slice(0,8)));return h.slice(0,8)}catch(e){return[]}})();
+ const hall=(()=>{try{const h=JSON.parse(localStorage.getItem('black-ledger-hall')||'[]');h.push({h:H[0],score:sc,day:S.day,title,good,d:DF().n});h.sort((a,b)=>b.score-a.score);localStorage.setItem('black-ledger-hall',JSON.stringify(h.slice(0,8)));return h.slice(0,8)}catch(e){return[]}})();
  $('#epi').innerHTML=`<div class="paper"><div class="mast"><span>Day ${S.day}</span><b>The Expanse Ledger</b><span>Price: 2 cr</span></div>
   <h1 class="${good?'':'sad'}">${H[0]}</h1><p class="deck">${esc(H[1])}</p>
   <div class="cols2"><div><p><b>${esc(title)}</b>, captain level ${S.level}, flew a ${SHIPS[S.ship.type].name} at the end. ${S.legacies&&S.legacies.length?`Legacies earned: ${S.legacies.map(l=>LEG[l.k]).join(', ')}.`:''}</p>
   <p>${S.known.filter(k=>FACTIONS[k]).map(memLine).join(' ')}</p><p>${gwl}</p></div>
-  <dl class="kv"><dt>Net worth</dt><dd class="num">${cr(netWorth())}</dd><dt>Days in the lanes</dt><dd>${S.day}</dd><dt>Trade profit</dt><dd class="num">${cr(S.stats.profit)}</dd><dt>Contraband smuggled</dt><dd>${S.stats.smuggled}</dd><dt>Times caught</dt><dd>${S.stats.caught}</dd><dt>Ships destroyed</dt><dd>${S.stats.kills}</dd><dt>Ships robbed</dt><dd>${S.stats.robbed}</dd><dt>Legacy score</dt><dd class="num"><b>${fmt(sc)}</b></dd></dl></div>
-  <h3>Hall of legends</h3><ol class="hall">${hall.map(h=>`<li><b>${fmt(h.score)}</b> · ${esc(h.h)} <span>${esc(h.title)}, day ${h.day}</span></li>`).join('')}</ol>
+  <dl class="kv"><dt>Net worth</dt><dd class="num">${cr(netWorth())}</dd><dt>Days in the lanes</dt><dd>${S.day}</dd><dt>Trade profit</dt><dd class="num">${cr(S.stats.profit)}</dd><dt>Contraband smuggled</dt><dd>${S.stats.smuggled}</dd><dt>Times caught</dt><dd>${S.stats.caught}</dd><dt>Ships destroyed</dt><dd>${S.stats.kills}</dd><dt>Ships robbed</dt><dd>${S.stats.robbed}</dd><dt>Difficulty</dt><dd>${DF().n}</dd><dt>Legacy score</dt><dd class="num"><b>${fmt(sc)}</b>${DF().sc!==1?` <span class="small">(×${DF().sc})</span>`:''}</dd></dl></div>
+  <h3>Hall of legends</h3><ol class="hall">${hall.map(h=>`<li><b>${fmt(h.score)}</b> · ${esc(h.h)} <span>${esc(h.title)}, day ${h.day}${h.d?`, ${esc(h.d)}`:''}</span></li>`).join('')}</ol>
   <div class="row" style="justify-content:center;margin-top:18px"><button class="pri" data-a="newgame2" style="min-height:52px;font-size:18px;padding:8px 26px">Start a new career</button>${usedSlots().length?'<button data-a="careers" style="min-height:52px">Careers</button>':''}</div></div>`;
  $('#epi').hidden=false;$('#dock').style.display='none';$('#hud').style.display='none';window.scrollTo(0,0)}
 
@@ -686,7 +686,7 @@ const stats0=()=>{const T=SHIPS[S.ship.type],u=S.ship.up,a=T.arch,U=id=>(u[id]||
   turrets:(T.turrets||0)+Math.floor(U('turret'))+Math.floor(U('warturret'))+(isR('commander')?2:0),tdmg:7*(1+.25*U('tgt')+.35*U('copilot')+.1*U('warturret'))*(1+.05*g),
   launchers:(T.launchers||0)+Math.floor(U('rack')),ammoMax:(T.ammo||0)+Math.round(4*U('rack')+6*U('mag')),mdmg:60*(1+.25*U('warhead')+.4*U('hxwar'))*(1+.04*g),
   spdM:1+.08*U('thrust')+.1*U('vector'),turnM:1+.12*U('gyro')+.1*U('vector'),burn:4*(1+.3*Math.max(0,U('burner')-1)),charge:1+.15*U('jumpcap')+.25*U('calc'),
-  conceal:Math.min(.9,T.conceal+.1*U('jam')+.15*U('lining')+.03*U('exodus')),stash:T.stash+Math.round(5*U('stash')+7*U('exodus')),hold:T.hold+Math.round(8*U('pod')),fuelMax:16+Math.round(6*U('tank')+2*U('calc')),crew:crewOf(),foodMax:crewOf()*(SUPDAYS+Math.round(3*U('larder'))),waterMax:crewOf()*(SUPDAYS+Math.round(3*U('larder'))),
+  conceal:Math.min(.9,T.conceal+.1*U('jam')+.15*U('lining')+.03*U('exodus')),stash:T.stash+Math.round(5*U('stash')+7*U('exodus')),hold:T.hold+Math.round(8*U('pod')),fuelMax:16+Math.round(6*U('tank')+2*U('calc')),crew:crewOf(),foodMax:crewOf()*(DF().days+Math.round(3*U('larder'))),waterMax:crewOf()*(DF().days+Math.round(3*U('larder'))),
   regen:1+.35*U('regen')+.15*U('hymn'),nanoP:U('nano')?Math.min(.7,.3+.1*(U('nano')-1)):0,shrP:U('shregen')?Math.min(1,.5+.15*(U('shregen')-1)):0,flareN:U('flare')?Math.round(1+U('flare')):0,flareP:U('flare')?Math.min(.95,.58+.12*U('flare')):0,pdD:12*U('pdl'),burnCD:30,taken:Math.max(.5,1-.08*U('plate')-.04*U('kolplate')),ecm:.12*U('ecm'),drones:((T.abil||[]).includes('drone')?1:0)+Math.floor(U('drones')),
   tractor:300+100*Math.max(0,U('tractor')-1),empLv:U('emp')+((T.abil||[]).includes('emp')?1:0),res:{kin:Math.min(.6,.12*U('kinarm')+((T.res||{}).kin||0)),exp:Math.min(.6,.12*U('blast')+((T.res||{}).exp||0)),eng:Math.min(.6,.12*U('harm')+((T.res||{}).eng||0)),emp:Math.min(.6,.12*U('harm'))},brokerB:.02*U('broker'),empD:0,size:T.size||15,abil:T.abil||[],slots:T.slots||5}};
 const cap=()=>{const t=stats();return t.hold+t.stash};
@@ -711,14 +711,26 @@ const sellable=g=>(S.cargo[g]||0)-(S.reserved[g]||0);
    RATION rations. Crew comes from hull size. Every day that passes (jumps and local flight) eats `crew` rations of each,
    from the stores first, then from food or water carried as cargo. Fuel stays a per-jump cost, paid from the tank first,
    then from fuel carried as cargo. Running out brings one distress rescue per career; the next time ends it. */
-const RATION=4,SUPDAYS=9,SUPK=['food','water'];
+const RATION=4,SUPK=['food','water'];
+/* Difficulty (REQUIREMENTS DIF-1..4), chosen per career at the start and fixed for it. Moderate is the game as designed.
+   cr starting credits · spr added to the market spread each way · days food/water store days · svc fuel, repair and
+   ration prices · res distress rescues allowed · cut share of credits and cargo a rescue takes · insp customs inspection
+   odds · fine customs fines and bribes · dmg damage the player takes · enc weight of pirate, hunter and war-zone
+   encounters · rew mission rewards · sc score multiplier. */
+const DIFF={
+ relaxed:{n:'Relaxed',d:'Room to learn: more money, kinder markets and customs, lighter damage, fewer pirates, three cheaper rescues.',cr:5000,spr:-.02,days:14,svc:.7,res:3,cut:[.3,.4],insp:.75,fine:.7,dmg:.75,enc:.7,rew:1.15,sc:.6},
+ moderate:{n:'Moderate',d:'The game as designed.',cr:3000,spr:0,days:9,svc:1,res:1,cut:[.6,.75],insp:1,fine:1,dmg:1,enc:1,rew:1,sc:1},
+ hard:{n:'Hard',d:'Thinner margins, stricter customs, more pirates, harder hits, smaller stores.',cr:2000,spr:.02,days:6,svc:1.25,res:1,cut:[.6,.75],insp:1.15,fine:1.25,dmg:1.2,enc:1.35,rew:.9,sc:1.3},
+ ironclad:{n:'Ironclad',d:'Everything is against you, and nobody answers a distress call.',cr:1500,spr:.04,days:5,svc:1.5,res:0,cut:[.6,.75],insp:1.25,fine:1.5,dmg:1.35,enc:1.7,rew:.85,sc:1.6}};
+const DKEYS=Object.keys(DIFF),DF=()=>DIFF[S&&S.diff]||DIFF.moderate;
+const rescuesLeft=()=>Math.max(0,DF().res-(S.resN!=null?S.resN:S.distress?1:0));
 const crewOf=t=>{const z=SHIPS[t||S.ship.type];return z.crew||(z.size<=13?1:z.size<=20?2:z.size<=30?3:z.size<=45?4:5)};
 const spare=g=>Math.max(0,(S.cargo[g]||0)-(S.reserved[g]||0));
 const fuelAvail=()=>S.fuel+spare('fuel');
 function payFuel(n){const t=Math.min(n,S.fuel);S.fuel-=t;n-=t;const c=Math.min(n,spare('fuel'));if(c)removeCargo('fuel',c);return n-c}
 const supDays=k=>((S[k]||0)+spare(k)*RATION)/crewOf();
 const supLeft=()=>Math.floor(Math.min(supDays('food'),supDays('water')));
-const rationP=k=>Math.max(1,Math.ceil(buyP(S.loc,k)/RATION));
+const rationP=k=>Math.max(1,Math.ceil(buyP(S.loc,k)*DF().svc/RATION));
 const fillStores=()=>{const st=stats();S.food=st.foodMax;S.water=st.waterMax};
 const clampStores=()=>{const st=stats();S.food=Math.min(S.food,st.foodMax);S.water=Math.min(S.water,st.waterMax)};
 function eatDay(){const n=crewOf();let short=null;
@@ -740,19 +752,20 @@ let rescueMsg=null;
 /* Out of food, water or fuel mid-voyage. First time: a passing ship answers the distress call and carries you the rest
    of the way, for most of your credits and cargo. Second time: the career ends. */
 function starve(k,from,to){const what={food:'food',water:'water',fuel:'fuel'}[k];
- if(S.distress){epilogue('void',{what,from:from&&SYSM[from]?SYSM[from].name:'',to:to&&SYSM[to]?SYSM[to].name:''});return}
- S.distress=S.day;const lost=Math.round(S.credits*.6),gone=[];S.credits-=lost;
- for(const g of Object.keys(S.cargo)){const q=Math.ceil(S.cargo[g]*.75);if(q){removeCargo(g,q);gone.push(`${q} × ${G[g].name}`)}}
+ if(!rescuesLeft()){epilogue('void',{what,from:from&&SYSM[from]?SYSM[from].name:'',to:to&&SYSM[to]?SYSM[to].name:''});return}
+ const cut=DF().cut;S.resN=(S.resN!=null?S.resN:S.distress?1:0)+1;S.distress=S.day;const lost=Math.round(S.credits*cut[0]),gone=[];S.credits-=lost;
+ for(const g of Object.keys(S.cargo)){const q=Math.ceil(S.cargo[g]*cut[1]);if(q){removeCargo(g,q);gone.push(`${q} × ${G[g].name}`)}}
  for(const g of Object.keys(S.reserved||{}))S.reserved[g]=Math.min(S.reserved[g],S.cargo[g]||0);
  const n=crewOf();for(const x of SUPK)S[x]=Math.max(S[x]||0,3*n);
  const txt=`You ran out of ${what} and sent a distress call. A ${pick(['Kolva ore barge','Drift Fleet tender','Free Worlds trader','Choir hospital ship'])} answered and saw you safely in, for a price: ${cr(lost)}${gone.length?` and ${gone.join(', ')}`:''}. They left you three days of food and water.`;
- note(txt+' Nobody answers a second distress call.');rescueMsg=txt}
+ note(txt+' '+rescueLine());rescueMsg=txt}
+const rescueLine=()=>{const n=rescuesLeft();return n?`${n===1?'One more':n+' more'} distress call${n===1?'':'s'} can be answered this career.`:'Nobody will answer another distress call.'};
 const minDays=()=>Math.min(...vis().filter(x=>x.id!==S.loc).map(x=>travelDays(dist(S.loc,x.id))));
 function supConfirm(from,to,go){const sh=supShort(from,to).filter(x=>!x.startsWith('Fuel'));if(!sh.length){go();return}
- modal('Not enough supplies',`<p>${sh.map(esc).join('<br>')}</p><p class="mut small">If food or water runs out on the way, you’ll have to send a distress call. ${S.distress?'<b class="bad">You’ve already used your one rescue: this time the career ends.</b>':'A passing ship answers once per career, for most of your credits and cargo. After that, nobody comes.'}</p><p class="small">Restock food and water at a dock (Shipyard › Services), or carry them as cargo: each cargo unit feeds one crew member for ${RATION} days.</p>`,
+ modal('Not enough supplies',`<p>${sh.map(esc).join('<br>')}</p><p class="mut small">If food or water runs out on the way, you’ll have to send a distress call. ${!rescuesLeft()?`<b class="bad">${DF().res?'You’ve used your rescues':'On '+DF().n+' nobody answers a distress call'}: this time the career ends.</b>`:`A passing ship answers ${rescuesLeft()===1?'once more':rescuesLeft()+' more times'} this career, for ${pct(DF().cut[0])} of your credits and ${pct(DF().cut[1])} of your cargo. After that, nobody comes.`}</p><p class="small">Restock food and water at a dock (Shipyard › Services), or carry them as cargo: each cargo unit feeds one crew member for ${RATION} days.</p>`,
   [{label:'Go anyway',cls:'danger',fn:go},{label:'Cancel'}])}
 function showRescue(){if(!rescueMsg)return;const t=rescueMsg;rescueMsg=null;
- modal('Distress call answered',`<p>${esc(t)}</p><p class="bad small">That was your one rescue. If you run out again, nobody will come.</p>`,[{label:'Understood',cls:'pri'}])}
+ modal('Distress call answered',`<p>${esc(t)}</p><p class="${rescuesLeft()?'warn':'bad'} small">${rescueLine()}${rescuesLeft()?'':' If you run out again, the career ends.'}</p>`,[{label:'Understood',cls:'pri'}])}
 
 function priceAt(sid,gid){const s=SYSM[sid],g=G[gid];let m;
  if(g.c)m=FACTIONS[s.f].illegal.includes(gid)?2.1:(s.prod&&s.prod.includes(gid)?.5:(s.buy&&s.buy[gid])||1.05);else m=ECON[s.e].m[gid]||1;
@@ -762,23 +775,24 @@ const canBuyHere=(sid,gid)=>!(G[gid].c&&FACTIONS[SYSM[sid].f].illegal.includes(g
 /* Trade bonus. tbRaw adds up skill, role, ship, module and membership bonuses; tb softens the total so it approaches 4% each way and can never close the market's 10% buy/sell spread (uncapped, buying and selling back at the same port made money). */
 const tbRaw=()=>(memOf('helix')&&SYSM[S.loc].f==='helix'?.05:0)+.012*S.skills.trade+(has('broker')?.05:0)+stats().brokerB+(isR('merchant')?.004*S.skills.trade:0);
 const TB_CAP=.04,tb=()=>TB_CAP*(1-Math.exp(-tbRaw()/TB_CAP));
-const buyP=(sid,g)=>Math.round(priceAt(sid,g)*(1.05-tb()));
+const buyP=(sid,g)=>Math.round(priceAt(sid,g)*(1.05+DF().spr-tb()));
 /* Fence bonuses apply only where the good is banned (sold through the station fence). A port never pays more than 98.5% of its own asking price for a good it also sells. */
-const sellP=(sid,g)=>{const fence=G[g].c&&!canBuyHere(sid,g),p=Math.round(priceAt(sid,g)*(.95+tb())*(fence&&isR('broker',2)?1.15+.01*S.skills.smug:1)*(fence&&memOf('vey')?1.15:1));return canBuyHere(sid,g)?Math.min(p,Math.floor(buyP(sid,g)*.985)):p};
+const sellP=(sid,g)=>{const fence=G[g].c&&!canBuyHere(sid,g),p=Math.round(priceAt(sid,g)*(.95-DF().spr+tb())*(fence&&isR('broker',2)?1.15+.01*S.skills.smug:1)*(fence&&memOf('vey')?1.15:1));return canBuyHere(sid,g)?Math.min(p,Math.floor(buyP(sid,g)*.985)):p};
 
 function illegalUnits(f){const ill=FACTIONS[f].illegal;let n=0;const goods=ill.filter(g=>S.cargo[g]>0);for(const g of goods)n+=S.cargo[g];return{n,goods}}
 function detectChance(n){if(!n)return 0;const st=stats(),hidden=Math.min(n,st.stash),exp=n-hidden,k=(1-st.conceal)*(1-.07*S.skills.smug);return 1-Math.pow(1-.35*k,exp)*Math.pow(1-.04*k,hidden)}
-function inspectChance(sid){const f=SYSM[sid].f;if(!FACTIONS[f].lawful)return 0;if(memOf(f)&&(f==='concord'||f==='choir'||f==='lat'))return 0;return clamp((memOf('cov')&&(f==='cov'||f==='free')?.5:1)*(strictOf(sid)*(1-S.rep[f]/250)+(S.rep[f]<=-20?.2:0))*(has('ghost')?.5:1)*(isR('broker')?1-.02*S.skills.smug:1)*(lob(f,'ease')?.5:1)*(S.codes&&S.codes[f]>=S.day?.5:1),.03,.98)}
+function inspectChance(sid){const f=SYSM[sid].f;if(!FACTIONS[f].lawful)return 0;if(memOf(f)&&(f==='concord'||f==='choir'||f==='lat'))return 0;return clamp(DF().insp*(memOf('cov')&&(f==='cov'||f==='free')?.5:1)*(strictOf(sid)*(1-S.rep[f]/250)+(S.rep[f]<=-20?.2:0))*(has('ghost')?.5:1)*(isR('broker')?1-.02*S.skills.smug:1)*(lob(f,'ease')?.5:1)*(S.codes&&S.codes[f]>=S.day?.5:1),.03,.98)}
 
-function newGame(){
+function newGame(d){
  S={v:SAVE_V,credits:3000,day:1,loc:'ith',prev:'ith',fuel:16,xp:0,level:1,txp:150,role:null,scenes:[],bounties:[],conflicts:[],rel:{},dipCD:{},gifts:{},lobby:{},seenTier:{},urgentCD:{},black:{},disc:{},skills:{trade:0,smug:0,pilot:0,gun:0},sxp:{trade:0,smug:0,pilot:0,gun:0},unlocked:[],
   rep:{concord:0,helix:0,free:10,vey:0,red:-10,orr:0,choir:0,ash:-10,iron:0,drift:0,kolva:0,cov:0,unb:0,lat:0},known:['free'],ship:{type:'mule',hull:100,sh:40,up:{shield:0,armor:0,gun:0,jam:0,stash:0,pod:0,tank:0},spent:0},
   cargo:{},cost:{},reserved:{},fl:{},pr:{},intel:{},events:[],contracts:[],board:{},notes:[],
   stats:{kills:0,smuggled:0,caught:0,profit:0,trips:0,robbed:0}};
+ S.diff=DIFF[d]?d:'moderate';S.resN=0;S.credits=DF().cr;
  for(const s of SYS){S.fl[s.id]={};S.pr[s.id]={};for(const g of GOODS)S.fl[s.id][g.id]=.88+R()*.24}
  S.own={};S.legacies=[];S.gw={state:'pending',start:rint(110,160),W:0,contrib:{co:0,up:0},join:{}};initRel();applyOwners();$('#epi').hidden=true;
  fillStores();for(let i=0;i<3;i++)newEvent();
- note('You own a battered Mule, ₵3,000 and a clean record. New Ithaca’s farms sell food cheap; mining worlds like Dustfall pay well for it. Gutter Moon sells anything to anyone. Your crew of two eats and drinks every day, in jumps and in local space: keep food and water stocked (Shipyard › Services).');
+ note(`${DF().n} difficulty. You own a battered Mule, ${cr(DF().cr)} and a clean record.`+' New Ithaca’s farms sell food cheap; mining worlds like Dustfall pay well for it. Gutter Moon sells anything to anyone. Your crew of two eats and drinks every day, in jumps and in local space: keep food and water stocked (Shipyard › Services).');
  tab='market';$('#title').style.display='none';dock();
 }
 /* Mid-flight saves (TEC-5). S.fly records how to rebuild the flight: k = local (undocked), arrive (just jumped in),
@@ -812,6 +826,7 @@ const MIGRATE={
 function normalise(){applyOwners();S.seenTier=S.seenTier||{};for(const k of Object.keys(FACTIONS))if(S.seenTier[k]===undefined)S.seenTier[k]=tierOf(k);for(const k of Object.keys(FACTIONS))if(S.rep[k]===undefined)S.rep[k]=k==='ash'?-10:0;initRel();
  for(const x of SYS)if(!S.fl[x.id]){S.fl[x.id]={};S.pr[x.id]={};for(const g of GOODS)S.fl[x.id][g.id]=.88+R()*.24}if(S.level>MAXLV)S.level=MAXLV;
  for(const x of SYS)for(const g of GOODS)if(S.fl[x.id]&&S.fl[x.id][g.id]==null){S.fl[x.id][g.id]=.88+R()*.24}
+ if(!DIFF[S.diff])S.diff='moderate';
  if(S.food==null||S.water==null)fillStores();
  S.notes=[`Welcome back, captain. Day ${S.day}.`]}
 /* readSave(raw?) reads the stored save (or the given JSON) without changing anything: null if there is none,
@@ -879,7 +894,11 @@ function wipe(){try{localStorage.removeItem(slotKey(SLOT))}catch(e){}}
 const playing=()=>!!(S&&!S.ended&&$('#title').style.display==='none');
 const whenSaved=t=>t?new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 function slotInfo(r){if(!r)return'<span class="mut">Empty</span>';if(r.newer)return'<span class="warn">Saved by a newer version of the game</span>';if(r.bad)return`<span class="bad">Can’t be loaded: ${esc(r.bad)}</span>`;
- const s=r.s;return`Level ${s.level} · ${esc(SYSM[s.loc].name)}<br><span class="mut small">${esc(careerLine(s))}${s.saved?` · saved ${esc(whenSaved(s.saved))}`:''}</span>`}
+ const s=r.s;return`Level ${s.level} · ${esc(SYSM[s.loc].name)} · ${(DIFF[s.diff]||DIFF.moderate).n}<br><span class="mut small">${esc(careerLine(s))}${s.saved?` · saved ${esc(whenSaved(s.saved))}`:''}</span>`}
+/* New careers start by choosing a difficulty; go(key) starts the career. */
+function pickDiff(go){const row=k=>{const x=DIFF[k];return`<div class="slot"><div class="who"><b>${x.n}</b> <span class="small mut">score ×${x.sc}</span><br><span class="small">${x.d}</span><br><span class="small mut">${cr(x.cr)} to start · ${x.days} days of stores · ${x.res?x.res+' rescue'+(x.res>1?'s':''):'no rescue'}</span></div></div>`};
+ modal('Choose a difficulty',`<p class="small mut">Difficulty touches trading, customs, combat, encounters, mission pay and supplies. It is fixed for the whole career, and harder levels multiply the final score.</p><div>${DKEYS.map(row).join('')}</div>`,
+  [...DKEYS.map(k=>({label:DIFF[k].n,cls:k==='moderate'?'pri':k==='ironclad'?'danger':'',fn:()=>go(k)})),{label:'Cancel'}])}
 function careers(mode){mode=mode||'load';const cur=playing()?SLOT:0;let rows='';
  for(let n=1;n<=SLOTS;n++){const r=readSlot(n),ok=r&&r.s,b=[];
   if(mode==='load'){if(n===cur)b.push('<span class="small mut">Playing</span>',`<button data-a="exportcar:${n}">Export</button>`);else{if(ok)b.push(`<button class="pri" data-a="slotload:${n}">Load</button>`,`<button data-a="exportcar:${n}">Export</button>`);else if(r)b.push(`<button data-a="slotcopy:${n}">Copy code</button>`);else b.push(`<button data-a="slotnew:${n}">New career</button>`);if(r)b.push(`<button class="danger" data-a="slotdel:${n}" aria-label="Delete slot ${n}">Delete</button>`)}}
@@ -936,12 +955,14 @@ function genFreelance(sid){const V=vis().filter(x=>x.id!==sid&&!x.dock&&!dockBlo
  for(let i=0;i<n;i++){if(R()<.62&&V.length){const good=pick(GOODS.filter(g=>!g.c)).id,near=V.filter(x=>dist(sid,x.id)<=420),pool=near.length?near:V,ds=pool.filter(x=>!FACTIONS[x.f].illegal.includes(good)),dest=pick(ds.length?ds:pool).id,d=dist(sid,dest),qty=rint(2,8);
    out.push({id:uid(),giver:'indie',tier:1,kind:'courier',type:'deliver',good,qty,dest,reward:Math.round((G[good].base*qty*.25+d*3.2)*lv/10)*10,rep:0,deadline:S.day+travelDays(d)*2+3})}
   else{const tgt=pick(['red','red','ash']),nd=rint(1,3);out.push({id:uid(),giver:'indie',tier:1,kind:'bounty',type:'hunt',target:tgt,need:nd,have:0,reward:Math.round(650*nd*lv/10)*10,rep:0,deadline:S.day+rint(7,14)})}}
+ for(const m of out)m.reward=Math.round(m.reward*DF().rew/10)*10;
  return out}
 function genContracts(sid){const f=SYSM[sid].f,top=tierOf(f),out=[];if(!top)return out;
  for(const c of facConflicts(sid))if(c.type!=='trade'||R()<.4)out.push(genWar(sid,c,Math.max(1,Math.min(top,c.int+2))));
  for(let t=1;t<=top;t++){const n=t===1?2:t===top?1+(R()<.4?1:0):(R()<.6?1:0);for(let k=0;k<n;k++){const m=genM(sid,pick(MCAT[f][t-1]),t);if(m)out.push(m)}}
  if(SYSM[sid].hidden&&top>1){const m=genM(sid,pick(MCAT[f][top-1]),top);if(m)out.push(m)}
  if(memOf(f))for(const m of out){m.reward=Math.round(m.reward*(f==='iron'?1.15:1.1)/10)*10;if(mrank()>=2)m.rep=Math.round(m.rep*1.25)}
+ for(const m of out)m.reward=Math.round(m.reward*DF().rew/10)*10;
  return out.sort((a,b)=>b.tier-a.tier)}
 function genM(sid,kind,t){const f=SYSM[sid].f,V=vis().filter(x=>!x.dock&&x.id!==sid),dd=x=>dist(sid,x),cm=TM.cr[t-1],outlaw=!FACTIONS[f].lawful,r10=x=>Math.round(x/10)*10;
  const b={id:uid(),giver:f,tier:t,kind,adv:t>1,skill:MSK[kind]&&t>1?[MSK[kind],SKT[t-1]]:null,rep:TM.rep[t-1]};
@@ -1038,7 +1059,7 @@ function confiscate(goods){for(const g of goods){
   S.contracts=S.contracts.filter(c=>{if(c.type==='deliver'&&c.good===g){addRep(c.giver,-6);S.reserved[g]=Math.max(0,(S.reserved[g]||0)-c.qty);note(`Contract failed: the ${G[g].name} you were carrying for ${fs(c.giver)} was seized.`);onFail(c);return false}return true});
   removeCargo(g,S.cargo[g]||0)}}
 function caught(o){const{f,il}=o,val=il.goods.reduce((a,g)=>a+S.cargo[g]*G[g].base,0);
- const fine=Math.round(val*.5+200),bribe=Math.max(250,Math.round(val*.35*(.5+o.strict)*(1-.04*S.skills.smug))),bp=clamp(.8-o.strict*.45+.03*S.skills.smug+S.rep[f]/400,.08,.92);
+ const fine=Math.round((val*.5+200)*DF().fine),bribe=Math.round(DF().fine*Math.max(250,Math.round(val*.35*(.5+o.strict)*(1-.04*S.skills.smug)))),bp=clamp(.8-o.strict*.45+.03*S.skills.smug+S.rep[f]/400,.08,.92);
  const list=il.goods.map(g=>`${S.cargo[g]} × ${G[g].name}`).join(', ');
  const fail=()=>{confiscate(il.goods);S.credits=Math.max(0,S.credits-fine*2);addRep(f,-18);S.stats.caught++;S.lastConvict=f;if(S.stats.caught===5)note('Five convictions. One more and they lock you away for good.');note(`The officer refused your bribe and logged it. Goods seized, double fine (${cr(fine*2)}), and your ${fs(f)} standing took a heavy hit.`);o.onResolve()};
  const mf=isR('broker')&&!S.manifestUsed?[{label:'Lose the manifest (once per trip)',cls:'pri',fn:()=>{S.manifestUsed=1;addXP(10);skillXP('smug',20);note('Your contacts make the inspection record vanish. The officer finds nothing to log.');o.onResolve()}}]:[];
@@ -1117,7 +1138,7 @@ function pNav(fl){const st=stats();
  else{const d=dist(S.loc,sel.id),fc=fuelCost(d),days=travelDays(d),dg=routeDanger(S.loc,sel.id),FA=FACTIONS[sel.f],kn=known(sel.f),il=illegalUnits(sel.f),insp=inspectChance(sel.id),det_=detectChance(il.n),hostile=dockBlock(sel.id);
   const live=(isR('merchant')||memOf('orr'))&&S.intel[sel.id],intel=live?{day:S.day,p:Object.fromEntries(GOODS.map(g=>[g.id,priceAt(sel.id,g.id)]))}:S.intel[sel.id];let trades='';
   const esc_=S.contracts.filter(c=>c.type==='escort'&&c.from===S.loc&&c.dest!==sel.id);
-  if(intel){const t=GOODS.filter(g=>canBuyHere(S.loc,g.id)).map(g=>({g,m:intel.p[g.id]*(.95+tb())-buyP(S.loc,g.id)})).filter(x=>x.m>0).sort((a,b)=>b.m-a.m).slice(0,4);
+  if(intel){const t=GOODS.filter(g=>canBuyHere(S.loc,g.id)).map(g=>({g,m:intel.p[g.id]*(.95-DF().spr+tb())-buyP(S.loc,g.id)})).filter(x=>x.m>0).sort((a,b)=>b.m-a.m).slice(0,4);
    trades=`<h3 style="margin-top:14px">Trade intel <span class="mut small">(${live?'live, Merchant Prince network':'prices seen day '+intel.day})</span></h3>${t.length?t.map(x=>`<div class="row small" style="justify-content:space-between"><span>${x.g.name}${x.g.c&&FA.illegal.includes(x.g.id)?' <span class="tag bad">illegal there</span>':''}</span><span class="num good">+${cr(x.m)}/unit</span></div>`).join(''):'<p class="mut small">Nothing bought here sells for more there.</p>'}`}
   else trades=`<p class="mut small" style="margin-top:12px">No price intel yet. Visit to record prices. ${ECON[sel.e].name} economies: cheap on what they produce, hungry for the rest.</p>`;
   det=`<div class="card"><h2>${sel.name}</h2><div class="row" style="margin-bottom:10px">${kn?`<span class="tag" style="color:${FA.col}">${ico(sel.f)}${FA.name}</span><span class="tag" style="color:${standing(S.rep[sel.f])[1]}">${standing(S.rep[sel.f])[0]}</span>`:'<span class="tag mut">Unknown faction</span>'}</div>${kn?'':'<p class="small mut">You haven’t met whoever runs this system. Their laws, customs and attitude to you are a mystery until you dock or cross paths with their ships.</p>'}
@@ -1129,8 +1150,8 @@ function pNav(fl){const st=stats();
  return `<div class="navwrap"><div class="map"><div class="mw" style="overflow:auto">${svg}</div>${legend}</div>${det}</div>`}
 const fixerP=k=>Math.round(((-S.rep[k])*90+500)*(isR('broker',2)?.5:1));
 const minFuel=()=>Math.min(...vis().filter(s=>s.id!==S.loc).map(s=>fuelCost(dist(S.loc,s.id))));
-const fuelPrice=()=>memOf('free')&&SYSM[S.loc].f==='free'?0:Math.round((memOf(SYSM[S.loc].f)?.8:1)*(memOf('drift')&&SYSM[S.loc].f==='drift'?.5:1)*({concord:12,helix:12,free:14,vey:18,red:22,orr:14,choir:12,ash:20,iron:15,drift:14,kolva:16,cov:13,unb:15,lat:14})[SYSM[S.loc].f]*(1+conflictsAt(S.loc).reduce((x,c)=>x+(c.type==='trade'?.1:.2*c.int)*warK(c),0)+conflictsNear(S.loc).reduce((x,c)=>x+(c.type==='trade'?.04:.08*c.int)*warK(c),0)));
-const repairPrice=()=>{const f=SYSM[S.loc].f;if(memOf(f)&&(f==='choir'||f==='unb'))return 0;return Math.max(1,Math.round((['helix','iron'].includes(f)?4:6)*(memOf(f)?.8:1)*(memOf(f)&&f==='kolva'?.5:1)))};
+const fuelPrice=()=>memOf('free')&&SYSM[S.loc].f==='free'?0:Math.round(DF().svc*(memOf(SYSM[S.loc].f)?.8:1)*(memOf('drift')&&SYSM[S.loc].f==='drift'?.5:1)*({concord:12,helix:12,free:14,vey:18,red:22,orr:14,choir:12,ash:20,iron:15,drift:14,kolva:16,cov:13,unb:15,lat:14})[SYSM[S.loc].f]*(1+conflictsAt(S.loc).reduce((x,c)=>x+(c.type==='trade'?.1:.2*c.int)*warK(c),0)+conflictsNear(S.loc).reduce((x,c)=>x+(c.type==='trade'?.04:.08*c.int)*warK(c),0)));
+const repairPrice=()=>{const f=SYSM[S.loc].f;if(memOf(f)&&(f==='choir'||f==='unb'))return 0;return Math.max(1,Math.round(DF().svc*(['helix','iron'].includes(f)?4:6)*(memOf(f)?.8:1)*(memOf(f)&&f==='kolva'?.5:1)))};
 const upPrice=(u,lv)=>Math.round(u.base*Math.pow(lv+1,1.6)/100)*100;
 const blacklisted=()=>((S.black||{})[SYSM[S.loc].f]||0)>S.day;
 const dsc=()=>Math.max((S.disc||{})[SYSM[S.loc].f]||0,memOf(SYSM[S.loc].f)&&mrank()>=2?.1:0);
@@ -1426,7 +1447,7 @@ function ladder(f){const t=tierOf(f),r=S.rep[f];
  <div style="display:grid;gap:6px">${RT.map((v,i)=>{const open=t>i;return `<div class="row small" style="justify-content:space-between;gap:4px 12px;padding:6px 0;border-top:1px solid var(--line)"><span><b style="color:${open?TCOL[i]:'var(--mut)'}">${open?'✓':'○'} Tier ${TN[i]} · ${TNAME[i]}</b> <span class="mut">${MCAT[f][i].map(k=>MNAME[k]).join(', ')}</span></span><span class="num ${open?'good':'mut'}">${i?'Standing +'+v:'Not wanted'} · ×${TM.cr[i]} pay · +${TM.rep[i]} standing${SKT[i]?' · skill '+SKT[i]:''}</span></div>`}).join('')}</div></details>`}
 function pCap(){const st=stats();
  const RL=S.role?ROLES[S.role]:null;
- return `<div class="grid"><div class="card"><h3>Captain level ${S.level}${S.level>=MAXLV?' (max)':''}</h3>${RL?`<p style="color:${RL.col};margin:0"><b>${RL.name}</b> · rank ${rank()}</p>`:''}<div class="bar" style="margin:8px 0"><i style="width:${S.level>=MAXLV?100:S.xp/need()*100}%;background:var(--acc)"></i></div><p class="small mut">${S.level>=MAXLV?'Maximum level reached':`${S.xp}/${need()} XP`} · from trade profit, smuggling, combat and contracts</p>
+ return `<div class="grid"><div class="card"><h3>Captain level ${S.level}${S.level>=MAXLV?' (max)':''}</h3>${RL?`<p style="color:${RL.col};margin:0"><b>${RL.name}</b> · rank ${rank()}</p>`:''}<p class="small mut" style="margin:2px 0 0">${DF().n} difficulty · score ×${DF().sc}${DF().res?` · ${rescuesLeft()} rescue${rescuesLeft()===1?'':'s'} left`:' · no rescue'}</p><div class="bar" style="margin:8px 0"><i style="width:${S.level>=MAXLV?100:S.xp/need()*100}%;background:var(--acc)"></i></div><p class="small mut">${S.level>=MAXLV?'Maximum level reached':`${S.xp}/${need()} XP`} · from trade profit, smuggling, combat and contracts</p>
  <p class="${S.txp?'warn':'small mut'}">${S.txp?`<b>${S.txp} training XP</b> to put into skills.`:'No training XP right now.'} Each captain level grants more. It works like practice: higher skill levels need more of it, so it stretches furthest on lower skills.</p>${Object.entries(SKILLS).map(([k,v])=>`<div class="skill"><div><b>${v.name}</b> <span class="mut small">${S.skills[k]}/10</span><div class="small mut">${v.desc}</div>${S.skills[k]<10?`<div class="bar" style="margin-top:6px;height:5px"><i style="width:${S.sxp[k]/sneed(S.skills[k])*100}%;background:#6fc3ff"></i></div><div class="small mut num">Practice ${S.sxp[k]}/${sneed(S.skills[k])} to level ${S.skills[k]+1}</div>`:''}</div>${S.skills[k]>=10?'<span class="small good">Max</span>':`<div class="row" style="gap:4px;justify-content:flex-end">${(S.txp||0)>50&&sneed(S.skills[k])-S.sxp[k]>50?`<button class="sm" data-a="train:${k}:50">+50</button>`:''}<button class="sm pri" data-a="train:${k}:fill" ${S.txp<1?'disabled':''}>${(S.txp||0)>=sneed(S.skills[k])-S.sxp[k]?`Level up (${sneed(S.skills[k])-S.sxp[k]})`:`+${S.txp||0}`}</button></div>`}</div>`).join('')}</div>
  <div class="card"><h3>Faction standing</h3>${Object.entries(FACTIONS).filter(([k])=>known(k)).map(([k,v])=>{const r=S.rep[k],[l,c]=standing(r);return `<div class="fac"><div class="row" style="justify-content:space-between"><b style="color:${v.col}">${ico(k)}${v.name}</b><span style="color:${c}">${l} <span class="num mut small">${r>0?'+':''}${r}</span></span></div><div class="small mut">${v.kind} · ${tierOf(k)?'mission tier '+TN[tierOf(k)-1]:'no missions offered'}</div><div class="repbar"><b></b><i style="background:${v.col};${r>=0?`left:50%;width:${r/2}%`:`left:${50+r/2}%;width:${-r/2}%`}"></i></div></div>`}).join('')}
  ${Object.keys(FACTIONS).filter(k=>!known(k)).length?`<p class="small mut" style="margin-top:10px">${Object.keys(FACTIONS).filter(k=>!known(k)).length} more factions are out there. Dock at their ports or cross paths with their ships to meet them.</p>`:''}<p class="small mut" style="margin-top:10px">Suspect (−20): customs search you more often, no contracts, outlaw dock bosses charge fees. Wanted (−40): patrols order you to surrender and bounty hunters come after you. Hostile (−50): docking refused, patrols attack on sight.</p></div>
@@ -1500,11 +1521,11 @@ const ACT={
  exportcar:n=>{n=n?+n:SLOT;if(n===SLOT&&playing())save();let raw;try{raw=localStorage.getItem(slotKey(n))}catch(e){}if(raw)exportCareer(raw,n)},
  importfile:()=>importFile(),
  loadcode:()=>{modal('Load save code','<p>Paste a save code. It starts with <b>BLSAVE1:</b>.</p><textarea id="lcTxt" rows="5" spellcheck="false" autocomplete="off" style="width:100%;font:12px/1.4 ui-monospace,monospace;word-break:break-all"></textarea>',[{label:'Load',cls:'pri',fn:()=>loadCode($('#lcTxt').value)},{label:'Import save file instead',fn:()=>importFile()},{label:'Cancel'}]);setTimeout(()=>{const t=$('#lcTxt');t&&t.focus()},40)},
- restart:()=>modal('Start over?',`<p>Your career in slot ${SLOT} will be erased.</p><p class="mut small">To keep it, start the new career in another slot instead.</p>`,[{label:'Erase and restart',cls:'danger',fn:()=>{S.ended=1;wipe();newGame()}},{label:'Use another slot',fn:()=>careers('new')},{label:'Cancel'}]),
- newgame2:()=>{$('#epi').hidden=true;newGame()},
+ restart:()=>modal('Start over?',`<p>Your career in slot ${SLOT} will be erased.</p><p class="mut small">To keep it, start the new career in another slot instead.</p>`,[{label:'Erase and restart',cls:'danger',fn:()=>pickDiff(d=>{S.ended=1;wipe();newGame(d)})},{label:'Use another slot',fn:()=>careers('new')},{label:'Cancel'}]),
+ newgame2:()=>pickDiff(d=>{$('#epi').hidden=true;newGame(d)}),
  careers:()=>careers('load'),
  slotload:n=>{n=+n;const r=readSlot(n);if(!r)return;if(r.newer){newerSave();return}if(r.bad){loadFail(r.raw,r.bad);return}$('#modal').hidden=true;switchTo(n,()=>loadCareer(r))},
- slotnew:n=>{n=+n;const r=readSlot(n),go=()=>{$('#modal').hidden=true;if(n===SLOT&&playing())S.ended=1;backupSlot(n);switchTo(n,()=>{try{localStorage.removeItem(slotKey(n))}catch(e){}$('#epi').hidden=true;newGame()})};
+ slotnew:n=>{n=+n;const r=readSlot(n),go=()=>pickDiff(d=>{$('#modal').hidden=true;if(n===SLOT&&playing())S.ended=1;backupSlot(n);switchTo(n,()=>{try{localStorage.removeItem(slotKey(n))}catch(e){}$('#epi').hidden=true;newGame(d)})});
   if(!r){go();return}modal(`Replace slot ${n}?`,`<p>Starting a new career here erases the career in slot ${n}${r.s?` (${esc(careerLine(r.s))})`:''}.</p><p class="mut small">It is kept as a backup in this browser until the next time a career is replaced. To keep it, choose an empty slot.</p>`,[{label:'Erase and start',cls:'danger',fn:go},{label:'Choose another slot',fn:()=>careers('new')}])},
  slotcode:n=>{n=+n;const r=PENDING;if(!r)return;const old=readSlot(n),go=()=>{$('#modal').hidden=true;backupSlot(n);if(n===SLOT&&playing())S.ended=1;switchTo(n,()=>{const ok=loadCareer(r);if(ok){save();note(`Career loaded from a save code into slot ${n}.`);render()}return ok});PENDING=null};
   if(!old){go();return}modal(`Replace slot ${n}?`,`<p>Loading the code here replaces the career in slot ${n}${old.s?` (${esc(careerLine(old.s))})`:''}.</p><p class="mut small">The replaced career is kept as a backup in this browser until the next time a career is replaced.</p>`,[{label:'Replace it',cls:'danger',fn:go},{label:'Choose another slot',fn:()=>careers('code')}])},
@@ -1516,7 +1537,7 @@ const ACT={
  finale:f=>{if(!finaleOpen(f)||S.contracts.some(c=>c.fin))return;const c=genFinale(f);S.contracts.push(c);note(`Orders received (step ${c.fin} of 3): ${contractText(c)}.`);render()},
  lastrun:()=>{if(free_()<30||S.contracts.some(c=>c.lastRun))return;addCargo('cores',30);S.reserved.cores=(S.reserved.cores||0)+30;S.contracts.push({id:uid(),giver:'vey',tier:5,kind:'hot',adv:1,type:'deliver',lastRun:1,good:'cores',qty:30,dest:'ves',reward:0,rep:10,deadline:S.day+18});note('The Last Run: 30 rogue AI cores are in your hold. Get them past the Pale Choir at Vesper Cloister.');render()},
  giveup:()=>modal('Sell the ship for scrap?','<p>No fuel, no cargo, no credit. This ends your career.</p>',[{label:'Give up',cls:'danger',fn:()=>epilogue('bankrupt')},{label:'Keep trying'}]),
- newgame:()=>{if(!usedSlots().length){setSlot(1);newGame()}else careers('new')},
+ newgame:()=>{if(!usedSlots().length)pickDiff(d=>{setSlot(1);newGame(d)});else careers('new')},
  cont:()=>{const n=contSlot();if(n)ACT.slotload(n)},
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[a,x,y]=b.dataset.a.split(':');ACT[a]&&ACT[a](x,y)});
@@ -1790,8 +1811,8 @@ function rollEncounter(e){e=e||{};const toId=F.to||F.from,a=SYSM[F.from],b=SYSM[
  const scav=[a.f,b.f].includes('ash');
  const wanted=LAWFUL().some(f=>S.rep[f]<=-40);
  const cz=[...conflictsAt(F.from),...conflictsAt(toId)].filter((c,i,arr)=>c.type!=='trade'&&arr.indexOf(c)===i),czn=[...conflictsNear(F.from),...conflictsNear(toId)].filter((c,i,arr)=>c.type!=='trade'&&!cz.includes(c)&&arr.indexOf(c)===i);
- const opts=[['none',F.to?1.1:.25],['skirmish',cz.length?1.6*Math.max(...cz.map(c=>c.int)):czn.length?.5*Math.max(...czn.map(c=>c.int)):0],['merc',[a.f,b.f].includes('iron')?.8:0],['corsair',dg*3*(has('bait')?1.8:1)],['freighter',1.2],['courier',.4+([a.f,b.f].includes('vey')?.8:0)]];
- if(law)opts.push(['patrol',1.5*(1-dg)+(F.heat||0)*.8]);if(wanted)opts.push(['hunter',1.3]);if((S.bounties||[]).length)opts.push(['bounty',1.8]);
+ const opts=[['none',F.to?1.1:.25],['skirmish',DF().enc*(cz.length?1.6*Math.max(...cz.map(c=>c.int)):czn.length?.5*Math.max(...czn.map(c=>c.int)):0)],['merc',[a.f,b.f].includes('iron')?.8:0],['corsair',DF().enc*dg*3*(has('bait')?1.8:1)],['freighter',1.2],['courier',.4+([a.f,b.f].includes('vey')?.8:0)]];
+ if(law)opts.push(['patrol',1.5*(1-dg)+(F.heat||0)*.8]);if(wanted)opts.push(['hunter',1.3*DF().enc]);if((S.bounties||[]).length)opts.push(['bounty',1.8]);
  let t=R()*opts.reduce((s,o)=>s+o[1],0),k='none';for(const o of opts){if((t-=o[1])<=0){k=o[0];break}}
  const ang=R()*6.3;
  if(k==='none')return;
@@ -1855,7 +1876,7 @@ function useAb(k){if(!F||F.dead||F.paused)return;const ab=F.ab,st=stats();
   const inc=F.mis.filter(m=>m.own==='n'&&!m.hit&&!m.decoy&&(m.x-p.x)**2+(m.y-p.y)**2<=600*600).length;
   toast(n?`Flares away: ${n} missile${n>1?'s':''} decoyed${inc?`, ${inc} still locked on`:''}.`:inc?`Flares away, but ${inc} missile${inc>1?'s':''} ignored them.`:`Flares away (${st.flareN-ab.flr} salvo${st.flareN-ab.flr===1?'':'s'} left).`);return}
  if(k==='shr'){if(!has('shregen'))return;if(ab.shr)return toast('Shield regenerator spent for this fight');if(S.ship.sh>=st.maxSh)return toast('Shields are already full');ab.shr=1;ab.shrT=1.5;F.p.shT=9;toast(`Shield regenerator: +${Math.round(st.shrP*100)}% shields`);return}}
-function hurtPlayer(d,t){const st=stats();d*=st.taken;F.p.shT=0;const o={sh:S.ship.sh,hull:S.ship.hull},r=applyDmg(o,d,t,st.res);S.ship.sh=o.sh;S.ship.hull=o.hull;if(r.sh>0)F.p.hitS=.15;if(r.hu>0){F.p.hitH=.2;F.shake=Math.max(F.shake||0,Math.min(8,2+r.hu*.35))}if(t==='emp')F.p.hitS=.4;
+function hurtPlayer(d,t){const st=stats();d*=st.taken*DF().dmg;F.p.shT=0;const o={sh:S.ship.sh,hull:S.ship.hull},r=applyDmg(o,d,t,st.res);S.ship.sh=o.sh;S.ship.hull=o.hull;if(r.sh>0)F.p.hitS=.15;if(r.hu>0){F.p.hitH=.2;F.shake=Math.max(F.shake||0,Math.min(8,2+r.hu*.35))}if(t==='emp')F.p.hitS=.4;
  if(S.ship.hull<=0&&!F.dead){F.dead=true;boom(F.p.x,F.p.y,120,'#ff7a3d')}}
 function tryJump(){if(F.warp)return;if(!F.to){toast('No course set. Press N to plot one.');return}if(F.charge>=1&&!F.dead){const hot=F.ships.some(s=>s.hostile&&s.mode==='attack');skillXP('pilot',35+(hot?35:0));if(hot)note('Jumped out under fire. Piloting practice.');startWarp()}}
 /* JUMP SEQUENCE. Out (at the source, gameplay frozen): a rift tears open ahead, the ship dives in, the screen flashes.
@@ -2094,7 +2115,7 @@ if('serviceWorker'in navigator&&window.top===window&&(/\.github\.io$/.test(locat
 if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{DLS=d||null},()=>{});
 if((matchMedia('(display-mode: standalone)').matches||navigator.standalone)&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 titleButtons();
-{let h=[];try{h=JSON.parse(localStorage.getItem('black-ledger-hall')||'[]')}catch(e){}if(h.length){const d=document.createElement('div');d.className='card';d.style.cssText='background:#0f1f25d9;margin-top:18px';d.innerHTML='<h3>Hall of legends</h3>'+h.slice(0,5).map(x=>`<p class="small" style="margin:4px 0"><b class="num">${fmt(x.score)}</b> · ${esc(x.h)} <span class="mut">${esc(x.title)}, day ${x.day}</span></p>`).join('');$('#title .in').appendChild(d)}}
+{let h=[];try{h=JSON.parse(localStorage.getItem('black-ledger-hall')||'[]')}catch(e){}if(h.length){const d=document.createElement('div');d.className='card';d.style.cssText='background:#0f1f25d9;margin-top:18px';d.innerHTML='<h3>Hall of legends</h3>'+h.slice(0,5).map(x=>`<p class="small" style="margin:4px 0"><b class="num">${fmt(x.score)}</b> · ${esc(x.h)} <span class="mut">${esc(x.title)}, day ${x.day}${x.d?`, ${esc(x.d)}`:''}</span></p>`).join('');$('#title .in').appendChild(d)}}
 $('#hud').style.display='none';
 }
 </script>

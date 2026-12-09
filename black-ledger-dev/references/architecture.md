@@ -22,6 +22,8 @@ also serves `manifest.webmanifest`, `sw.js` (network-first service worker, regis
 `CHARS` (leaders/liaisons), `CTYPE` (conflict types), `ALLIES`, `BLOC`/`FLIPS` (Great War), `LEG` (legacies), `INTK`/`CJK` (espionage).
 
 ## Systems → key functions
+- Difficulty: `DIFF` table, `DF()` for the current career's level (`S.diff`, default Moderate), `pickDiff(go)` before
+  `newGame(d)`, `rescuesLeft()`. New tuning that should vary by level reads `DF()`. See REQUIREMENTS DIF-1 to DIF-4.
 - Supplies: `crewOf`, `eatDay` (called from `passDays(n,from,to)`), `payFuel`/`fuelAvail` (tank then cargo fuel), `supShort`,
   `supConfirm`, `fleeTarget`, `starve`/`showRescue`, `ACT.restock`. Stores are `S.food`/`S.water` in rations. See REQUIREMENTS SUP-1 to SUP-7.
 - Economy: `priceAt`, `passDays`, events (`newEvent`, `evText`), conflicts (`startConflict`, `zoneOf`, `warE`, `warK`, `conflictMult`).

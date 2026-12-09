@@ -15,11 +15,14 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
   and `saves_test.py` pass or fail on their own (see the 2026-12-08 Ninefold delivery crash, which no test covered).
 
 ## Ideas
-- Difficulty settings, starting with how tight ship supplies are (food, water, fuel). Supplies launch at Moderate.
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
 ## Done, not yet pushed
-- Nothing yet.
+- 2026-12-08 · Difficulty levels (REQUIREMENTS DIF-1 to DIF-4). New careers choose Relaxed, Moderate, Hard or Ironclad,
+  fixed for the career. It changes starting credits, market margins, store days, fuel/repair/ration prices, rescues
+  (3 / 1 / 1 / none), customs odds and fines, damage taken, pirate and hunter encounters, and mission pay. Score is
+  multiplied ×0.6 / 1 / 1.3 / 1.6, and the level shows on the Captain tab, Careers list, epilogue and hall of legends.
+  Existing careers are Moderate, which plays as before.
 
 ## Live on Pages
 Pushing to `main` deploys the game to GitHub Pages. Entries up to 2026-12-09 also name the claude.ai artifact version

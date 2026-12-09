@@ -4,12 +4,12 @@
     Plays DAYS in-game days as an honest trader using the game's own functions:
    market buys/sells (with price pressure), travel days and fuel, daily price drift, events, XP, training, ships, pods.
    It has perfect knowledge of live prices everywhere (an upper bound on a real player's route choice).
-   No combat, contracts or contraband. CFG: {days, trials, role:'merchant'|null, arb:bool} */
+   No combat, contracts or contraband. CFG: {days, trials, role:'merchant'|null, arb:bool, diff:'relaxed'|'moderate'|'hard'|'ironclad'} */
 (()=>{const CFG=__CFG__;const runs=[];
 const closeModal=()=>{$('#modal').hidden=true;if(typeof F!=='undefined'&&F)F.paused=false};
 const legal=GOODS.filter(g=>!g.c).map(g=>g.id);
 for(let trial=0;trial<CFG.trials;trial++){
- newGame();S.scenes=[];closeModal();if(typeof F!=='undefined')F=null;
+ newGame(CFG.diff);S.scenes=[];closeModal();if(typeof F!=='undefined')F=null;
  const log=[];let trips=0,profit=0,fuelSpent=0,starved=0;
  const snap=()=>log.push({day:S.day,credits:Math.round(S.credits),nw:Math.round(netWorth()),lvl:S.level,trade:S.skills.trade,tb:+(tb()*100).toFixed(2),ship:S.ship.type,hold:cap(),role:S.role||'',prof:Math.round(S.stats.profit||0)});
  snap();let nextSnap=10,guard=0;
