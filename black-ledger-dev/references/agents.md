@@ -3,7 +3,7 @@
 Spawn with the Agent tool (`subagent_type` general-purpose unless a better one is listed). Paste the chosen brief into the
 prompt, then add: the absolute path to the game file, the path to this skill's `scripts/`, the specific question, and any
 constraints. Every agent must test claims by running the game (`scripts/run.py`) rather than reasoning from code alone,
-and must never publish or edit the real `index.html`.
+and must never push, publish or edit the real `index.html`.
 
 ---
 ## Playtester (QA)

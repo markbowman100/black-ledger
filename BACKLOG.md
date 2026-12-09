@@ -17,14 +17,19 @@ Requirement IDs (e.g. `TRV-4a`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 ## Ideas
 - Professional art: brief a freelance artist for faction emblems, ship silhouettes, stations and portraits (style test first).
 
-## Done, not yet published
-- 2026-12-09 · Export career works on the claude.ai artifact: the file goes through claude.ai's download prompt
-  (needs the `downloads` capability declared on the artifact before publishing). Declining does nothing; if the app
-  can't save files, the dialog offers the save code. The Pages site is unchanged.
+## Done, not yet pushed
+- Nothing yet.
 
-## Published
+## Live on Pages
+Pushing to `main` deploys the game to GitHub Pages. Entries up to 2026-12-09 also name the claude.ai artifact version
+they were published as; the artifact is retired and stays at version 1796776325-faff.
+- 2026-12-09 · Pushed:
+  - 2026-12-09 · Export career works on the claude.ai artifact: the file goes through claude.ai's download prompt
+    (needs the `downloads` capability declared on the artifact before publishing). Declining does nothing; if the app
+    can't save files, the dialog offers the save code. The Pages site is unchanged.
+    (Only matters inside claude.ai; the artifact was retired before this was published there.)
 - 2026-12-09 · Version 1796776325-faff ("War prices, delivery crash fix, save slots, save files"). The installable app
-  applies to the Pages site only. On the artifact, Export career can't download a file yet (see Next up).
+  applies to the Pages site only. On the artifact, Export career can't download a file (fixed in code later, never published there).
   - 2026-12-08 · Installable app (Pages site): add Black Ledger to the iPhone home screen (Share › Add to Home Screen)
     or install it from Chrome/Edge. It opens full screen with its own icon, plays offline, and on iPhone its storage is
     exempt from Safari's 7-day clearing. Updates still show on the next open. The installed iPhone app keeps separate

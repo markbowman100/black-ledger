@@ -39,7 +39,8 @@ also serves `manifest.webmanifest`, `sw.js` (network-first service worker, regis
 ## Conventions and pitfalls
 - **Clicks:** `data-a="action:arg1:arg2"` is split on `:` into at most 3 parts and calls `ACT[action](arg1,arg2)`.
   An argument that contains `:` must encode it as `~` and the handler converts it back.
-- No `alert`/`confirm` (sandboxed artifact); use `modal`. No service workers, no network.
+- No `alert`/`confirm` (the game must also run in sandboxed frames); use `modal`. The only service worker is `sw.js`
+  (Pages only), and the only network use is Google Fonts.
 - Don't name locals after helpers (`fc`, `fs`, `pct`, `cr`...). Shadowing broke things before.
 - Never add a second definition of an existing function name. A stray empty `render(){}` once broke the whole UI.
 - Hidden/unknown factions display as "Unknown faction" via `fs()`. Call `learn(f)` when the player meets one.

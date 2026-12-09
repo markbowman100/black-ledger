@@ -2,7 +2,8 @@
 
 Context file for anyone changing the game (people and agents). It records what the game is required to do, as
 inferred from `index.html` (1,948 lines; reviewed in full on 2026-12-06 and kept current with each change since;
-published build: artifact version `1796776325-faff`, 2026-12-09), so that changes can be checked against
+live build: GitHub Pages, deployed from `main` on each push; the retired claude.ai artifact stays at version
+`1796776325-faff`, 2026-12-09), so that changes can be checked against
 intended behaviour. Numbers are the live values; treat them as the current spec, not as sacred.
 
 - **Spec vs. defect:** sections 1–15 describe intended behaviour. Section 16 lists places where the code
@@ -39,7 +40,8 @@ thruster-orange accent (`--acc #ff7a3d`), faction colours layered on top. Fonts:
 ## 2. Platform and technical constraints
 
 **TEC-1** One self-contained `index.html`: inline CSS, inline DOM, one inline `<script>`. No build step, no libraries.
-**TEC-2** Published as a claude.ai artifact (slug `63bf0a05-6170-44a4-9012-b363dd314828`). It runs sandboxed, so
+**TEC-2** Served from GitHub Pages (deployed from `main`). It was first published as a claude.ai artifact (slug
+`63bf0a05-6170-44a4-9012-b363dd314828`), now retired. It must still run inside sandboxed frames, so
 `alert`, `confirm` and `prompt` are not allowed; all dialogs go through `modal(title, html, actions)`.
 **TEC-3** The only network dependency is Google Fonts; the game must remain fully playable if fonts fail (system fallbacks).
 **TEC-4** Persistence is `localStorage` only:
@@ -522,7 +524,7 @@ of these (values change instantly).
 
 ## 16. Deviations found in the current build
 
-Verified by running the game headlessly unless marked *(code reading)*. Fixed items are deleted once published; git
+Verified by running the game headlessly unless marked *(code reading)*. Fixed items are deleted once pushed; git
 history keeps the record.
 
 None open. New findings go in a table: | ID | Status | Finding | Fix |.
@@ -534,6 +536,6 @@ None open. Decided questions are folded into the requirements they settle and de
 ## 18. How to use this file
 
 - Before changing a system, read its section and keep its IDs true, or update the section in the same change.
-- When a DEF item's fix is published, delete its row. When an open question is decided, write the answer into the
+- When a DEF item's fix is pushed, delete its row. When an open question is decided, write the answer into the
   requirement it affects and delete the question.
 - Agent reports (QA, balance, UX) should cite IDs, e.g. "violates UX-1: no odds shown on …".
